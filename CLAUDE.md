@@ -1,0 +1,36 @@
+# Züri Live – Projektbeschreibung für Claude Code
+
+## Worum es geht
+Züri Live ist eine App, die alle öffentlichen Events in der Stadt Zürich auf einer Karte zeigt: Partys, Konzerte, Running-Clubs, Neueröffnungen von Läden, Kultur sowie Märkte und Food. Zu jedem Event gibt es Zusatzinfos: DJs bzw. Line-up, Veranstalter, Eintritt, Alter, Musikrichtung, Ort und Route.
+
+Ziele des Gründers:
+- Cooles, dunkles Design mit Karte im Zentrum
+- Sehr einfach zu bedienen, vor allem auf dem Handy
+- Filter nach Tag, Kategorie und Musikrichtung (z. B. House, Afro, R&B, Hip-Hop)
+- Events werden am Anfang selbst gesammelt und eingetragen, später auch von Veranstaltern selbst
+
+## Sprache
+Antworte und schreibe Texte in der App auf Deutsch (Schweizer Schreibweise: «ss» statt «ß»).
+
+## Aktueller Stand
+- `index.html`: Prototyp als einzelne Web-Seite (HTML, CSS, JavaScript, keine Abhängigkeiten).
+  - Karte: echte Stadtgrenze und Seeufer (swisstopo-Daten über das npm-Paket `swiss-maps`), Limmat und Sihl von Hand vereinfacht. Zoom und Verschieben per Maus, Touch und Knöpfen.
+  - `VENUES`: 50 geprüfte Orte mit Koordinaten (siehe `docs/orte.md`).
+  - `EV`: erfundene Beispiel-Events. Sie werden nur gezeigt, solange keine echten Events gespeichert sind.
+  - Eingabe-Tool («+ Event eintragen») mit den Tabs Neues Event, Eingetragen und Quellen.
+- Speicherung: Der Prototyp läuft als Claude-Artefakt und speichert Events in dessen Datenbank (`window.claude.use('db')`, Collection `events`, Dokument `meta/checks`). Ausserhalb von Claude gibt es diese Datenbank nicht. Für eine echte App braucht es ein eigenes Backend (z. B. Supabase oder Firebase).
+
+## Datenmodell eines Events
+`title, cat (party|konzert|sport|opening|kultur|markt), g (Musikrichtungen), date (YYYY-MM-DD), s (Beginn HH:MM), e (Ende), venueId, venue, addr, lat, lon, lineup, org, price, age, link, info, src (wo gefunden, intern), updated`
+
+## Nächste Schritte (Ideen)
+1. Eigenes Backend mit Login, damit nur berechtigte Personen Events eintragen können
+2. Mobile App für iPhone und Android (z. B. React Native / Expo), Design vom Prototyp übernehmen
+3. Echte Kartendarstellung (z. B. MapLibre mit OpenStreetMap- oder swisstopo-Karten)
+4. Formular für Veranstalter mit Freigabe durch das Team
+5. Später: Events automatisch aus Quellen sammeln, Freigabe vor Veröffentlichung
+
+## Arbeitsweise
+- Vor grossen Änderungen am Design oder an den Kategorien beim Gründer nachfragen.
+- Alles muss auf einem 390 px breiten Handy-Bildschirm gut funktionieren.
+- Keine erfundenen Events als echt ausgeben. Beispieldaten immer als solche kennzeichnen.

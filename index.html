@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Züri Live</title>
+<meta name="claude:search" content="Ein Event-Finder für die Stadt Zürich: Partys, Konzerte, Running-Clubs, Neueröffnungen, Kultur und Märkte auf einer zoombaren Karte mit Stadtgrenze, See und Limmat. Man filtert nach Tag, Kategorie und Musikrichtung wie House, Afro oder R&B, trägt eigene Events über ein Formular mit Ortsauswahl ein, sucht nach DJ oder Ort und öffnet Details mit Line-up, Veranstalter, Preis und Route. Dunkles Nacht-Design mit farbigen Pins, ähnlich einer Stadt-Event-App oder einem Ausgehkalender.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday app, Ausgehen in Zürich, lebendig aber klar
+   IDEA ein nächtlicher Stadtplan: See, Limmat und leuchtende Pins wie Lichter der Stadt
+   PICTURE gezeichnete Zürich-Karte mit Event-Pins, daneben bzw. darunter die Liste
+   COLOUR tiefes Nachtblau, Seeblau, weisse Schrift, je Kategorie eine Leuchtfarbe
+   TYPE Archivo 800 für Titel + Inter für Text
+   LAYOUT Laptop: Karte links, Liste rechts; Handy: Karte oben, Liste darunter, Details als Sheet */
+:root{color-scheme:dark;--bg:#0c1631;--panel:#13214a;--line:#243565;--lake:#16356c;--ink:#f3f5fb;--mute:#a9b4d6;--acc:#ff5d8f;
+--party:#ff5d8f;--konzert:#ffb347;--sport:#3fd9a0;--opening:#b9a3ff;--kultur:#ff7a5c;--markt:#ffe066}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{padding:14px max(16px,3vw) 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font:800 clamp(28px,4vw,38px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+h1 span{color:var(--acc)}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--panel);padding:0 16px 0 40px;font-size:16px}
+.search svg{position:absolute;left:14px;top:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;font-weight:500;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.chip:hover{border-color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{width:9px;height:9px;border-radius:50%;display:block}
+.sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.lbl{flex:none;align-self:center;font-size:13px;color:var(--mute);padding-right:2px}
+#genres .chip{height:32px;font-size:13px;padding:0 12px}
+#genres .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0c1631}
+#genres:empty{display:none}
+</style>
+<div class="app">
+<header>
+  <div class="top">
+    <h1>Züri <span>Live</span></h1>
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Suche Event, DJ, Ort, Veranstalter" aria-label="Suche"></label>
+    <button class="addbtn" id="openEd" hidden>+ Event eintragen</button>
+  </div>
+  <div class="chips" id="days" role="group" aria-label="Zeitraum"></div>
+  <div class="chips" id="cats" role="group" aria-label="Kategorien"></div>
+  <div class="chips" id="genres" role="group" aria-label="Musikrichtung"></div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:0}
+.map{position:relative;min-height:0;background:#0a1430;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map text{font-family:Inter,sans-serif;paint-order:stroke;stroke:#0a1430;stroke-width:4px}
+.pin{cursor:pointer}
+.pin circle.glow{transition:r .25s}
+.pin:hover circle.dot,.pin.on circle.dot{stroke:#fff;stroke-width:3}
+.map svg{touch-action:none;cursor:grab}
+.map svg.drag{cursor:grabbing}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(12,22,49,.88);cursor:pointer;font-size:20px;font-weight:600}
+.zoom button.txt{font-size:12px}
+.count{position:absolute;left:14px;bottom:12px;background:rgba(12,22,49,.85);border:1px solid var(--line);border-radius:14px;padding:6px 12px;font-size:13px;color:var(--mute)}
+.list{overflow-y:auto;border-left:1px solid var(--line);padding:6px 0 20px}
+.day{position:sticky;top:0;background:var(--bg);padding:12px max(16px,2vw) 6px;font:700 15px Archivo,sans-serif;color:var(--mute);z-index:1}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px max(16px,2vw);cursor:pointer}
+.ev:hover,.ev.on{background:var(--panel)}
+.ev .t{font:700 20px/1 Archivo,sans-serif;white-space:nowrap}
+.ev .t small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);margin-top:5px}
+.ev h3{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+.ev p{margin:3px 0 0;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:10px;color:#0c1631;white-space:nowrap}
+.empty{padding:40px 24px;text-align:center;color:var(--mute)}
+.note{padding:14px max(16px,2vw);font-size:13px;color:var(--mute)}
+@media(max-width:899px){
+  main{grid-template-columns:1fr;grid-template-rows:40% minmax(0,1fr)}
+  .list{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:480px){.ev{grid-template-columns:52px minmax(0,1fr)}.ev .tag{display:none}.ev .t{font-size:18px}}
+</style>
+<main>
+  <div class="map" id="map"><svg id="svg" role="img" aria-label="Karte der Stadt Zürich mit Events"></svg><div class="zoom"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zall" class="txt" aria-label="Ganze Stadt zeigen">Stadt</button></div><div class="count" id="count"></div></div>
+  <div class="list" id="list" aria-live="polite"></div>
+  <section class="ed" id="ed" hidden aria-label="Events eintragen"></section>
+</main>
+</div>
+
+<style>
+.back{position:fixed;inset:0;background:rgba(5,10,25,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.back.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:6;background:var(--panel);border:1px solid var(--line);overflow-y:auto;transition:transform .28s ease;
+  top:0;right:0;bottom:0;width:min(440px,100%);transform:translateX(105%)}
+.sheet.open{transform:none}
+@media(max-width:899px){.sheet{top:auto;left:0;width:100%;max-height:86%;border-radius:22px 22px 0 0;transform:translateY(105%)}}
+.hero{position:relative;height:150px;overflow:hidden}
+.hero svg{width:100%;height:100%;display:block}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(12,22,49,.75);cursor:pointer;font-size:22px;line-height:1}
+.body{padding:18px 22px 26px}
+.body h2{font:800 30px/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:10px 0 6px;text-wrap:balance}
+.when{color:var(--mute);margin:0 0 16px}
+.facts{display:grid;gap:12px;margin:0 0 18px}
+.facts div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.facts dt{color:var(--mute);font-size:14px}
+.facts dd{margin:0;font-weight:500}
+.desc{margin:0 0 20px;color:#dbe1f3}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{height:46px;padding:0 18px;border-radius:23px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0c1631}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;z-index:9;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+<style>
+.addbtn{height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--acc);color:#0c1631;font-weight:700;cursor:pointer;white-space:nowrap}
+main.editing .list{display:none}
+body.editing #days,body.editing #cats,body.editing #genres,body.editing #openEd{display:none}
+.ed{overflow-y:auto;border-left:1px solid var(--line);background:var(--bg);min-height:0}
+@media(max-width:899px){.ed{border-left:0;border-top:1px solid var(--line)}}
+.edhead{position:sticky;top:0;background:var(--bg);z-index:2;padding:12px 16px 0;border-bottom:1px solid var(--line)}
+.edtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.edtop h2{font:800 22px/1.1 Archivo,sans-serif;margin:0}
+.tabs{display:flex;gap:2px;margin-top:6px;overflow-x:auto}
+.tabs button{flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:0 12px;min-height:44px;cursor:pointer;color:var(--mute);font-weight:600;font-size:14px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.edbody{padding:16px}
+.f{display:grid;gap:14px}
+.f label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.f input,.f select,.f textarea{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;width:100%}
+.f textarea{min-height:84px;resize:vertical}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.gens{display:flex;flex-wrap:wrap;gap:6px}
+.gens .chip{height:34px;font-size:13px}
+.gens .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0c1631}
+.pickinfo{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px dashed var(--mute);color:var(--ink)}
+.err{color:#ff8f8f;font-size:14px;margin:0;min-height:1em}
+.banner{margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:14px;color:var(--mute)}
+.it,.v{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.it h4{margin:0;font-size:15px;font-weight:600}
+.it p,.v p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.bs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sbtn{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
+.sbtn.warn{background:#e5484d;border-color:#e5484d;color:#fff}
+.sbtn.done{border-color:var(--sport);color:var(--sport)}
+.grp{font:700 15px Archivo,sans-serif;margin:20px 0 4px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.grp i{width:10px;height:10px;border-radius:50%;display:block}
+.v b{font-weight:600}
+.plat a{color:var(--ink);font-weight:600}
+.vpin{cursor:pointer}
+</style>
+<div class="back" id="back"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const CATS={party:{n:'Party',c:'var(--party)'},konzert:{n:'Konzert',c:'var(--konzert)'},sport:{n:'Running & Sport',c:'var(--sport)'},opening:{n:'Neueröffnung',c:'var(--opening)'},kultur:{n:'Kultur',c:'var(--kultur)'},markt:{n:'Markt & Food',c:'var(--markt)'}};
+// Beispieldaten: erfundene Events, Orte und Personen
+const EV=[
+{id:'e1',cat:'sport',d:0,s:'19:00',e:'20:15',title:'Seerunde am Montag',venue:'Treffpunkt Bellevue',addr:'Bellevueplatz, 8001 Zürich',lat:47.3668,lon:8.5452,org:'Züri Pace Club',lineup:'Pacer: Noemi & Fabio',price:'Gratis',age:'Alle',info:'8 km entlang dem Seebecken bis Tiefenbrunnen und zurück, zwei Tempo-Gruppen (5:00 und 6:00 min/km). Danach Tee am Treffpunkt.'},
+{id:'e2',cat:'konzert',d:0,s:'20:30',e:'23:00',title:'Fjordlicht – Indie im Keller',venue:'Kellerbühne Sihlquai',addr:'Sihlquai 120, 8005 Zürich',lat:47.3835,lon:8.5355,org:'Kellerbühne Kollektiv',lineup:'Fjordlicht, Support: Mara Zell',price:'CHF 22',age:'16+',info:'Verträumter Indie-Pop aus Bern, die Band stellt ihr zweites Album vor. Kleine Bühne, nur 150 Plätze.'},
+{id:'e3',cat:'party',d:1,s:'23:00',e:'04:00',title:'Techno Tuesday',venue:'Halle Escher',addr:'Hardstrasse 210, 8005 Zürich',lat:47.3895,lon:8.5195,org:'Tiefton Records',lineup:'DJ Kaspar Rhein, Yuna B.',price:'CHF 15',age:'18+',info:'Wöchentliche Techno-Nacht mit Funktion-One-Anlage. Vor Mitternacht Eintritt CHF 10.'},
+{id:'e4',cat:'opening',d:3,s:'08:00',e:'18:00',title:'Kaffeerösterei Glut eröffnet',venue:'Glut Rösterei',addr:'Dienerstrasse 31, 8004 Zürich',lat:47.3782,lon:8.5275,org:'Glut GmbH',lineup:'Live-Röstung ab 10 Uhr',price:'Erster Kaffee gratis',age:'Alle',info:'Neue Rösterei mit Café im Kreis 4. Am Eröffnungstag gibt es Cupping-Sessions zum Mitmachen und Bohnen zum halben Preis.'},
+{id:'e5',cat:'kultur',d:3,s:'18:30',e:'22:00',title:'Vernissage: Neon Alpen',venue:'Galerie Viadukt Nord',addr:'Viaduktstrasse 58, 8005 Zürich',lat:47.3878,lon:8.5245,org:'Galerie Viadukt Nord',lineup:'Künstlerin: Selin Okan',price:'Gratis',age:'Alle',info:'Leuchtende Fotografie zwischen Bergkulisse und Stadtlicht. Apéro und DJ-Set ab 20 Uhr.'},
+{id:'e6',cat:'party',d:4,s:'23:00',e:'05:00',title:'Nachtschicht: Deep House',venue:'Kesselhaus 5',addr:'Pfingstweidstrasse 60, 8005 Zürich',lat:47.3878,lon:8.5135,org:'Nachtschicht Kollektiv',lineup:'Lina Vogt b2b Marek, Warm-up: Sol Ferreira',price:'CHF 25',age:'18+',info:'Deep und Melodic House bis in den Morgen. Garderobe inklusive, Tickets an der Abendkasse oder online.'},
+{id:'e7',cat:'konzert',d:4,s:'20:00',e:'22:30',title:'Jazz Quartett am Freitag',venue:'Salon Seefeld',addr:'Seefeldstrasse 95, 8008 Zürich',lat:47.3575,lon:8.5545,org:'Jazz im Seefeld',lineup:'Anouk Meier Quartett',price:'CHF 30',age:'Alle',info:'Modern Jazz in einem kleinen Saal mit Bar. Reservation empfohlen.'},
+{id:'e8',cat:'markt',d:4,s:'17:00',e:'22:00',title:'Lichtermarkt Idaplatz',venue:'Idaplatz',addr:'Idaplatz, 8003 Zürich',lat:47.3725,lon:8.5205,org:'Quartierverein Wiedikon',lineup:'Live-Musik: Blasorchester Kreis 3',price:'Gratis',age:'Alle',info:'Über 40 Stände mit Glühwein, Handwerk und Streetfood rund um den Platz.'},
+{id:'e9',cat:'sport',d:5,s:'09:00',e:'11:30',title:'Run & Brunch Oerlikon',venue:'MFO-Park',addr:'Sophie-Taeuber-Strasse 1, 8050 Zürich',lat:47.4105,lon:8.5455,org:'North Runners Zürich',lineup:'Coach: Jonas Albrecht',price:'CHF 12 (Brunch)',age:'Alle',info:'10 km locker durch Oerlikon und zurück, danach Brunch im Pop-up-Café im Park.'},
+{id:'e10',cat:'markt',d:5,s:'10:00',e:'16:00',title:'Flohmarkt Halle 7',venue:'Halle 7',addr:'Förrlibuckstrasse 30, 8005 Zürich',lat:47.3915,lon:8.5075,org:'Halle 7 Märkte',lineup:'Über 80 Stände, Vinyl-Ecke',price:'CHF 3',age:'Alle',info:'Vintage-Kleider, Platten, Möbel. Indoor, also auch bei Regen.'},
+{id:'e11',cat:'party',d:5,s:'22:00',e:'04:00',title:'Afrobeats & Amapiano Night',venue:'Saal Zehn',addr:'Löwenstrasse 10, 8001 Zürich',lat:47.3735,lon:8.5375,org:'Lagos to Züri',lineup:'DJ Tobi K., MC Ama',price:'CHF 20',age:'20+',info:'Afrobeats, Amapiano und Dancehall. Dresscode: come colourful.'},
+{id:'e12',cat:'opening',d:5,s:'11:00',e:'20:00',title:'Pop-up: Vintage Velo',venue:'Werkstatt Wiedikon',addr:'Birmensdorferstrasse 140, 8003 Zürich',lat:47.3685,lon:8.5175,org:'Vintage Velo Zürich',lineup:'Velo-Check gratis',price:'Gratis',age:'Alle',info:'Restaurierte Rennvelos aus den 70ern und 80ern, Velo-Service am Eröffnungstag gratis.'},
+{id:'e13',cat:'sport',d:6,s:'09:30',e:'12:00',title:'Uetliberg Trail Sunday',venue:'Treffpunkt Triemli',addr:'Triemli Tramstation, 8055 Zürich',lat:47.3675,lon:8.4955,org:'Trail Club Zürich',lineup:'Guides: Rahel & Dani',price:'Gratis',age:'16+',info:'12 km und 450 Höhenmeter hoch auf den Uetliberg. Stirnlampe und Trail-Schuhe mitbringen.'},
+{id:'e14',cat:'konzert',d:6,s:'17:00',e:'18:30',title:'Adventskonzert Oerlikon',venue:'Kirchgemeindehaus Oerlikon',addr:'Baumackerstrasse 19, 8050 Zürich',lat:47.4085,lon:8.5465,org:'Kammerchor Zürich Nord',lineup:'Kammerchor Zürich Nord, Leitung: Eva Brunner',price:'Kollekte',age:'Alle',info:'Weihnachtliche Chorwerke von Bach bis Pärt.'},
+{id:'e15',cat:'opening',d:9,s:'17:00',e:'22:00',title:'Ramen Bar Shio eröffnet',venue:'Shio Ramen',addr:'Universitätstrasse 25, 8006 Zürich',lat:47.3845,lon:8.5505,org:'Shio Ramen',lineup:'Gastkoch: Kenji Arai',price:'Eröffnungsbowl CHF 15',age:'Alle',info:'Shio- und Miso-Ramen, ab 17 Uhr ohne Reservation.'},
+{id:'e16',cat:'kultur',d:10,s:'20:00',e:'22:00',title:'Comedy Open Mic',venue:'Bar Zentral',addr:'Zähringerstrasse 12, 8001 Zürich',lat:47.3755,lon:8.5440,org:'Lachkeller Zürich',lineup:'Host: Remo Gut, 8 Newcomer',price:'CHF 10',age:'16+',info:'Stand-up auf Deutsch und Englisch, jede Person hat 7 Minuten.'},
+{id:'e17',cat:'party',d:11,s:'23:00',e:'05:00',title:'90s & 2000s Party',venue:'Club Limmatwerk',addr:'Wasserwerkstrasse 80, 8037 Zürich',lat:47.3925,lon:8.5275,org:'Throwback Events',lineup:'DJ Nina Wave, DJ Rüedi',price:'CHF 18',age:'18+',info:'Hits von Spice Girls bis Linkin Park. Zwei Floors.'},
+{id:'e18',cat:'sport',d:2,s:'18:45',e:'20:00',title:'Hardbrücke Intervall Run',venue:'Treffpunkt Hardbrücke',addr:'Bahnhof Hardbrücke, 8005 Zürich',lat:47.3855,lon:8.5175,org:'Kreis 5 Runners',lineup:'Coach: Mia Steiner',price:'Gratis',age:'Alle',info:'Intervalltraining für alle Levels, danach optional ein Getränk im Quartier.'}
+];
+EV.push(
+{id:'e19',cat:'party',d:5,s:'22:00',e:'03:00',title:'Slow Jams – R&B Night',venue:'Velvet Lounge',addr:'Nüschelerstrasse 22, 8001 Zürich',lat:47.3727,lon:8.5362,org:'Velvet Nights',lineup:'DJ Amira, DJ Leon Sky',price:'CHF 20',age:'20+',info:'R&B von den 90ern bis heute, von Aaliyah bis SZA. Lounge-Bereich mit Sitzplätzen, Reservation für Tische möglich.'},
+{id:'e20',cat:'party',d:4,s:'23:00',e:'05:00',title:'Hip-Hop & R&B Friday',venue:'Club Achtundachtzig',addr:'Langstrasse 88, 8004 Zürich',lat:47.3792,lon:8.5283,org:'Kreis 4 Sound',lineup:'DJ Kofi, DJ Sara Blaze, Host: MC Dawit',price:'CHF 22',age:'18+',info:'Zwei Floors: Hip-Hop im Main, R&B im kleinen Raum. Vor 00:30 Eintritt CHF 15.'},
+{id:'e21',cat:'party',d:6,s:'16:00',e:'23:00',title:'Afro House Sunday',venue:'Dachterrasse Prime',addr:'Hardstrasse 201, 8005 Zürich',lat:47.3867,lon:8.5168,org:'Sunday Grooves',lineup:'Kwame Asante, Lila Moreno (Percussion live)',price:'CHF 18',age:'18+',info:'Afro House am Sonntagnachmittag mit Blick über die Stadt, beheizte Terrasse und Bar.'},
+{id:'e22',cat:'konzert',d:2,s:'20:00',e:'22:30',title:'Amara June – Neo-Soul live',venue:'Seebühne Wollishofen',addr:'Seestrasse 450, 8038 Zürich',lat:47.3445,lon:8.5385,org:'Soul Society Zürich',lineup:'Amara June & Band',price:'CHF 35',age:'Alle',info:'R&B und Neo-Soul mit siebenköpfiger Band. Sitz- und Stehplätze.'},
+{id:'e23',cat:'party',d:2,s:'21:00',e:'01:00',title:'House am Fluss',venue:'Bar Flussufer',addr:'Wasserwerkstrasse 20, 8006 Zürich',lat:47.3858,lon:8.5395,org:'Flussufer Bar',lineup:'Resident: DJ Pablo Ruiz',price:'Gratis',age:'18+',info:'Mittwochs House und Disco direkt an der Limmat, ruhiger Start in den Abend.'},
+{id:'e24',cat:'party',d:11,s:'23:00',e:'05:00',title:'Afro Fusion & Amapiano',venue:'Saal Zehn',addr:'Löwenstrasse 10, 8001 Zürich',lat:47.3735,lon:8.5375,org:'Lagos to Züri',lineup:'DJ Tobi K., Thandi M.',price:'CHF 20',age:'20+',info:'Amapiano, Afrobeats und Afro House bis zum Morgen.'}
+);
+const GEN={e2:['Indie'],e3:['Techno'],e6:['House'],e7:['Jazz'],e11:['Afro','Dancehall'],e14:['Klassik'],e17:['Throwback','Pop'],e19:['R&B'],e20:['Hip-Hop','R&B'],e21:['Afro','House'],e22:['R&B','Soul'],e23:['House','Disco'],e24:['Afro']};
+EV.forEach(e=>e.g=GEN[e.id]||[]);
+const GENRES=['House','Techno','Afro','R&B','Hip-Hop','Dancehall','Latin','Soul','Indie','Rock','Pop','Jazz','Klassik','Throwback'];
+// 50 Orte und Quellen für Events in Zürich (Adressen geprüft, Koordinaten von swisstopo)
+const VENUES=[
+{id:'hive',n:'Hive',cat:'party',g:['Techno','House'],a:'Geroldstrasse 5, 8005 Zürich',la:47.3854,lo:8.5205,x:'Grosser Elektro-Club in Zürich-West'},
+{id:'supermarket',n:'Supermarket',cat:'party',g:['House'],a:'Geroldstrasse 17, 8005 Zürich',la:47.3856,lo:8.51966,x:'House-Club seit 1998, Fr/Sa'},
+{id:'friedas',n:"Frieda's Büxe",cat:'party',g:['House','Techno'],a:'Friedaustrasse 23, 8003 Zürich',la:47.37739,lo:8.51091,x:'Underground-Club, starkes Line-up'},
+{id:'plaza',n:'Plaza Klub',cat:'party',g:['Hip-Hop','R&B','Afro','House'],a:'Badenerstrasse 109, 8004 Zürich',la:47.37412,lo:8.52464,x:'Freitags «Plaze To Be» (Hip-Hop, R&B, Afro)'},
+{id:'kauz',n:'Kauz',cat:'party',g:['House','Techno'],a:'Ausstellungsstrasse 21, 8005 Zürich',la:47.38152,lo:8.53696,x:'Kleiner Club beim HB'},
+{id:'exil',n:'Exil',cat:'party',g:['Techno'],a:'Hardstrasse 245, 8005 Zürich',la:47.38822,lo:8.51946,x:'Club und Konzerte'},
+{id:'kaufleuten',n:'Kaufleuten',cat:'party',g:['Hip-Hop','R&B'],a:'Pelikanstrasse 18, 8001 Zürich',la:47.37166,lo:8.53644,x:'Club, Konzerte und Lesungen'},
+{id:'kanzlei',n:'Kanzlei Club',cat:'party',g:['Afro','Hip-Hop','R&B'],a:'Kanzleistrasse 56, 8004 Zürich',la:47.37551,lo:8.52581,x:'Viele Afro- und Urban-Partys'},
+{id:'gonzo',n:'Gonzo',cat:'party',g:['Hip-Hop','R&B','Afro'],a:'Langstrasse 135, 8004 Zürich',la:47.38004,lo:8.52772,x:'An der Langstrasse, mit Longstreet Bar'},
+{id:'aura',n:'Aura Club',cat:'party',g:['Afro','House'],a:'Bleicherweg 5, 8001 Zürich',la:47.36877,lo:8.53799,x:'Afro-Partys wie «Afrique»'},
+{id:'vior',n:'Vior',cat:'party',g:['Afro','Dancehall'],a:'Löwenstrasse 2, 8001 Zürich',la:47.37307,lo:8.53467,x:'Afrobeats-Reihe «Shayo»'},
+{id:'soho',n:'SOHO Zurich',cat:'party',g:['R&B','Soul','Hip-Hop'],a:'Hardstrasse 260, 8005 Zürich',la:47.3885,lo:8.52077,x:'Soul- und R&B-Partys wie «Groovin\'»'},
+{id:'helsinki',n:'Helsinki',cat:'konzert',g:['Indie'],a:'Geroldstrasse 35, 8005 Zürich',la:47.38595,lo:8.51829,x:'Indie und Alternative, kleine Konzerte'},
+{id:'heaven',n:'Heaven Club',cat:'party',g:['Pop'],a:'Spitalgasse 5, 8001 Zürich',la:47.37358,lo:8.54424,x:'LGBTQ+-Club im Niederdorf'},
+{id:'bananen',n:'Bananenreiferei',cat:'party',g:['Latin'],a:'Pfingstweidstrasse 101, 8005 Zürich',la:47.39034,lo:8.50892,x:'Salsa-Abende und Partys'},
+{id:'zwz',n:'Zentralwäscherei',cat:'kultur',g:[],a:'Neue Hard 12, 8005 Zürich',la:47.38706,lo:8.52034,x:'Kulturraum mit Partys und Konzerten'},
+{id:'komplex',n:'Komplex 457',cat:'konzert',g:['Rock','Pop'],a:'Hohlstrasse 457, 8048 Zürich',la:47.38744,lo:8.5,x:'Schliesst voraussichtlich Anfang 2027'},
+{id:'xtra',n:'X-tra',cat:'konzert',g:['Rock','Hip-Hop'],a:'Limmatstrasse 118, 8005 Zürich',la:47.38412,lo:8.53262,x:'Konzerte und Partys'},
+{id:'mehrspur',n:'Mehrspur',cat:'konzert',g:['Jazz'],a:'Förrlibuckstrasse 109, 8005 Zürich',la:47.3915,lo:8.51208,x:'Musikklub der Kunsthochschule'},
+{id:'moods',n:'Moods',cat:'konzert',g:['Jazz','Afro','Soul'],a:'Schiffbaustrasse 6, 8005 Zürich',la:47.38884,lo:8.51867,x:'Jazz bis Elektro, Reihe «Afrobeats Explosion»'},
+{id:'bogenf',n:'Bogen F',cat:'konzert',g:['Indie'],a:'Viaduktstrasse 97, 8005 Zürich',la:47.38476,lo:8.52087,x:'Live-Musik unter dem Viadukt'},
+{id:'dynamo',n:'Dynamo',cat:'konzert',g:['Rock'],a:'Wasserwerkstrasse 21, 8006 Zürich',la:47.38333,lo:8.53938,x:'Jugendkulturhaus an der Limmat'},
+{id:'rotefabrik',n:'Rote Fabrik',cat:'konzert',g:['Rock','Techno'],a:'Seestrasse 395, 8038 Zürich',la:47.34344,lo:8.53586,x:'Punk bis Techno, direkt am See'},
+{id:'volkshaus',n:'Volkshaus',cat:'konzert',g:[],a:'Stauffacherstrasse 60, 8004 Zürich',la:47.37553,lo:8.52717,x:'Grosse Konzerte aller Stile'},
+{id:'hallenstadion',n:'Hallenstadion',cat:'konzert',g:['Pop'],a:'Wallisellenstrasse 45, 8050 Zürich',la:47.41117,lo:8.55222,x:'Grösste Konzerthalle der Stadt'},
+{id:'tonhalle',n:'Tonhalle',cat:'konzert',g:['Klassik'],a:'Claridenstrasse 7, 8002 Zürich',la:47.36615,lo:8.538,x:'Klassische Konzerte'},
+{id:'oper',n:'Opernhaus',cat:'konzert',g:['Klassik'],a:'Falkenstrasse 1, 8008 Zürich',la:47.36468,lo:8.54644,x:'Oper und Ballett'},
+{id:'ellokal',n:'El Lokal',cat:'konzert',g:['Rock'],a:'Gessnerallee 11, 8001 Zürich',la:47.37491,lo:8.53416,x:'Kleine Bar mit Konzerten an der Sihl'},
+{id:'papiersaal',n:'Papiersaal',cat:'konzert',g:['Indie'],a:'Kalanderplatz 6, 8045 Zürich',la:47.35818,lo:8.52272,x:'In der Sihlcity, Folk und Indie'},
+{id:'halle622',n:'Halle 622',cat:'konzert',g:[],a:'Therese-Giehse-Strasse 10, 8050 Zürich',la:47.41299,lo:8.54184,x:'Event- und Konzerthalle beim Bahnhof Oerlikon'},
+{id:'theater11',n:'Theater 11',cat:'kultur',g:[],a:'Thurgauerstrasse 7, 8050 Zürich',la:47.41065,lo:8.54974,x:'Musicals und Shows'},
+{id:'gessnerallee',n:'Gessnerallee & Stall 6',cat:'kultur',g:[],a:'Gessnerallee 8, 8001 Zürich',la:47.37481,lo:8.53456,x:'Theater, Tanz, Konzerte'},
+{id:'kunsthaus',n:'Kunsthaus',cat:'kultur',g:[],a:'Heimplatz 1, 8001 Zürich',la:47.37013,lo:8.5487,x:'Ausstellungen und Events'},
+{id:'pfauen',n:'Schauspielhaus Pfauen',cat:'kultur',g:[],a:'Rämistrasse 34, 8001 Zürich',la:47.37022,lo:8.54924,x:'Theater'},
+{id:'schiffbau',n:'Schiffbau',cat:'kultur',g:[],a:'Schiffbaustrasse 4, 8005 Zürich',la:47.38866,lo:8.51925,x:'Theater in Zürich-West'},
+{id:'loewenbraeu',n:'Löwenbräukunst',cat:'kultur',g:[],a:'Limmatstrasse 270, 8005 Zürich',la:47.38936,lo:8.52497,x:'Galerien und Kunsthalle, Vernissagen'},
+{id:'landesmuseum',n:'Landesmuseum',cat:'kultur',g:[],a:'Museumstrasse 2, 8001 Zürich',la:47.37902,lo:8.54057,x:'Ausstellungen, Partys im Hof'},
+{id:'kosmos',n:'Kosmos',cat:'kultur',g:[],a:'Lagerstrasse 104, 8004 Zürich',la:47.38,lo:8.52914,x:'Kino, Bar, Gespräche'},
+{id:'neumarkt',n:'Theater Neumarkt',cat:'kultur',g:[],a:'Neumarkt 5, 8001 Zürich',la:47.37262,lo:8.54579,x:'Theater in der Altstadt'},
+{id:'gestaltung',n:'Museum für Gestaltung',cat:'kultur',g:[],a:'Ausstellungsstrasse 60, 8005 Zürich',la:47.38286,lo:8.5357,x:'Design-Ausstellungen'},
+{id:'riffraff',n:'Riffraff',cat:'kultur',g:[],a:'Neugasse 57, 8005 Zürich',la:47.38263,lo:8.52935,x:'Kino mit Bar'},
+{id:'6zh',n:'The 6:ZH Club',cat:'sport',g:[],a:'Treffpunkt Bürkliplatz, 8001 Zürich',la:47.36667,lo:8.54069,x:'Running Crew mit Run & Brunch, Run & Rave'},
+{id:'frc',n:'Founders Running Club',cat:'sport',g:[],a:'Seebad Utoquai, Utoquai 50, 8008 Zürich',la:47.36178,lo:8.54716,x:'Samstags 10 Uhr, lockere Läufe'},
+{id:'newbreed',n:'New Breed Runners',cat:'sport',g:[],a:'Tramhaltestelle Lochergut, 8004 Zürich',la:47.37758,lo:8.5172,x:'Donnerstagabends ab Lochergut'},
+{id:'kanzleiflohmarkt',n:'Flohmarkt Kanzlei',cat:'markt',g:[],a:'Kanzleistrasse 56, 8004 Zürich',la:47.37551,lo:8.52581,x:'Samstags auf dem Kanzleiareal'},
+{id:'helvetiaplatz',n:'Markt Helvetiaplatz',cat:'markt',g:[],a:'Helvetiaplatz, 8004 Zürich',la:47.37636,lo:8.52536,x:'Wochenmarkt im Kreis 4'},
+{id:'buerkli',n:'Flohmarkt Bürkliplatz',cat:'markt',g:[],a:'Bürkliplatz, 8001 Zürich',la:47.36667,lo:8.54069,x:'Samstags im Sommerhalbjahr'},
+{id:'gerolds',n:'Frau Gerolds Garten',cat:'markt',g:[],a:'Geroldstrasse 23, 8005 Zürich',la:47.38528,lo:8.51927,x:'Garten, Food und Events'},
+{id:'viadukt',n:'Im Viadukt (Markthalle)',cat:'markt',g:[],a:'Limmatstrasse 231, 8005 Zürich',la:47.38783,lo:8.52653,x:'Markthalle und Läden, oft Neueröffnungen'},
+{id:'hb',n:'Hauptbahnhof (Halle)',cat:'markt',g:[],a:'Bahnhofplatz 15, 8001 Zürich',la:47.37732,lo:8.54008,x:'Weihnachtsmarkt, Züri-Wiesn und Pop-ups'}
+];
+const PLATFORMS=[
+['Eventfrog','https://eventfrog.ch','Grösste Ticket-Plattform, viele Partys und Running-Events'],
+['Resident Advisor','https://ra.co','Elektronische Musik, Line-ups mit DJs'],
+['Ron Orp','https://www.ronorp.net','Zürcher Newsletter mit Tipps und Neueröffnungen'],
+['zuri.net Agenda','https://zuri.net/de/zurich/agenda','Tagesagenda für Zürich'],
+['Tsüri','https://tsri.ch','Stadtmagazin, Neueröffnungen und Kultur'],
+['Zürich Tourismus','https://www.zuerich.com','Offizielle Agenda und Locations'],
+['Guidle','https://www.guidle.com','Veranstaltungsdaten mit Genres'],
+['Instagram der Clubs','https://www.instagram.com','Programme und Line-ups kommen oft zuerst hier']
+];
+
+let DBEV=[],db=null,canWrite=false,dbLive=false,CHECKS={};
+const ALL=()=>DBEV.length?DBEV:EV;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const str=v=>typeof v==='string'?v:(typeof v==='number'?String(v):'');
+function fromDoc(id,o){
+  const p=str(o.date).split('-').map(Number);const dt=new Date(p[0],(p[1]||1)-1,p[2]||1);
+  return {id,real:true,raw:o,cat:CATS[o.cat]?o.cat:'kultur',d:Math.round((dt-base)/864e5),date:str(o.date),s:str(o.s),e:str(o.e)||'offen',title:str(o.title)||'Ohne Titel',venue:str(o.venue),venueId:str(o.venueId),addr:str(o.addr),lat:+o.lat,lon:+o.lon,org:str(o.org)||'–',lineup:str(o.lineup)||'–',price:str(o.price)||'–',age:str(o.age)||'–',info:str(o.info),link:str(o.link),src:str(o.src),g:Array.isArray(o.g)?o.g.filter(x=>typeof x==='string'):[]};
+}
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],MO=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sept.','Okt.','Nov.','Dez.'];
+const now=new Date();const base=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const dateOf=d=>new Date(base.getFullYear(),base.getMonth(),base.getDate()+d);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayLabel=d=>{const t=dateOf(d);const pre=d===0?'Heute':d===1?'Morgen':WDL[t.getDay()];return pre+', '+t.getDate()+'. '+MO[t.getMonth()]};
+const DAYS=[{k:'all',n:'Alle'},{k:'today',n:'Heute'},{k:'tomorrow',n:'Morgen'},{k:'weekend',n:'Wochenende'},{k:'week',n:'7 Tage'},{k:'fav',n:'Gemerkt'}];
+let favs=[];try{favs=JSON.parse(localStorage.getItem('zl-favs')||'[]')}catch(e){}
+const st={day:'all',cats:new Set(),gen:new Set(),q:'',sel:null};
+try{const s=JSON.parse(localStorage.getItem('zl-filter')||'{}');if(s.day)st.day=s.day;if(s.cats)st.cats=new Set(s.cats);if(s.gen)st.gen=new Set(s.gen)}catch(e){}
+const save=()=>{try{localStorage.setItem('zl-favs',JSON.stringify(favs));localStorage.setItem('zl-filter',JSON.stringify({day:st.day,cats:[...st.cats],gen:[...st.gen]}))}catch(e){}};
+const musicOn=()=>!st.cats.size||st.cats.has('party')||st.cats.has('konzert');
+const $=id=>document.getElementById(id);
+
+function match(e){
+  if(e.d<0||!Number.isFinite(e.lat)||!Number.isFinite(e.lon))return false;
+  const wd=dateOf(e.d).getDay();
+  if(st.day==='today'&&e.d!==0)return false;
+  if(st.day==='tomorrow'&&e.d!==1)return false;
+  if(st.day==='week'&&e.d>6)return false;
+  if(st.day==='weekend'){const toSun=(7-base.getDay())%7;if(e.d>toSun||![5,6,0].includes(wd))return false}
+  if(st.day==='fav'&&!favs.includes(e.id))return false;
+  if(st.cats.size&&!st.cats.has(e.cat))return false;
+  if(st.gen.size&&musicOn()&&!e.g.some(x=>st.gen.has(x)))return false;
+  if(st.q){const h=[e.title,e.venue,e.addr,e.org,e.lineup,CATS[e.cat].n,...e.g].join(' ').toLowerCase();if(!h.includes(st.q))return false}
+  return true;
+}
+const visible=()=>ALL().filter(match).sort((a,b)=>a.d-b.d||a.s.localeCompare(b.s));
+
+function renderChips(){
+  $('days').innerHTML=DAYS.map(x=>`<button class="chip" data-day="${x.k}" aria-pressed="${st.day===x.k}">${x.n}${x.k==='fav'&&favs.length?' ('+favs.length+')':''}</button>`).join('');
+  $('cats').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-cat="${k}" aria-pressed="${st.cats.has(k)}"><i style="background:${v.c}"></i>${v.n}</button>`).join('')+(st.cats.size?'<span class="sep"></span><button class="chip" data-cat="">Alle Kategorien</button>':'');
+  $('genres').innerHTML=musicOn()?'<span class="lbl">Musik</span>'+GENRES.map(g=>`<button class="chip" data-gen="${esc(g)}" aria-pressed="${st.gen.has(g)}">${esc(g)}</button>`).join('')+(st.gen.size?'<span class="sep"></span><button class="chip" data-gen="">Alle</button>':''):'';
+}
+function renderList(list){
+  if(!list.length){$('list').innerHTML='<div class="empty">Keine Events für diese Auswahl.<br>Versuch einen anderen Tag oder eine andere Kategorie.</div>';return}
+  let out='',last=null;
+  for(const e of list){
+    if(e.d!==last){out+=`<div class="day">${esc(dayLabel(e.d))}</div>`;last=e.d}
+    const c=CATS[e.cat];
+    out+=`<button class="ev${st.sel===e.id?' on':''}" data-id="${e.id}"><span class="t">${esc(e.s)}<small>${WD[dateOf(e.d).getDay()]} ${dateOf(e.d).getDate()}.${dateOf(e.d).getMonth()+1}.</small></span><span><h3>${esc(e.title)}</h3><p>${e.g.length?esc(e.g.join(' · '))+' · ':''}${esc(e.venue)} · ${esc(e.lineup)}</p></span><span class="tag" style="background:${c.c}">${c.n}</span></button>`;
+  }
+  out+=DBEV.length?`<div class="note">${DBEV.filter(e=>e.d>=0).length} eingetragene Events</div>`:'<div class="note">Beispieldaten: Events, Orte und Personen sind erfunden. Sobald du eigene Events einträgst, erscheinen nur noch diese.</div>';
+  $('list').innerHTML=out;
+}
+
+// Karte: Stadtgrenze und Seeufer aus swisstopo-Daten (swiss-maps), Flüsse vereinfacht
+const ZH=[[47.32155,8.50428],[47.32426,8.50181],[47.33901,8.50338],[47.3439,8.49832],[47.34661,8.499],[47.3521,8.49214],[47.35888,8.49113],[47.35812,8.48574],[47.36189,8.48102],[47.36294,8.47214],[47.36851,8.46585],[47.37491,8.46877],[47.37904,8.46056],[47.37965,8.45202],[47.38153,8.44921],[47.38273,8.45832],[47.39003,8.4627],[47.39252,8.46596],[47.39643,8.46618],[47.39538,8.47326],[47.39748,8.47405],[47.39997,8.46652],[47.40049,8.46899],[47.40441,8.46877],[47.40531,8.47933],[47.41374,8.47562],[47.41208,8.47315],[47.41479,8.46933],[47.41871,8.47079],[47.42156,8.4781],[47.4242,8.48315],[47.42337,8.48911],[47.42698,8.49147],[47.42879,8.48641],[47.43172,8.4863],[47.43609,8.50293],[47.43225,8.51395],[47.43255,8.52575],[47.43451,8.52676],[47.43255,8.54103],[47.43406,8.54406],[47.43203,8.55654],[47.42698,8.55867],[47.42217,8.55542],[47.41961,8.56227],[47.41705,8.56452],[47.42126,8.57486],[47.41276,8.57463],[47.40749,8.59868],[47.40418,8.59554],[47.39793,8.59745],[47.39605,8.59104],[47.39327,8.58565],[47.3892,8.58846],[47.38717,8.59396],[47.38529,8.59082],[47.37987,8.59823],[47.37573,8.59958],[47.37016,8.60779],[47.36768,8.61824],[47.36309,8.61599],[47.36136,8.62284],[47.35865,8.62262],[47.35571,8.62588],[47.35496,8.60632],[47.3521,8.60329],[47.35459,8.59228],[47.35406,8.58722],[47.35248,8.58531],[47.34744,8.56542],[47.35301,8.56002],[47.35436,8.55159],[47.3655,8.5471],[47.36828,8.5453],[47.36708,8.54092],[47.36264,8.53755],[47.36046,8.53777],[47.36038,8.53777],[47.35865,8.53777],[47.35308,8.53698],[47.35082,8.53788],[47.34879,8.53597],[47.34872,8.53609],[47.34849,8.53687],[47.34074,8.54103],[47.33991,8.54193],[47.33961,8.5417],[47.33893,8.54137],[47.3369,8.54406],[47.33675,8.54384],[47.33419,8.54069],[47.33148,8.53743],[47.33088,8.53294],[47.32584,8.52485],[47.32539,8.52013],[47.32155,8.50428]];
+const LAKE=[[47.22146,8.80974],[47.21483,8.79468],[47.20768,8.79187],[47.20798,8.7767],[47.20934,8.77636],[47.20678,8.77254],[47.20957,8.75647],[47.20776,8.74793],[47.20896,8.74579],[47.20783,8.74579],[47.20919,8.74444],[47.21115,8.74298],[47.21024,8.73736],[47.20407,8.73141],[47.20309,8.72466],[47.20204,8.72185],[47.20437,8.71444],[47.20776,8.71286],[47.21152,8.70702],[47.21348,8.70769],[47.2137,8.70488],[47.2189,8.69994],[47.22153,8.69162],[47.22567,8.68634],[47.22793,8.67915],[47.23237,8.67589],[47.23861,8.66319],[47.24569,8.65869],[47.24659,8.65454],[47.25058,8.65263],[47.25329,8.64397],[47.25096,8.63622],[47.25284,8.62869],[47.26405,8.59554],[47.27143,8.58857],[47.27572,8.58407],[47.28377,8.58093],[47.30371,8.56261],[47.31711,8.55744],[47.3369,8.54406],[47.33893,8.54137],[47.33961,8.5417],[47.33991,8.54193],[47.34074,8.54103],[47.34849,8.53687],[47.34872,8.53609],[47.34879,8.53597],[47.35082,8.53788],[47.35308,8.53698],[47.35865,8.53777],[47.36038,8.53777],[47.36046,8.53777],[47.36264,8.53755],[47.36708,8.54092],[47.36828,8.5453],[47.3655,8.5471],[47.35436,8.55159],[47.35301,8.56002],[47.34744,8.56542],[47.33344,8.57261],[47.3226,8.57902],[47.31869,8.57823],[47.30838,8.58756],[47.29957,8.59733],[47.29528,8.59947],[47.28415,8.61116],[47.27925,8.61644],[47.27248,8.63026],[47.27188,8.63689],[47.26887,8.6415],[47.26887,8.6488],[47.26601,8.65296],[47.26578,8.66139],[47.2633,8.6642],[47.26262,8.66858],[47.25939,8.67937],[47.24704,8.70837],[47.24065,8.71736],[47.23914,8.72691],[47.23493,8.73635],[47.23613,8.74309],[47.23478,8.75939],[47.23598,8.77546],[47.2356,8.78827],[47.24042,8.79692],[47.23922,8.80176],[47.23741,8.81816],[47.23086,8.81918],[47.22823,8.81243],[47.22635,8.81648],[47.22146,8.80974]];
+const LIMMAT=[[47.3680,8.5440],[47.3720,8.5432],[47.3770,8.5437],[47.3812,8.5418],[47.3838,8.5375],[47.3868,8.5312],[47.3905,8.5245],[47.3935,8.5160],[47.3962,8.5065],[47.3990,8.4960],[47.4015,8.4870],[47.4035,8.4790],[47.4048,8.4700],[47.4060,8.4600]];
+const SIHL=[[47.3240,8.5150],[47.3330,8.5170],[47.3440,8.5195],[47.3550,8.5230],[47.3640,8.5260],[47.3700,8.5300],[47.3745,8.5335],[47.3785,8.5368],[47.3812,8.5418]];
+const PLACES=[['Altstadt',47.3712,8.5448],['Kreis 4',47.3762,8.5240],['Kreis 5',47.3880,8.5240],['Seefeld',47.3560,8.5610],['Wiedikon',47.3660,8.5130],['Oerlikon',47.4125,8.5450],['Wipkingen',47.3965,8.5290],['Enge',47.3600,8.5290],['Höngg',47.4040,8.4950],['Altstetten',47.3880,8.4830],['Schwamendingen',47.4060,8.5720],['Wollishofen',47.3400,8.5300],['Hottingen',47.3700,8.5650],['Albisrieden',47.3760,8.4880],['Affoltern',47.4215,8.5060]];
+const FULL={n:47.4380,s:47.3190,w:8.4450,e:8.6300},K=Math.cos(47.375*Math.PI/180);
+const START={la:47.3790,lo:8.5330,z:2.1};
+const vw={la:START.la,lo:START.lo,z:START.z};
+const svg=$('svg');let P=null,SC=1;
+function proj(W,H){
+  const fit=Math.min(W/((FULL.e-FULL.w)*K),H/(FULL.n-FULL.s))*0.96;
+  SC=fit*vw.z;
+  return (la,lo)=>[W/2+(lo-vw.lo)*K*SC,H/2-(la-vw.la)*SC];
+}
+function unproj(x,y,W,H){return [vw.la-(y-H/2)/SC,vw.lo+(x-W/2)/(K*SC)]}
+function drawMap(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  P=proj(W,H);
+  const path=(pts,close)=>pts.map((p,i)=>(i?'L':'M')+P(p[0],p[1]).map(v=>v.toFixed(1)).join(' ')).join('')+(close?'Z':'');
+  const [hx,hy]=P(47.3779,8.5403);const [lx,ly]=P(47.3420,8.5520);
+  const z=vw.z,small=W<520,fs=13;
+  let s=`<defs><linearGradient id="lk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f4a8f"/><stop offset="1" stop-color="#112a59"/></linearGradient>
+  <clipPath id="cityclip"><path d="${path(ZH,1)}"/></clipPath></defs>
+  <rect width="${W}" height="${H}" fill="#08112a"/>
+  <path d="${path(ZH,1)}" fill="#14234d"/>`;
+  // feines Raster nur innerhalb der Stadt
+  let g='';const step=0.0045;
+  for(let la=FULL.s;la<=FULL.n;la+=step*0.68){const a=P(la,FULL.w),b=P(la,FULL.e);g+=`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`}
+  for(let lo=FULL.w;lo<=FULL.e;lo+=step){const a=P(FULL.n,lo),b=P(FULL.s,lo);g+=`M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`}
+  s+=`<path d="${g}" stroke="#1f3166" stroke-width="1" clip-path="url(#cityclip)"/>`;
+  s+=`<path d="${path(LAKE,1)}" fill="url(#lk)" stroke="#3b6fc4" stroke-width="1.5"/>`;
+  s+=`<path d="${path(SIHL)}" fill="none" stroke="#2c5aa8" stroke-width="${Math.min(6,1.5+z)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<path d="${path(LIMMAT)}" fill="none" stroke="#3b6fc4" stroke-width="${Math.min(9,2.5+z*1.6)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<path d="${path(ZH,1)}" fill="none" stroke="#8fa6e0" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>`;
+  s+=`<text x="${lx}" y="${ly}" fill="#8fb4f0" font-size="14" font-style="italic" text-anchor="middle">Zürichsee</text>`;
+  const minor=['Enge','Wipkingen','Hottingen','Albisrieden','Wollishofen','Affoltern'];
+  for(const [n,la,lo] of PLACES){if((small||z<1.6)&&minor.includes(n))continue;const [x,y]=P(la,lo);if(x<0||y<0||x>W||y>H)continue;s+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="#7184bd" font-size="${fs}" text-anchor="middle">${n}</text>`}
+  s+=`<g><rect x="${hx-14}" y="${hy-10}" width="28" height="20" rx="4" fill="#f3f5fb"/><text x="${hx}" y="${hy+5}" fill="#0c1631" font-size="13" font-weight="700" text-anchor="middle" style="stroke:none">HB</text></g>`;
+  s+='<g id="pins"></g>';
+  svg.innerHTML=s;drawPins();
+}
+function setZoom(z,ax,ay){
+  const W=svg.clientWidth,H=svg.clientHeight;z=Math.max(0.9,Math.min(9,z));
+  if(ax!=null){const [la,lo]=unproj(ax,ay,W,H);const k=vw.z/z;vw.la=la+(vw.la-la)*k;vw.lo=lo+(vw.lo-lo)*k}
+  vw.z=z;clampView();drawMap();
+}
+function clampView(){vw.la=Math.max(FULL.s,Math.min(FULL.n,vw.la));vw.lo=Math.max(FULL.w,Math.min(FULL.e,vw.lo))}
+let drag=null,moved=false;const ptrs=new Map();
+svg.addEventListener('pointerdown',ev=>{ptrs.set(ev.pointerId,[ev.clientX,ev.clientY]);moved=false;if(ptrs.size===1)drag={x:ev.clientX,y:ev.clientY,la:vw.la,lo:vw.lo};else{drag=null;const p=[...ptrs.values()];pinch={d:Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),z:vw.z}}});
+let pinch=null;
+svg.addEventListener('pointermove',ev=>{
+  if(!ptrs.has(ev.pointerId))return;ptrs.set(ev.pointerId,[ev.clientX,ev.clientY]);
+  if(pinch&&ptrs.size===2){const p=[...ptrs.values()];const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);const r=svg.getBoundingClientRect();setZoom(pinch.z*d/pinch.d,(p[0][0]+p[1][0])/2-r.left,(p[0][1]+p[1][1])/2-r.top);moved=true;return}
+  if(!drag)return;const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;
+  if(!moved&&Math.hypot(dx,dy)<5)return;
+  if(!moved){moved=true;svg.setPointerCapture(ev.pointerId);svg.classList.add('drag')}
+  vw.lo=drag.lo-dx/(K*SC);vw.la=drag.la+dy/SC;clampView();drawMap();
+});
+const endPtr=ev=>{ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){drag=null;svg.classList.remove('drag')}};
+svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',endPtr);
+svg.addEventListener('wheel',ev=>{ev.preventDefault();const r=svg.getBoundingClientRect();setZoom(vw.z*(ev.deltaY<0?1.2:1/1.2),ev.clientX-r.left,ev.clientY-r.top)},{passive:false});
+$('zin').addEventListener('click',()=>setZoom(vw.z*1.4));
+$('zout').addEventListener('click',()=>setZoom(vw.z/1.4));
+$('zall').addEventListener('click',()=>{vw.la=(FULL.n+FULL.s)/2;vw.lo=(FULL.e+FULL.w)/2;setZoom(1)});
+function drawPins(){
+  if(!P)return;const list=visible();
+  const g=svg.querySelector('#pins');if(!g)return;
+  const sel=list.filter(e=>e.id===st.sel),rest=list.filter(e=>e.id!==st.sel);
+  g.innerHTML=[...rest,...sel].map(e=>{const [x,y]=P(e.lat,e.lon);const c=CATS[e.cat].c,on=e.id===st.sel;
+    return `<g class="pin${on?' on':''}" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(e.title)}"><circle class="glow" cx="${x}" cy="${y}" r="${on?22:14}" fill="${c}" opacity=".22"/><circle class="dot" cx="${x}" cy="${y}" r="${on?10:7}" fill="${c}" stroke="#0a1430" stroke-width="2"/>${on?`<text x="${x}" y="${y-20}" fill="#fff" font-size="14" font-weight="600" text-anchor="middle">${esc(e.title.length>26?e.title.slice(0,25)+'…':e.title)}</text>`:''}</g>`}).join('');
+  if(ed.open){
+    g.innerHTML+=VENUES.map(v=>{const [x,y]=P(v.la,v.lo);const on=v.id===ed.venueId;return `<g class="vpin" data-v="${v.id}" role="button" aria-label="${esc(v.n)}"><circle cx="${x}" cy="${y}" r="${on?9:6}" fill="#0a1430" stroke="${CATS[v.cat].c}" stroke-width="${on?4:2.5}"/>${on||vw.z>3.5?`<text x="${x}" y="${y+(on?24:19)}" fill="${on?'#fff':'#a9b4d6'}" font-size="13" font-weight="${on?700:500}" text-anchor="middle">${esc(v.n)}</text>`:''}</g>`}).join('');
+    if(ed.pick&&!ed.venueId){const [x,y]=P(ed.pick.la,ed.pick.lo);g.innerHTML+=`<g style="pointer-events:none"><circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y}" r="6" fill="#fff"/><path d="M${x-24} ${y}h10M${x+14} ${y}h10M${x} ${y-24}v10M${x} ${y+14}v10" stroke="#fff" stroke-width="2"/></g>`}
+  }
+  $('count').textContent=ed.open?(ed.tab==='new'?'Tippe auf einen Ort oder irgendwo auf die Karte':VENUES.length+' Orte auf der Karte'):list.length+(list.length===1?' Event':' Events')+' auf der Karte';
+}
+function heroArt(e){
+  const c=CATS[e.cat].c;let r=7,sh='';
+  for(let i=0;i<34;i++){r=r*16807%2147483647;const x=r%440;r=r*16807%2147483647;const h=30+r%90;sh+=`<rect x="${x}" y="${150-h}" width="${14+i%4*6}" height="${h}" fill="#0c1631" opacity="${.55+(i%3)*.15}"/>`;}
+  let win='';for(let i=0;i<40;i++){r=r*16807%2147483647;const x=r%440;r=r*16807%2147483647;const y=80+r%60;win+=`<rect x="${x}" y="${y}" width="3" height="4" fill="${c}" opacity=".8"/>`}
+  return `<svg viewBox="0 0 440 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13214a"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></linearGradient></defs><rect width="440" height="150" fill="url(#sky)"/><circle cx="350" cy="40" r="18" fill="${c}" opacity=".9"/>${sh}${win}</svg>`;
+}
+function openDetail(id){
+  const e=ALL().find(x=>x.id===id);if(!e)return;st.sel=id;
+  const c=CATS[e.cat],fav=favs.includes(id);
+  const role=e.cat==='party'?'DJs / Line-up':e.cat==='konzert'?'Künstler:innen':e.cat==='sport'?'Leitung':e.cat==='opening'?'Highlight':'Mit';
+  $('sheet').innerHTML=`<div class="hero">${heroArt(e)}<button class="x" id="close" aria-label="Schliessen">×</button></div>
+  <div class="body"><span class="tag" style="background:${c.c}">${c.n}</span>
+  <h2 id="dTitle">${esc(e.title)}</h2><p class="when">${esc(dayLabel(e.d))} · ${esc(e.s)}–${esc(e.e)} Uhr</p>
+  <dl class="facts">${e.g.length?`<div><dt>Musik</dt><dd>${esc(e.g.join(', '))}</dd></div>`:''}<div><dt>${role}</dt><dd>${esc(e.lineup)}</dd></div><div><dt>Veranstalter</dt><dd>${esc(e.org)}</dd></div><div><dt>Ort</dt><dd>${esc(e.venue)}<br><span style="color:var(--mute);font-weight:400">${esc(e.addr)}</span></dd></div><div><dt>Eintritt</dt><dd>${esc(e.price)}</dd></div><div><dt>Alter</dt><dd>${esc(e.age)}</dd></div></dl>
+  <p class="desc">${esc(e.info)}</p>
+  <div class="acts"><a class="btn main" href="https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lon}" target="_blank" rel="noopener">Route</a><button class="btn" id="fav" aria-pressed="${fav}">${fav?'Gemerkt':'Merken'}</button><button class="btn" id="share">Teilen</button>${/^https:\/\//.test(e.link)?`<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">Tickets & Infos</a>`:''}</div></div>`;
+  $('sheet').classList.add('open');$('back').classList.add('open');
+  $('close').focus();render();
+}
+function closeDetail(){$('sheet').classList.remove('open');$('back').classList.remove('open');st.sel=null;render()}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+function render(){renderChips();const l=visible();renderList(l);drawPins()}
+
+$('days').addEventListener('click',ev=>{const b=ev.target.closest('[data-day]');if(!b)return;st.day=b.dataset.day;save();render()});
+$('genres').addEventListener('click',ev=>{const b=ev.target.closest('[data-gen]');if(!b)return;const k=b.dataset.gen;if(!k)st.gen.clear();else st.gen.has(k)?st.gen.delete(k):st.gen.add(k);save();render()});
+$('cats').addEventListener('click',ev=>{const b=ev.target.closest('[data-cat]');if(!b)return;const k=b.dataset.cat;if(!k)st.cats.clear();else st.cats.has(k)?st.cats.delete(k):st.cats.add(k);save();render()});
+$('q').addEventListener('input',ev=>{st.q=ev.target.value.trim().toLowerCase();render()});
+$('list').addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(b)openDetail(b.dataset.id)});
+svg.addEventListener('click',ev=>{
+  if(moved)return;
+  if(ed.open){
+    const v=ev.target.closest('.vpin');
+    if(v){if(ed.tab!=='new'){ed.tab='new';ed.editId=null;renderEd()}setVenue(v.dataset.v);return}
+    if(ed.tab==='new'&&!ev.target.closest('.pin')){const r=svg.getBoundingClientRect();const [la,lo]=unproj(ev.clientX-r.left,ev.clientY-r.top,svg.clientWidth,svg.clientHeight);ed.pick={la,lo};setVenue('__other',true);return}
+  }
+  const p=ev.target.closest('.pin');if(p)openDetail(p.dataset.id)});
+svg.addEventListener('keydown',ev=>{const p=ev.target.closest('.pin');if(p&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();openDetail(p.dataset.id)}});
+$('back').addEventListener('click',closeDetail);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('sheet').classList.contains('open'))closeDetail()});
+$('sheet').addEventListener('click',async ev=>{
+  if(ev.target.id==='close')closeDetail();
+  if(ev.target.id==='fav'){const id=st.sel;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save();const f=favs.includes(id);ev.target.setAttribute('aria-pressed',f);ev.target.textContent=f?'Gemerkt':'Merken';toast(f?'Zu deiner Liste hinzugefügt':'Von der Liste entfernt');render()}
+  if(ev.target.id==='share'){const e=ALL().find(x=>x.id===st.sel);if(!e)return;const txt=`${e.title} – ${dayLabel(e.d)}, ${e.s} Uhr – ${e.venue}, ${e.addr}`;try{await navigator.clipboard.writeText(txt);toast('Infos kopiert')}catch(err){toast('Kopieren nicht möglich')}}
+});
+const ro=new ResizeObserver(drawMap);ro.observe(svg);
+// Eingabe-Tool
+const ed={open:false,tab:'new',editId:null,venueId:'',pick:null,gen:new Set(),confirm:null,busy:false,msg:''};
+const VMAP=Object.fromEntries(VENUES.map(v=>[v.id,v]));
+const catOrder=['party','konzert','sport','opening','kultur','markt'];
+function openEditor(tab){ed.open=true;if(tab)ed.tab=tab;if($('sheet').classList.contains('open'))closeDetail();$('ed').hidden=false;document.querySelector('main').classList.add('editing');document.body.classList.add('editing');renderEd();drawPins()}
+function closeEditor(){ed.open=false;ed.editId=null;ed.pick=null;ed.venueId='';$('ed').hidden=true;document.querySelector('main').classList.remove('editing');document.body.classList.remove('editing');render()}
+function venueOptions(sel){
+  let o='<option value="">Ort wählen …</option>';
+  for(const c of catOrder){const vs=VENUES.filter(v=>v.cat===c);if(!vs.length)continue;o+=`<optgroup label="${CATS[c].n}">`+vs.map(v=>`<option value="${v.id}"${v.id===sel?' selected':''}>${esc(v.n)}</option>`).join('')+'</optgroup>'}
+  return o+`<option value="__other"${sel==='__other'?' selected':''}>Anderer Ort …</option>`;
+}
+function formHTML(){
+  const r=ed.editId?(DBEV.find(e=>e.id===ed.editId)||{}).raw||{}:{};
+  const val=k=>esc(str(r[k]));
+  const cat=str(r.cat);const music=cat==='party'||cat==='konzert';
+  const other=ed.venueId==='__other';
+  return `${db?'':'<p class="banner">Speichern ist in dieser Ansicht gerade nicht möglich. Öffne die App direkt auf claude.ai, angemeldet mit deinem Konto.</p>'}
+  <form class="f" id="evf" novalidate>
+  <label>Titel *<input id="f_title" value="${val('title')}" placeholder="z. B. Plaze To Be" autocomplete="off"></label>
+  <div class="row2"><label>Kategorie *<select id="f_cat"><option value="">wählen …</option>${catOrder.map(c=>`<option value="${c}"${c===cat?' selected':''}>${CATS[c].n}</option>`).join('')}</select></label>
+  <label>Datum *<input id="f_date" type="date" value="${val('date')||ymd(base)}"></label></div>
+  <div class="row2"><label>Beginn *<input id="f_s" type="time" value="${val('s')}"></label><label>Ende<input id="f_e" type="time" value="${val('e')}"></label></div>
+  <div id="genbox"${music?'':' hidden'}><p class="hint" style="margin:0 0 6px;font-size:14px;color:var(--mute)">Musikrichtung</p><div class="gens">${GENRES.map(g=>`<button type="button" class="chip" data-g="${esc(g)}" aria-pressed="${ed.gen.has(g)}">${esc(g)}</button>`).join('')}</div></div>
+  <label>Ort *<select id="f_venue">${venueOptions(ed.venueId)}</select></label>
+  <div id="otherbox"${other?'':' hidden'} class="f"><div class="row2"><label>Name des Orts<input id="f_vname" value="${other?val('venue'):''}" placeholder="z. B. Bar Rossi"></label><label>Adresse<input id="f_addr" value="${other?val('addr'):''}" placeholder="Strasse Nr., PLZ Zürich"></label></div>
+  <p class="pickinfo" id="pickinfo">${ed.pick?'Punkt auf der Karte gesetzt. Tippe erneut, um ihn zu verschieben.':'Tippe auf die Karte, um den Ort zu markieren.'}</p></div>
+  <label>DJs / Line-up / Künstler:innen<input id="f_lineup" value="${val('lineup')}" placeholder="z. B. DJ K-RIM, DJ Nonstop"></label>
+  <div class="row2"><label>Veranstalter<input id="f_org" value="${val('org')}"></label><label>Eintritt<input id="f_price" value="${val('price')}" placeholder="z. B. CHF 25 oder Gratis"></label></div>
+  <div class="row2"><label>Alter<input id="f_age" value="${val('age')}" placeholder="z. B. 18+"></label><label>Link zu Tickets / Infos<input id="f_link" type="url" value="${val('link')}" placeholder="https://"></label></div>
+  <label>Beschreibung<textarea id="f_info" placeholder="Was erwartet die Leute?">${val('info')}</textarea></label>
+  <label>Gefunden auf (nur für dich)<input id="f_src" value="${val('src')}" placeholder="z. B. Instagram Plaza, Eventfrog"></label>
+  <p class="err" id="ferr" role="alert">${esc(ed.msg)}</p>
+  <div class="acts"><button class="btn main" type="submit" id="fsave"${db&&canWrite?'':' disabled'}>${ed.editId?'Änderungen speichern':'Event speichern'}</button>${ed.editId?'<button class="btn" type="button" id="fcancel">Abbrechen</button>':''}</div>
+  </form>`;
+}
+function mineHTML(){
+  if(!db)return '<p class="banner">Die gespeicherten Events können in dieser Ansicht nicht geladen werden.</p>';
+  if(!dbLive&&!DBEV.length)return '<p class="banner">Lade gespeicherte Events …</p>';
+  const up=DBEV.filter(e=>e.d>=0).sort((a,b)=>a.d-b.d||a.s.localeCompare(b.s)),past=DBEV.length-up.length;
+  if(!up.length)return `<p class="banner">Noch keine kommenden Events eingetragen.${past?` ${past} vergangene Events sind ausgeblendet.`:''}</p>`;
+  return (past?`<p class="banner">${past} vergangene Events sind ausgeblendet.</p>`:'')+up.map(e=>`<div class="it"><div><h4>${esc(e.title)}</h4><p>${esc(dayLabel(e.d))}, ${esc(e.s)} · ${esc(e.venue)}${e.g.length?' · '+esc(e.g.join(', ')):''}</p></div><div class="bs"><button class="sbtn" data-edit="${esc(e.id)}">Bearbeiten</button><button class="sbtn${ed.confirm===e.id?' warn':''}" data-del="${esc(e.id)}">${ed.confirm===e.id?'Wirklich löschen?':'Löschen'}</button></div></div>`).join('');
+}
+function srcHTML(){
+  const today=ymd(base);
+  const fmt=v=>{const p=str(v).split('-');return p.length===3?(+p[2])+'.'+(+p[1])+'.':''};
+  let h='<p class="banner">Geh diese Orte regelmässig durch (Webseite, Instagram, Ticketseite). Mit «Geprüft» merkst du dir, wann du zuletzt nachgeschaut hast. Mit «+ Event» trägst du direkt etwas für diesen Ort ein.</p>';
+  for(const c of catOrder){const vs=VENUES.filter(v=>v.cat===c);if(!vs.length)continue;
+    h+=`<div class="grp"><i style="background:${CATS[c].c}"></i>${CATS[c].n} (${vs.length})</div>`+vs.map(v=>{const ck=CHECKS[v.id];const done=ck===today;return `<div class="v"><div><b>${esc(v.n)}</b><p>${esc(v.a)}${v.g.length?' · '+esc(v.g.join(', ')):''}</p><p>${esc(v.x)}${ck&&!done?' · zuletzt geprüft '+fmt(ck):''}</p></div><div class="bs"><button class="sbtn${done?' done':''}" data-chk="${v.id}"${db&&canWrite?'':' disabled'}>${done?'Heute geprüft':'Geprüft'}</button><button class="sbtn" data-add="${v.id}">+ Event</button></div></div>`}).join('')}
+  h+='<div class="grp">Plattformen zum Durchsuchen</div>'+PLATFORMS.map(p=>`<div class="v plat"><div><a href="${p[1]}" target="_blank" rel="noopener">${esc(p[0])}</a><p>${esc(p[2])}</p></div></div>`).join('');
+  return h;
+}
+function renderEd(){
+  const n=DBEV.filter(e=>e.d>=0).length;
+  $('ed').innerHTML=`<div class="edhead"><div class="edtop"><h2>${ed.editId?'Event bearbeiten':'Events eintragen'}</h2><button class="sbtn" id="edclose">Zur App</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="new" aria-selected="${ed.tab==='new'}">${ed.editId?'Bearbeiten':'Neues Event'}</button><button role="tab" data-tab="mine" aria-selected="${ed.tab==='mine'}">Eingetragen (${n})</button><button role="tab" data-tab="src" aria-selected="${ed.tab==='src'}">Quellen (${VENUES.length})</button></div></div>
+  <div class="edbody">${ed.tab==='new'?formHTML():ed.tab==='mine'?mineHTML():srcHTML()}</div>`;
+  ed.msg='';drawPins();
+}
+function setVenue(id,fromMap){
+  ed.venueId=id;
+  if(id&&id!=='__other'){const v=VMAP[id];ed.pick={la:v.la,lo:v.lo};const c=$('f_cat');if(c&&!c.value){c.value=v.cat;$('genbox').hidden=!(v.cat==='party'||v.cat==='konzert')}}
+  else if(!fromMap&&id!=='__other')ed.pick=null;
+  const s=$('f_venue');if(s)s.value=id;
+  const ob=$('otherbox');if(ob)ob.hidden=id!=='__other';
+  const pi=$('pickinfo');if(pi)pi.textContent=ed.pick&&id==='__other'?'Punkt auf der Karte gesetzt. Tippe erneut, um ihn zu verschieben.':'Tippe auf die Karte, um den Ort zu markieren.';
+  drawPins();
+}
+function startEdit(id){
+  const e=DBEV.find(x=>x.id===id);if(!e)return;
+  ed.editId=id;ed.tab='new';ed.gen=new Set(e.g);ed.venueId=e.venueId&&VMAP[e.venueId]?e.venueId:'__other';ed.pick={la:e.lat,lo:e.lon};
+  renderEd();
+}
+async function saveForm(){
+  const g=id=>($(id)?.value||'').trim();
+  const cat=g('f_cat'),title=g('f_title'),date=g('f_date'),s=g('f_s');
+  const err=m=>{$('ferr').textContent=m};
+  if(!title)return err('Bitte einen Titel eingeben.');
+  if(!cat)return err('Bitte eine Kategorie wählen.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return err('Bitte ein Datum wählen.');
+  if(!s)return err('Bitte die Startzeit eingeben.');
+  if(!ed.venueId)return err('Bitte einen Ort wählen oder auf die Karte tippen.');
+  if(!ed.pick)return err('Bitte den Ort auf der Karte markieren.');
+  const v=VMAP[ed.venueId];
+  if(!v&&!g('f_vname'))return err('Bitte den Namen des Orts eingeben.');
+  let link=g('f_link');if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
+  const music=cat==='party'||cat==='konzert';
+  const obj={title,cat,date,s,e:g('f_e'),g:music?[...ed.gen]:[],venueId:v?v.id:'',venue:v?v.n:g('f_vname'),addr:v?v.a:(g('f_addr')||'Zürich'),lat:+ed.pick.la.toFixed(5),lon:+ed.pick.lo.toFixed(5),lineup:g('f_lineup'),org:g('f_org'),price:g('f_price'),age:g('f_age'),link,info:g('f_info'),src:g('f_src'),updated:Date.now()};
+  const id=ed.editId||('ev'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const b=$('fsave');b.disabled=true;b.textContent='Speichert …';
+  try{
+    await db.collection('events').doc(id).set(obj);
+    if(ed.editId){ed.editId=null;ed.tab='mine';toast('Änderungen gespeichert')}
+    else toast('Event gespeichert');
+    ed.gen=new Set();
+    renderEd();
+    if(ed.tab==='new'){$('f_cat').value=cat;$('f_date').value=date;$('genbox').hidden=!music;setVenue(ed.venueId,true)}
+  }catch(e){
+    b.disabled=false;b.textContent=ed.editId?'Änderungen speichern':'Event speichern';
+    const c=e&&e.code;
+    err(c==='invalid_argument'?'Du hast keine Berechtigung zum Speichern.':c==='quota_exceeded'?'Der Speicher ist voll. Lösche alte Events und versuch es nochmals.':'Speichern hat nicht geklappt. Bitte nochmals versuchen.');
+  }
+}
+$('openEd').addEventListener('click',()=>openEditor());
+$('ed').addEventListener('click',async ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  if(t.id==='edclose')return closeEditor();
+  if(t.id==='fcancel'){ed.editId=null;ed.tab='mine';ed.gen=new Set();return renderEd()}
+  if(t.dataset.tab){ed.tab=t.dataset.tab;ed.confirm=null;if(ed.tab!=='new'){ed.editId=null}return renderEd()}
+  if(t.dataset.g){const k=t.dataset.g;ed.gen.has(k)?ed.gen.delete(k):ed.gen.add(k);t.setAttribute('aria-pressed',ed.gen.has(k));return}
+  if(t.dataset.edit)return startEdit(t.dataset.edit);
+  if(t.dataset.del){const id=t.dataset.del;if(ed.confirm!==id){ed.confirm=id;return renderEd()}
+    t.disabled=true;try{await db.collection('events').doc(id).delete();ed.confirm=null;toast('Event gelöscht')}catch(e){toast('Löschen hat nicht geklappt')}return renderEd()}
+  if(t.dataset.add){ed.tab='new';ed.editId=null;ed.gen=new Set();renderEd();return setVenue(t.dataset.add)}
+  if(t.dataset.chk){const today=ymd(base);const next={...CHECKS,[t.dataset.chk]:today};t.disabled=true;try{await db.doc('meta/checks').set(next);CHECKS=next}catch(e){toast('Speichern hat nicht geklappt')}return renderEd()}
+});
+$('ed').addEventListener('change',ev=>{
+  if(ev.target.id==='f_venue')setVenue(ev.target.value);
+  if(ev.target.id==='f_cat'){const c=ev.target.value;$('genbox').hidden=!(c==='party'||c==='konzert')}
+});
+$('ed').addEventListener('submit',ev=>{ev.preventDefault();if(!ed.busy){ed.busy=true;saveForm().finally(()=>{ed.busy=false})}});
+async function boot(){
+  if(!window.claude||!window.claude.use)return;
+  let u=null;
+  try{[db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')])}catch(e){db=null}
+  if(u){try{canWrite=(await u.canEdit())!==false}catch(e){canWrite=!!db}}else canWrite=!!db;
+  if(canWrite)$('openEd').hidden=false;
+  if(!db)return;
+  const timer=setTimeout(()=>{if(!dbLive)toast('Eingetragene Events sind gerade nicht erreichbar')},10000);
+  db.collection('events').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){dbLive=true;clearTimeout(timer)}
+    DBEV=snap.docs.filter(d=>d.exists).map(d=>fromDoc(d.id,d.data()||{}));
+    render();
+    if(ed.open&&ed.tab!=='new')renderEd();
+  },()=>{clearTimeout(timer)});
+  db.doc('meta/checks').onSnapshot(snap=>{CHECKS=snap.exists?{...snap.data()}:{};if(ed.open&&ed.tab==='src')renderEd()},()=>{});
+}
+boot();
+
+render();
+}
+</script>
+</body>
+</html>
