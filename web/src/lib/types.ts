@@ -1,0 +1,53 @@
+export type Lang = "de" | "en";
+export type L10n = { de: string; en: string };
+export type Category = "party" | "run" | "shop" | "popup" | "concert";
+
+export const CATEGORIES: Category[] = ["party", "run", "shop", "popup", "concert"];
+export const GENRES = ["House", "Deep House", "Techno", "Minimal", "Disco", "R&B", "Hip-Hop", "Afrobeats"];
+
+export type Venue = {
+  id: string;
+  name: string;
+  address: string;
+  district: string;
+  lat: number;
+  lng: number;
+  stop?: string | null;
+};
+
+export type Organizer = {
+  slug: string;
+  name: string;
+  about: L10n;
+  website?: string | null;
+  instagram?: string | null;
+};
+
+export type Artist = {
+  slug: string;
+  name: string;
+  genres: string[];
+  origin?: string | null;
+  bio: L10n;
+  instagram?: string | null;
+  soundcloud?: string | null;
+  spotify?: string | null;
+};
+
+export type EventItem = {
+  id: string;
+  category: Category;
+  title: L10n;
+  description: L10n;
+  startsAt: string;
+  endsAt: string;
+  venue: Venue;
+  organizer: Organizer;
+  price: L10n;
+  isFree: boolean;
+  genres: string[];
+  details: { label: L10n; value: L10n }[];
+  lineup: { artist: Artist; role: L10n }[];
+  ticketUrl?: string | null;
+  going: number;
+};

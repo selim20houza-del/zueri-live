@@ -1,0 +1,98 @@
+import "server-only";
+import { seedEvents } from "./seed";
+import { supabaseServer } from "./supabase/server";
+import type { Artist, EventItem, Organizer, Venue } from "./types";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const mapVenue = (v: any): Venue => ({ id: v.id, name: v.name, address: v.address, district: v.district, lat: v.lat, lng: v.lng, stop: v.stop });
+const mapOrg = (o: any): Organizer => ({
+  slug: o.slug, name: o.name, about: { de: o.about_de, en: o.about_en }, website: o.website, instagram: o.instagram,
+});
+const mapArtist = (a: any): Artist => ({
+  slug: a.slug, name: a.name, genres: a.genres ?? [], origin: a.origin, bio: { de: a.bio_de, en: a.bio_en },
+  instagram: a.instagram, soundcloud: a.soundcloud, spotify: a.spotify,
+});
+const mapEvent = (e: any, going: Map<string, number>): EventItem => ({
+  id: e.id,
+  category: e.category,
+  title: { de: e.title_de, en: e.title_en || e.title_de },
+  description: { de: e.desc_de, en: e.desc_en || e.desc_de },
+  startsAt: e.starts_at,
+  endsAt: e.ends_at,
+  venue: mapVenue(e.venue),
+  organizer: mapOrg(e.organizer),
+  price: { de: e.price_de, en: e.price_en || e.price_de },
+  isFree: e.is_free,
+  genres: e.genres ?? [],
+  details: e.details ?? [],
+  lineup: (e.lineup ?? [])
+    .sort((a: any, b: any) => a.position - b.position)
+    .map((l: any) => ({ artist: mapArtist(l.artist), role: { de: l.role_de, en: l.role_en || l.role_de } })),
+  ticketUrl: e.ticket_url,
+  going: going.get(e.id) ?? e.going_base ?? 0,
+});
+
+const SELECT = "*, venue:venues(*), organizer:organizers(*), lineup:event_artists(role_de, role_en, position, artist:artists(*))";
+
+async function goingMap(ids: string[]) {
+  const sb = await supabaseServer();
+  const m = new Map<string, number>();
+  if (!sb || !ids.length) return m;
+  const { data } = await sb.from("event_going").select("*").in("event_id", ids);
+  for (const r of data ?? []) m.set(r.event_id, r.going);
+  return m;
+}
+
+/** Alle veröffentlichten Events der nächsten 30 Tage */
+export async function getEvents(): Promise<EventItem[]> {
+  const sb = await supabaseServer();
+  if (!sb) return seedEvents();
+  const now = new Date();
+  const until = new Date(now.getTime() + 30 * 86400000);
+  const { data, error } = await sb
+    .from("events")
+    .select(SELECT)
+    .eq("status", "published")
+    .gte("ends_at", now.toISOString())
+    .lte("starts_at", until.toISOString())
+    .order("starts_at");
+  if (error) throw error;
+  const going = await goingMap((data ?? []).map((e) => e.id));
+  return (data ?? []).map((e) => mapEvent(e, going));
+}
+
+export async function getEvent(id: string): Promise<EventItem | null> {
+  const sb = await supabaseServer();
+  if (!sb) return seedEvents().find((e) => e.id === id) ?? null;
+  const { data } = await sb.from("events").select(SELECT).eq("id", id).maybeSingle();
+  if (!data) return null;
+  return mapEvent(data, await goingMap([id]));
+}
+
+export async function getArtist(slug: string): Promise<{ artist: Artist; events: EventItem[] } | null> {
+  const events = await getEvents();
+  const sb = await supabaseServer();
+  let artist: Artist | null = null;
+  if (sb) {
+    const { data } = await sb.from("artists").select("*").eq("slug", slug).maybeSingle();
+    artist = data ? mapArtist(data) : null;
+  } else {
+    artist = events.flatMap((e) => e.lineup.map((l) => l.artist)).find((a) => a.slug === slug) ?? null;
+  }
+  if (!artist) return null;
+  return { artist, events: events.filter((e) => e.lineup.some((l) => l.artist.slug === slug)) };
+}
+
+export async function getOrganizer(slug: string): Promise<{ organizer: Organizer; events: EventItem[] } | null> {
+  const events = await getEvents();
+  const sb = await supabaseServer();
+  let organizer: Organizer | null = null;
+  if (sb) {
+    const { data } = await sb.from("organizers").select("*").eq("slug", slug).maybeSingle();
+    organizer = data ? mapOrg(data) : null;
+  } else {
+    organizer = events.map((e) => e.organizer).find((o) => o.slug === slug) ?? null;
+  }
+  if (!organizer) return null;
+  return { organizer, events: events.filter((e) => e.organizer.slug === slug) };
+}

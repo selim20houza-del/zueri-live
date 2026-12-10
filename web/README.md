@@ -1,0 +1,61 @@
+# Place to be
+
+Web-App mit allen Events in Zürich für Leute zwischen 18 und 35: Partys, Running Clubs, Neueröffnungen und Konzerte.
+Auf Deutsch und Englisch, mit Karte, Profilen für DJs und Veranstalter, „Für dich“-Feed, Merken, Folgen und „Ich gehe hin“.
+
+## Was drin ist
+
+| Seite | Was sie macht |
+| --- | --- |
+| `/` | Startseite mit Interessen-Auswahl, Filtern (Für dich, Heute Nacht, Gratis, Kategorie, Musikrichtung), Liste und Karte |
+| `/events/[id]` | Event mit Line-up, Veranstalter, Karte, Heimweg (ZVV-Nachtnetz), Ich gehe hin, WhatsApp-Teilen, Route |
+| `/artists/[slug]`, `/organizers/[slug]` | Profile mit Folgen-Knopf und kommenden Events |
+| `/submit` | Formular, über das Veranstalter Events einreichen |
+| `/admin` | Eingereichte Events prüfen und freischalten, Events offline nehmen |
+| `/login` | Login per E-Mail-Link (ohne Passwort) |
+
+Ohne Login werden Merkliste, Zusagen und Folgen im Browser gespeichert, mit Login in der Datenbank.
+
+## Lokal starten (Demo-Modus)
+
+Ohne Datenbank läuft die App mit Beispieldaten:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Dann http://localhost:3000 öffnen.
+
+## Mit echter Datenbank (Supabase)
+
+1. Auf https://supabase.com ein kostenloses Projekt anlegen (Region Zürich/Frankfurt).
+2. Im Dashboard unter **SQL Editor** nacheinander die Dateien in `supabase/migrations/` ausführen (0001, 0002, …).
+3. Optional für Beispieldaten: `supabase/seed.sql` ausführen.
+4. `.env.example` nach `.env.local` kopieren und URL und Publishable Key aus **Settings > API** eintragen.
+5. Unter **Authentication > URL Configuration** die Adresse der App als Site URL eintragen und `https://<deine-domain>/auth/callback` als Redirect URL.
+6. Dich selbst zum Admin machen: einmal über `/login` anmelden, dann im SQL Editor:
+   ```sql
+   update profiles set is_admin = true where id = (select id from auth.users where email = 'deine@email.ch');
+   ```
+
+## Online stellen (Vercel)
+
+1. Repository auf https://vercel.com importieren und als **Root Directory** `web` wählen.
+2. Die zwei Umgebungsvariablen aus `.env.local` eintragen.
+3. Deploy. Danach die Vercel-Adresse in Supabase als Site URL und Redirect URL eintragen (Schritt 5 oben).
+
+## Technik
+
+- Next.js 16 (App Router), React 19, TypeScript
+- Supabase (Postgres, Login, Row Level Security)
+- MapLibre GL mit Karten von OpenFreeMap (gratis, ohne API-Key)
+- Installierbar als Web-App aufs Handy (`public/manifest.webmanifest`)
+
+## Offene Punkte
+
+- Die Stadtgrenze in `src/lib/geo.ts` ist vereinfacht. Ersetzen durch die offiziellen Geodaten der Stadt Zürich (data.stadt-zuerich.ch).
+- Push-Benachrichtigungen für Folgen sind noch nicht gebaut.
+- Flyer-Bilder für Events (Supabase Storage).
+- Beispieldaten neu erzeugen: `npx tsx scripts/gen-seed.ts`.

@@ -1,0 +1,224 @@
+"use client";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { CAT_COLOR, tl } from "@/lib/i18n";
+import { dateShort, dayLabel, dayOffset, timeOf, weekday } from "@/lib/time";
+import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
+import Header from "./Header";
+import { Heart, ListI, MapI, Search, Star, X } from "./Icons";
+import Onboarding from "./Onboarding";
+import { useApp } from "./Providers";
+
+const EventMap = dynamic(() => import("./EventMap"), { ssr: false });
+
+type Day = "fy" | "all" | "night" | "0" | "1" | "we" | "fav";
+
+export default function Explorer({ events, demo }: { events: EventItem[]; demo: boolean }) {
+  const app = useApp();
+  const router = useRouter();
+  const { t, lang, prefs, favs, going, follows } = app;
+  const [day, setDay] = useState<Day | null>(null);
+  const [cats, setCats] = useState<Set<Category>>(new Set());
+  const [genres, setGenres] = useState<Set<string>>(new Set());
+  const [free, setFree] = useState(false);
+  const [q, setQ] = useState("");
+  const [view, setView] = useState<"list" | "map">("list");
+  const [sel, setSel] = useState<string | null>(null);
+  const [onb, setOnb] = useState(false);
+
+  // "Für dich" ist der Start, sobald Interessen gespeichert sind
+  const curDay: Day = day ?? (prefs ? "fy" : "all");
+  const showOnb = onb || (app.ready && !prefs);
+
+  const followedIn = (e: EventItem) => {
+    const n: string[] = [];
+    if (follows.has("org:" + e.organizer.slug)) n.push(e.organizer.name);
+    for (const l of e.lineup) if (follows.has("dj:" + l.artist.slug)) n.push(l.artist.name);
+    return n;
+  };
+  const forYou = (e: EventItem) => {
+    if (going.has(e.id) || followedIn(e).length) return true;
+    if (!prefs) return true;
+    if (prefs.cats.length && !prefs.cats.includes(e.category)) return false;
+    return e.category !== "party" || !prefs.genres.length || e.genres.some((g) => prefs.genres.includes(g));
+  };
+
+  const list = useMemo(() => {
+    const qq = q.trim().toLowerCase();
+    return events.filter((e) => {
+      const o = dayOffset(e.startsAt);
+      const wd = weekday(e.startsAt);
+      const dayOk =
+        curDay === "all" ||
+        (curDay === "fy" && forYou(e)) ||
+        (curDay === "night" && o === 0 && timeOf(e.startsAt) >= "18:00") ||
+        (curDay === "0" && o === 0) ||
+        (curDay === "1" && o === 1) ||
+        (curDay === "we" && o < 7 && [5, 6, 0].includes(wd)) ||
+        (curDay === "fav" && (favs.has(e.id) || going.has(e.id)));
+      if (!dayOk) return false;
+      if (free && !e.isFree) return false;
+      if (cats.size && !cats.has(e.category)) return false;
+      if (genres.size && e.category === "party" && !e.genres.some((g) => genres.has(g))) return false;
+      if (!qq) return true;
+      const hay = [tl(e.title, lang), e.venue.name, e.venue.address, e.venue.district, e.organizer.name, t.cat[e.category], ...e.genres, ...e.lineup.map((l) => l.artist.name)]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(qq);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events, curDay, free, cats, genres, q, lang, favs, going, follows, prefs]);
+
+  const active = free || (curDay !== "all" && curDay !== "fy") || cats.size > 0 || genres.size > 0 || q.trim() !== "";
+  const reset = () => {
+    setDay(null); setFree(false); setCats(new Set()); setGenres(new Set()); setQ("");
+  };
+  const toggle = <T,>(s: Set<T>, v: T) => {
+    const n = new Set(s);
+    if (n.has(v)) n.delete(v);
+    else n.add(v);
+    return n;
+  };
+
+  const DAYS: [Day, string][] = [["fy", t.fy], ["all", t.all], ["night", t.night], ["0", t.today], ["1", t.tom], ["we", t.we], ["fav", t.fav]];
+  const selEvent = events.find((e) => e.id === sel);
+
+  return (
+    <div className="app" data-view={view}>
+      <aside className="side">
+        <Header />
+        <label className="search">
+          <Search />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} />
+        </label>
+        <div className="filters">
+          <div className="row" role="group">
+            {DAYS.map(([k, n]) => (
+              <button key={k} className="chip" aria-pressed={curDay === k} onClick={() => setDay(k)}>
+                {k === "fy" && <Star />}
+                {k === "fav" && <Heart size={16} />}
+                {n}
+              </button>
+            ))}
+            <button className="chip" aria-pressed={free} onClick={() => setFree(!free)}>{t.free}</button>
+          </div>
+          <div className="row" role="group">
+            {CATEGORIES.map((c) => (
+              <button key={c} className="chip" style={{ "--c": CAT_COLOR[c] } as React.CSSProperties} aria-pressed={cats.has(c)}
+                onClick={() => {
+                  const n = toggle(cats, c);
+                  setCats(n);
+                  if (!n.has("party")) setGenres(new Set());
+                }}>
+                <i />{t.cat[c]}
+              </button>
+            ))}
+          </div>
+          {cats.has("party") && (
+            <div className="row" role="group" aria-label={t.genre}>
+              <span className="glab">{t.genre}</span>
+              {GENRES.map((g) => (
+                <button key={g} className="chip g" aria-pressed={genres.has(g)} onClick={() => setGenres(toggle(genres, g))}>{g}</button>
+              ))}
+            </div>
+          )}
+          <div className="count">
+            <span>
+              {list.length === 1 ? t.event1 : `${list.length} ${t.events}`}
+              {curDay === "fy" && (<> · <button className="linkbtn" onClick={() => setOnb(true)}>{t.editPrefs}</button></>)}
+            </span>
+            {active && <button className="linkbtn" onClick={reset}>{t.reset}</button>}
+          </div>
+        </div>
+
+        <main className="list">
+          {list.length === 0 && (
+            <div className="empty">
+              <b>{curDay === "fav" ? t.favEmptyT : t.emptyT}</b>
+              {curDay === "fav" ? t.favEmpty : t.empty}
+            </div>
+          )}
+          {list.map((e, i) => {
+            const dl = dayLabel(e.startsAt, lang);
+            const head = i === 0 || dayLabel(list[i - 1].startsAt, lang) !== dl ? (
+              <div className="day">{dl}<small>{dateShort(e.startsAt, lang)}</small></div>
+            ) : null;
+            const fol = followedIn(e);
+            const who = e.category === "party"
+              ? t.djs + e.lineup.map((l) => l.artist.name).join(", ")
+              : e.category === "concert"
+                ? e.lineup.map((l) => l.artist.name).join(" · ")
+                : e.details.slice(0, 2).map((d) => tl(d.value, lang)).join(" · ");
+            return (
+              <div key={e.id}>
+                {head}
+                <div className={"ev" + (sel === e.id ? " on" : "")} style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}
+                  onMouseEnter={() => setSel(e.id)}>
+                  <Link href={`/events/${e.id}`} className="time" style={{ textDecoration: "none" }}>
+                    {timeOf(e.startsAt)}<small>{t.until} {timeOf(e.endsAt)}</small>
+                  </Link>
+                  <Link href={`/events/${e.id}`} style={{ textDecoration: "none" }}>
+                    <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
+                    <div className="t">{tl(e.title, lang)}</div>
+                    <div className="meta">{e.venue.name} · {e.venue.district}</div>
+                    {who && <div className="who">{who}</div>}
+                    <div className="soc">
+                      {e.going + (going.has(e.id) ? 1 : 0)} {t.going}
+                      {fol.length > 0 && <> · <b>{t.youFollow} {fol.join(", ")}</b></>}
+                      {going.has(e.id) && <> · <b>{t.youGo}</b></>}
+                    </div>
+                  </Link>
+                  <button className="heart" aria-pressed={favs.has(e.id)} aria-label={t.save} onClick={() => app.toggleFav(e.id)}>
+                    <Heart />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+          {demo && <div className="sample">{t.sample}</div>}
+        </main>
+      </aside>
+
+      <section className="mapPane" aria-label={t.map}>
+        <EventMap
+          events={list}
+          selectedId={sel}
+          onSelect={(id) => {
+            if (window.innerWidth >= 900) router.push(`/events/${id}`);
+            else setSel(id);
+          }}
+        />
+        {selEvent && view === "map" ? (
+          <div className="peek" style={{ "--c": CAT_COLOR[selEvent.category] } as React.CSSProperties}>
+            <div>
+              <span className="tag"><i />{t.cat[selEvent.category]}</span>
+              <div className="t">{tl(selEvent.title, lang)}</div>
+              <div className="meta">{dayLabel(selEvent.startsAt, lang)}, {timeOf(selEvent.startsAt)} · {selEvent.venue.name}</div>
+            </div>
+            <button className="iconbtn" aria-label={t.close} onClick={() => setSel(null)}><X /></button>
+            <Link className="go" href={`/events/${selEvent.id}`}>{t.details}</Link>
+          </div>
+        ) : (
+          <div className="legend">
+            {CATEGORIES.map((c) => (
+              <span key={c} style={{ "--c": CAT_COLOR[c] } as React.CSSProperties}><i />{t.cat[c]}</span>
+            ))}
+            <span>
+              <svg width="18" height="10" aria-hidden="true"><path d="M0 5h18" stroke="#d4ff3a" strokeWidth="2.5" strokeDasharray="5 3" /></svg>
+              {t.boundary}
+            </span>
+          </div>
+        )}
+      </section>
+
+      <nav className="tabbar">
+        <button aria-pressed={view === "list"} onClick={() => setView("list")}><ListI />{t.list}</button>
+        <button aria-pressed={view === "map"} onClick={() => { setSel(null); setView("map"); }}><MapI />{t.map}</button>
+      </nav>
+
+      {showOnb && <Onboarding onDone={() => { setOnb(false); setDay(null); }} />}
+    </div>
+  );
+}
