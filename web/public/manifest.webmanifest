@@ -1,0 +1,10 @@
+{
+  "name": "Place to be",
+  "short_name": "Place to be",
+  "description": "Alle Events in Zürich an einem Ort",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a64c8",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

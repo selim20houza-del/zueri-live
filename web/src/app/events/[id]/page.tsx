@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
+import { Back, Bus, Chev, Clock, Pin, Stripes, Ticket } from "@/components/Icons";
+import { getEvent } from "@/lib/data";
+import { CAT_COLOR, dict, tl } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
+import { dateLong, timeOf, weekday } from "@/lib/time";
+
+export async function generateMetadata(props: PageProps<"/events/[id]">): Promise<Metadata> {
+  const { id } = await props.params;
+  const e = await getEvent(id);
+  const lang = await getLang();
+  return e ? { title: `${tl(e.title, lang)} · Place to be`, description: tl(e.description, lang) } : {};
+}
+
+export default async function EventPage(props: PageProps<"/events/[id]">) {
+  const { id } = await props.params;
+  const e = await getEvent(id);
+  if (!e) notFound();
+  const lang = await getLang();
+  const t = dict(lang);
+  const c = CAT_COLOR[e.category];
+  const label = e.category === "party" ? t.sDJ : e.category === "concert" ? t.sLine : e.category === "run" ? t.sRun : t.sShop;
+  const price = tl(e.price, lang);
+  const wd = weekday(e.startsAt);
+  const weekendNight = wd === 5 || wd === 6;
+
+  return (
+    <div className="page" style={{ "--c": c } as React.CSSProperties}>
+      <div className="dhead">
+        <Stripes />
+        <Link href="/" className="backbtn" aria-label={t.back}><Back /></Link>
+        <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
+      </div>
+      <div className="dbody">
+        <h2>{tl(e.title, lang)}</h2>
+        <div className="facts">
+          <div className="fact"><Clock /><div><b>{dateLong(e.startsAt, lang)}</b>{timeOf(e.startsAt)} {t.until} {timeOf(e.endsAt)}{t.uhr}</div></div>
+          <div className="fact"><Pin /><div><b>{e.venue.name}</b>{e.venue.address} · {e.venue.district}</div></div>
+          <div className="fact"><Ticket /><div><b>{price}</b>
+            {e.ticketUrl ? <a href={e.ticketUrl} target="_blank" rel="noopener">{t.tickets}</a> : e.isFree ? t.noSignup : t.tickets}
+          </div></div>
+          <GoingBlock event={e} />
+        </div>
+        <p style={{ margin: 0 }}>{tl(e.description, lang)}</p>
+
+        {(e.lineup.length > 0 || e.details.length > 0) && <div className="sec">{label}</div>}
+        <div className="lineup">
+          {e.lineup.map((l) => (
+            <Link key={l.artist.slug} className="pp" href={`/artists/${l.artist.slug}`}>
+              <span>{l.artist.name}<small>{tl(l.role, lang)}</small></span><Chev />
+            </Link>
+          ))}
+          {e.details.map((d, i) => (
+            <span key={i} className="pp"><span><small>{tl(d.label, lang)}</small>{tl(d.value, lang)}</span></span>
+          ))}
+        </div>
+
+        <div className="sec">{t.organizer}</div>
+        <Link className="pp org" href={`/organizers/${e.organizer.slug}`}>
+          <span className="av">{e.organizer.name[0]}</span>
+          <span style={{ display: "grid" }}><b>{e.organizer.name}</b><span className="meta">{tl(e.organizer.about, lang)}</span></span>
+          <Chev />
+        </Link>
+
+        <div className="sec">{t.place}</div>
+        <MiniMap event={e} />
+
+        {e.category === "party" && (
+          <>
+            <div className="sec">{t.homeT}</div>
+            <div className="home">
+              <Bus />
+              <div>
+                <b>{t.stop}: {e.venue.stop ?? e.venue.name}</b>
+                {weekendNight ? t.nightWe : t.nightWk}
+                <br />
+                <a href={`https://www.google.com/maps/dir/?api=1&origin=${e.venue.lat},${e.venue.lng}&travelmode=transit`} target="_blank" rel="noopener">{t.conn}</a>
+              </div>
+            </div>
+          </>
+        )}
+
+        <EventButtons event={e} />
+      </div>
+    </div>
+  );
+}

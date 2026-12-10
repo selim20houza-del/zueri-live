@@ -1,7 +1,7 @@
-# Züri Live – Projektbeschreibung für Claude Code
+# Place to be – Projektbeschreibung für Claude Code
 
 ## Worum es geht
-Züri Live ist eine App, die alle öffentlichen Events in der Stadt Zürich auf einer Karte zeigt: Partys, Konzerte, Running-Clubs, Neueröffnungen von Läden, Kultur sowie Märkte und Food. Zu jedem Event gibt es Zusatzinfos: DJs bzw. Line-up, Veranstalter, Eintritt, Alter, Musikrichtung, Ort und Route.
+Place to be (früher «Züri Live») ist eine App, die alle öffentlichen Events in der Stadt Zürich auf einer Karte zeigt: Partys, Konzerte, Running-Clubs, Neueröffnungen von Läden, Kultur sowie Märkte und Food. Zu jedem Event gibt es Zusatzinfos: DJs bzw. Line-up, Veranstalter, Eintritt, Alter, Musikrichtung, Ort und Route.
 
 Ziele des Gründers:
 - Cooles, dunkles Design mit Karte im Zentrum
@@ -13,6 +13,7 @@ Ziele des Gründers:
 Antworte und schreibe Texte in der App auf Deutsch (Schweizer Schreibweise: «ss» statt «ß»).
 
 ## Aktueller Stand
+- `web/`: echte Web-App (Next.js 16, Supabase, MapLibre) mit Login, Merken, Folgen, «Ich gehe hin», Einreich-Formular für Veranstalter und Admin-Bereich. Deutsch und Englisch. Anleitung in `web/README.md`.
 - `index.html`: Prototyp als einzelne Web-Seite (HTML, CSS, JavaScript, keine Abhängigkeiten).
   - Karte: echte Stadtgrenze und Seeufer (swisstopo-Daten über das npm-Paket `swiss-maps`), Limmat und Sihl von Hand vereinfacht. Zoom und Verschieben per Maus, Touch und Knöpfen.
   - `VENUES`: 50 geprüfte Orte mit Koordinaten (siehe `docs/orte.md`).

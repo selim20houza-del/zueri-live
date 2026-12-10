@@ -1,0 +1,94 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { isAdmin, supabaseServer } from "@/lib/supabase/server";
+import { addDays, zurichDateTime } from "@/lib/time";
+
+const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const slugify = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+async function adminClient() {
+  if (!(await isAdmin())) throw new Error("Nur für Admins");
+  const sb = await supabaseServer();
+  if (!sb) throw new Error("Keine Datenbank");
+  return sb;
+}
+
+export async function approveSubmission(f: FormData) {
+  const sb = await adminClient();
+  const id = str(f, "id");
+  const { data: s, error } = await sb.from("submissions").select("*").eq("id", id).single();
+  if (error || !s) throw new Error("Einreichung nicht gefunden");
+
+  // Ort: bestehenden wählen oder neu anlegen
+  let venueId = str(f, "venue_id");
+  if (!venueId) {
+    const lat = Number(str(f, "lat")), lng = Number(str(f, "lng"));
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !lng) throw new Error("Bitte Koordinaten angeben");
+    const { data: v, error: ve } = await sb
+      .from("venues")
+      .insert({ name: s.venue_name, address: s.venue_address, district: str(f, "district"), lat, lng, stop: str(f, "stop") || null })
+      .select("id")
+      .single();
+    if (ve) throw ve;
+    venueId = v.id;
+  }
+
+  // Veranstalter
+  const orgSlug = slugify(s.organizer_name);
+  await sb.from("organizers").upsert({ slug: orgSlug, name: s.organizer_name, instagram: s.instagram }, { onConflict: "slug", ignoreDuplicates: true });
+
+  // Event
+  const endDay = s.end_time < s.start_time ? addDays(s.date, 1) : s.date;
+  const price = s.price || "";
+  const isFree = !/chf|\d/i.test(price);
+  const { data: ev, error: ee } = await sb
+    .from("events")
+    .insert({
+      category: s.category,
+      title_de: str(f, "title_de") || s.title,
+      title_en: str(f, "title_en"),
+      desc_de: str(f, "desc_de") || s.description,
+      desc_en: str(f, "desc_en"),
+      starts_at: zurichDateTime(s.date, s.start_time),
+      ends_at: zurichDateTime(endDay, s.end_time),
+      venue_id: venueId,
+      organizer_slug: orgSlug,
+      price_de: price,
+      price_en: str(f, "price_en") || price,
+      is_free: isFree,
+      genres: s.genres ?? [],
+      ticket_url: s.ticket_url,
+      status: "published",
+    })
+    .select("id")
+    .single();
+  if (ee) throw ee;
+
+  // Line-up: eine Zeile pro Act, "Name – Rolle"
+  const lines = String(s.lineup || "").split("\n").map((l: string) => l.trim()).filter(Boolean);
+  for (const [i, line] of lines.entries()) {
+    const [name, role = ""] = line.split(/\s+[–-]\s+/);
+    const slug = slugify(name);
+    if (!slug) continue;
+    await sb.from("artists").upsert({ slug, name: name.trim() }, { onConflict: "slug", ignoreDuplicates: true });
+    await sb.from("event_artists").insert({ event_id: ev.id, artist_slug: slug, role_de: role.trim(), role_en: role.trim(), position: i });
+  }
+
+  await sb.from("submissions").update({ status: "approved", event_id: ev.id }).eq("id", id);
+  revalidatePath("/admin");
+  revalidatePath("/");
+}
+
+export async function rejectSubmission(f: FormData) {
+  const sb = await adminClient();
+  await sb.from("submissions").update({ status: "rejected" }).eq("id", str(f, "id"));
+  revalidatePath("/admin");
+}
+
+export async function unpublishEvent(f: FormData) {
+  const sb = await adminClient();
+  await sb.from("events").update({ status: "rejected" }).eq("id", str(f, "id"));
+  revalidatePath("/admin");
+  revalidatePath("/");
+}

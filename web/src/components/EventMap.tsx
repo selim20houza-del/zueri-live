@@ -1,0 +1,94 @@
+"use client";
+import { useEffect, useRef } from "react";
+import type { Map as MLMap, Marker } from "maplibre-gl";
+import { CAT_COLOR } from "@/lib/i18n";
+import { CITY_BOUNDARY, CITY_MASK, MAP_STYLE, ZURICH_BOUNDS } from "@/lib/geo";
+import type { EventItem } from "@/lib/types";
+
+type Props = {
+  events: EventItem[];
+  selectedId?: string | null;
+  onSelect?: (id: string) => void;
+  /** Kleine Karte auf der Event-Seite: zentriert auf ein Event, ohne Bedienung */
+  mini?: boolean;
+};
+
+export default function EventMap({ events, selectedId, onSelect, mini }: Props) {
+  const box = useRef<HTMLDivElement>(null);
+  const map = useRef<MLMap | null>(null);
+  const markers = useRef<Marker[]>([]);
+  const onSel = useRef(onSelect);
+  onSel.current = onSelect;
+
+  // Karte einmal erstellen
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const ml = await import("maplibre-gl");
+      if (cancelled || !box.current) return;
+      const m = new ml.Map({
+        container: box.current,
+        style: MAP_STYLE,
+        bounds: mini ? undefined : ZURICH_BOUNDS,
+        center: mini && events[0] ? [events[0].venue.lng, events[0].venue.lat] : undefined,
+        zoom: mini ? 14.5 : undefined,
+        interactive: !mini,
+        attributionControl: { compact: true },
+      });
+      if (!mini) m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
+      m.on("load", () => {
+        m.addSource("city-mask", { type: "geojson", data: CITY_MASK });
+        m.addLayer({ id: "city-mask", type: "fill", source: "city-mask", paint: { "fill-color": "#0d1321", "fill-opacity": 0.08 } });
+        m.addSource("city", { type: "geojson", data: CITY_BOUNDARY });
+        m.addLayer({
+          id: "city",
+          type: "line",
+          source: "city",
+          paint: { "line-color": "#0a64c8", "line-width": 2.5, "line-dasharray": [3, 2] },
+        });
+      });
+      map.current = m;
+      drawMarkers(ml);
+    })();
+    return () => {
+      cancelled = true;
+      map.current?.remove();
+      map.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function drawMarkers(mlArg?: typeof import("maplibre-gl")) {
+    const m = map.current;
+    if (!m) return;
+    const ml = mlArg ?? (await import("maplibre-gl"));
+    markers.current.forEach((mk) => mk.remove());
+    markers.current = [];
+    // Events am gleichen Ort nur einmal zeigen (das gewählte gewinnt)
+    const seen = new Set<string>();
+    const ordered = [...events].sort((a, b) => Number(b.id === selectedId) - Number(a.id === selectedId));
+    for (const e of ordered) {
+      if (seen.has(e.venue.id)) continue;
+      seen.add(e.venue.id);
+      const el = document.createElement("button");
+      el.className = "pin" + (e.id === selectedId ? " on" : "");
+      el.style.setProperty("--c", CAT_COLOR[e.category]);
+      el.setAttribute("aria-label", `${e.title.de}, ${e.venue.name}`);
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        onSel.current?.(e.id);
+      });
+      markers.current.push(new ml.Marker({ element: el }).setLngLat([e.venue.lng, e.venue.lat]).addTo(m));
+    }
+  }
+
+  useEffect(() => {
+    drawMarkers();
+    const m = map.current;
+    const sel = events.find((e) => e.id === selectedId);
+    if (m && sel && !mini) m.easeTo({ center: [sel.venue.lng, sel.venue.lat], zoom: Math.max(m.getZoom(), 14), duration: 600 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events, selectedId]);
+
+  return <div ref={box} className="ml" style={mini ? { position: "absolute", inset: 0 } : undefined} />;
+}
