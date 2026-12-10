@@ -17,7 +17,7 @@ export const Menu = () => (<svg width="20" height="20" viewBox="0 0 24 24" {...s
 export const ListI = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1" /></svg>);
 export const MapI = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s}><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>);
 export const Star = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.6 6.6L21 9.3l-5 4.4 1.5 6.8L12 17l-5.5 3.5L8 13.7 3 9.3l6.4-.7z" /></svg>);
-export const Logo = () => (<svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 21 21 3v18z" fill="#fff" /></svg>);
+export const Logo = () => (<svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 21 21 3v18z" fill="#000" /></svg>);
 export const Stripes = () => (
   <svg className="stripes" viewBox="0 0 420 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     {Array.from({ length: 14 }, (_, i) => (

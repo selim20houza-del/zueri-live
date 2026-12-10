@@ -56,9 +56,10 @@ export const dict = (lang: Lang): Dict => DICT[lang];
 export const tl = (v: L10n, lang: Lang) => v[lang] || v.de;
 
 export const CAT_COLOR: Record<Category, string> = {
-  party: "#e5246b",
-  run: "#0f9d58",
-  shop: "#f27200",
-  popup: "#00a6a6",
-  concert: "#7b3fe4",
+  party: "#ff2e93",
+  run: "#2ee6a6",
+  shop: "#ff8a1f",
+  popup: "#22d3ff",
+  concert: "#a66bff",
 };
+export const ACCENT = "#d4ff3a";

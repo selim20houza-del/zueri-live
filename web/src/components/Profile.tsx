@@ -18,7 +18,7 @@ type Props = {
 
 export default function Profile({ lang, name, subtitle, about, round, target, links, events }: Props) {
   const t = dict(lang);
-  const c = events[0] ? CAT_COLOR[events[0].category] : "#0a64c8";
+  const c = events[0] ? CAT_COLOR[events[0].category] : "#d4ff3a";
   return (
     <div className="page" style={{ "--c": c } as React.CSSProperties}>
       <div className="dhead">

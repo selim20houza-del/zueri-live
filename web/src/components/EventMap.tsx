@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { Map as MLMap, Marker } from "maplibre-gl";
-import { CAT_COLOR } from "@/lib/i18n";
+import { ACCENT, CAT_COLOR } from "@/lib/i18n";
 import { CITY_BOUNDARY, CITY_MASK, MAP_STYLE, ZURICH_BOUNDS } from "@/lib/geo";
 import type { EventItem } from "@/lib/types";
 
@@ -12,6 +12,34 @@ type Props = {
   /** Kleine Karte auf der Event-Seite: zentriert auf ein Event, ohne Bedienung */
   mini?: boolean;
 };
+
+/** Färbt die helle Grundkarte (OpenFreeMap Positron) schwarz ein. */
+function darken(m: MLMap) {
+  for (const layer of m.getStyle().layers ?? []) {
+    const id = layer.id.toLowerCase();
+    const set = (prop: string, value: unknown) => {
+      try {
+        m.setPaintProperty(layer.id, prop, value);
+      } catch {}
+    };
+    if (layer.type === "background") set("background-color", "#050506");
+    else if (layer.type === "fill") {
+      if (id.includes("water")) set("fill-color", "#0b1a26");
+      else if (/park|wood|grass|forest|green|landcover/.test(id)) set("fill-color", "#0b130e");
+      else if (id.includes("building")) set("fill-color", "#121215");
+      else set("fill-color", "#08080a");
+      set("fill-outline-color", "rgba(0,0,0,0)");
+    } else if (layer.type === "line") {
+      if (id.includes("water")) set("line-color", "#0b1a26");
+      else if (/rail|transit/.test(id)) set("line-color", "#1b1b20");
+      else if (/boundary|admin/.test(id)) set("line-color", "#202026");
+      else set("line-color", "#1d1d22");
+    } else if (layer.type === "symbol") {
+      set("text-color", "#6f737c");
+      set("text-halo-color", "#000000");
+    }
+  }
+}
 
 export default function EventMap({ events, selectedId, onSelect, mini }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -37,14 +65,15 @@ export default function EventMap({ events, selectedId, onSelect, mini }: Props) 
       });
       if (!mini) m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
       m.on("load", () => {
+        darken(m);
         m.addSource("city-mask", { type: "geojson", data: CITY_MASK });
-        m.addLayer({ id: "city-mask", type: "fill", source: "city-mask", paint: { "fill-color": "#0d1321", "fill-opacity": 0.08 } });
+        m.addLayer({ id: "city-mask", type: "fill", source: "city-mask", paint: { "fill-color": "#000000", "fill-opacity": 0.5 } });
         m.addSource("city", { type: "geojson", data: CITY_BOUNDARY });
         m.addLayer({
           id: "city",
           type: "line",
           source: "city",
-          paint: { "line-color": "#0a64c8", "line-width": 2.5, "line-dasharray": [3, 2] },
+          paint: { "line-color": ACCENT, "line-width": 2, "line-dasharray": [3, 2] },
         });
       });
       map.current = m;

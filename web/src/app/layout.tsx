@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Partys, Running Clubs, Neueröffnungen und Konzerte in Zürich – alles an einem Ort.",
   manifest: "/manifest.webmanifest",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0a64c8" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#000000" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();

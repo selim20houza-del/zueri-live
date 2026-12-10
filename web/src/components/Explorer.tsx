@@ -206,7 +206,7 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
               <span key={c} style={{ "--c": CAT_COLOR[c] } as React.CSSProperties}><i />{t.cat[c]}</span>
             ))}
             <span>
-              <svg width="18" height="10" aria-hidden="true"><path d="M0 5h18" stroke="#0a64c8" strokeWidth="2.5" strokeDasharray="5 3" /></svg>
+              <svg width="18" height="10" aria-hidden="true"><path d="M0 5h18" stroke="#d4ff3a" strokeWidth="2.5" strokeDasharray="5 3" /></svg>
               {t.boundary}
             </span>
           </div>
