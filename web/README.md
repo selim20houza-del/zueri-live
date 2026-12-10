@@ -31,7 +31,7 @@ Dann http://localhost:3000 öffnen.
 ## Mit echter Datenbank (Supabase)
 
 1. Auf https://supabase.com ein kostenloses Projekt anlegen (Region Zürich/Frankfurt).
-2. Im Dashboard unter **SQL Editor** den Inhalt von `supabase/migrations/0001_init.sql` ausführen.
+2. Im Dashboard unter **SQL Editor** nacheinander die Dateien in `supabase/migrations/` ausführen (0001, 0002, …).
 3. Optional für Beispieldaten: `supabase/seed.sql` ausführen.
 4. `.env.example` nach `.env.local` kopieren und URL und Publishable Key aus **Settings > API** eintragen.
 5. Unter **Authentication > URL Configuration** die Adresse der App als Site URL eintragen und `https://<deine-domain>/auth/callback` als Redirect URL.

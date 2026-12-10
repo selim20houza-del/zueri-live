@@ -22,7 +22,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
   const lang = await getLang();
   const t = dict(lang);
   const c = CAT_COLOR[e.category];
-  const label = e.category === "party" ? t.sDJ : e.category === "concert" ? t.sLine : e.category === "run" ? t.sRun : t.sShop;
+  const label = e.category === "party" ? t.sDJ : e.category === "concert" ? t.sLine : e.category === "run" ? t.sRun : t.sShop; // shop und popup
   const price = tl(e.price, lang);
   const wd = weekday(e.startsAt);
   const weekendNight = wd === 5 || wd === 6;

@@ -36,6 +36,9 @@ export const VENUES: Record<string, Venue> = Object.fromEntries(
       ["ramen", "Ramen Studio", "Josefstrasse 74, 8005 Zürich", "Kreis 5", 47.385, 8.53, "Limmatplatz"],
       ["plaza", "Plaza Klub", "Badenerstrasse 109, 8004 Zürich", "Kreis 4", 47.37412, 8.52464, "Kalkbreite"],
       ["kanzlei", "Kanzlei Club", "Kanzleistrasse 56, 8004 Zürich", "Kreis 4", 47.37551, 8.52581, "Helvetiaplatz"],
+      ["zwz", "Zentralwäscherei", "Neue Hard 12, 8005 Zürich", "Kreis 5", 47.38706, 8.52034, "Hardturm"],
+      ["viadukt", "Im Viadukt (Markthalle)", "Limmatstrasse 231, 8005 Zürich", "Kreis 5", 47.38783, 8.52653, "Viaduktstrasse"],
+      ["helvetiaplatz", "Helvetiaplatz", "Helvetiaplatz, 8004 Zürich", "Kreis 4", 47.37636, 8.52536, "Helvetiaplatz"],
       ["exil", "Exil", "Hardstrasse 245, 8005 Zürich", "Kreis 5", 47.38822, 8.51946, "Hardbrücke"],
     ] as const
   ).map(([id, name, address, district, lat, lng, stop]) => [id, { id, name, address, district, lat, lng, stop }]),
@@ -73,6 +76,10 @@ export const ORGANIZERS: Record<string, Organizer> = Object.fromEntries(
     org("Ramen Studio", "Hausgemachte Ramen im Kreis 5.", "House-made ramen in Kreis 5."),
     org("Smooth Nights Collective", "R&B-Partys in Zürich.", "R&B parties in Zürich."),
     org("Afro Vibes ZH", "Afrobeats- und Amapiano-Partys.", "Afrobeats and amapiano parties."),
+    org("Smash Club", "Burger-Pop-ups an wechselnden Orten in Zürich.", "Burger pop-ups at changing spots in Zürich."),
+    org("Night Kitchen ZH", "Street-Food-Nachtmärkte mit jungen Köchinnen und Köchen.", "Street food night markets with young chefs."),
+    org("Vinyl & Vintage Collective", "Pop-up-Märkte für Platten, Vintage und lokale Labels.", "Pop-up markets for records, vintage and local labels."),
+    org("Kreis Vier Supply", "Zürcher Streetwear-Label mit Pop-up-Drops.", "Zürich streetwear label with pop-up drops."),
     org("Throwback Events", "Hip-Hop- und R&B-Klassiker.", "Hip-hop and R&B classics."),
   ].map((o) => [o.name, o]),
 );
@@ -214,6 +221,18 @@ const RAW: Raw[] = [
   { id: 26, c: "party", g: ["Techno"], d: 5, s: "23:59", e: "08:00", t: l("Warehouse Techno"), v: "hive", o: "Hive Club", pr: l("CHF 25"),
     x: l("Harter, schneller Techno bis in den Morgen.", "Hard, fast techno until the morning."),
     lineup: [["KOLA", l("Live-Set", "Live set")], ["Mira Kessler", l("Techno")]] },
+  { id: 27, c: "popup", d: 0, s: "18:00", e: "23:00", t: l("Smash Burger Pop-up"), v: "viadukt", o: "Smash Club", pr: l("Burger ab CHF 16", "Burgers from CHF 16"),
+    x: l("Nur heute: Smash Burger, Loaded Fries und Craft Soda in der Markthalle. Solange der Vorrat reicht.", "Today only: smash burgers, loaded fries and craft soda in the market hall. While stocks last."),
+    det: [[l("Spezial", "Special"), l("Double Smash mit Trüffel-Mayo", "Double smash with truffle mayo")], [l("Vegi"), l("Ja, Beyond-Patty", "Yes, Beyond patty")]] },
+  { id: 28, c: "popup", d: 2, s: "17:00", e: "23:00", t: l("Night Kitchen: Street Food Market"), v: "zwz", o: "Night Kitchen ZH", pr: freeEntry,
+    x: l("Zwölf Food-Stände von Bao bis Birria, dazu DJ-Sets und Drinks. Drinnen und beheizt.", "Twelve food stalls from bao to birria, plus DJ sets and drinks. Indoors and heated."),
+    det: [[l("Stände", "Stalls"), l("12 Food-Stände", "12 food stalls")], [l("Musik", "Music"), l("DJ-Sets ab 19:00", "DJ sets from 19:00")]] },
+  { id: 29, c: "popup", d: 3, s: "11:00", e: "18:00", t: l("Vinyl & Vintage Pop-up Market"), v: "helvetiaplatz", o: "Vinyl & Vintage Collective", pr: freeEntry,
+    x: l("Platten, Vintage-Kleider und lokale Labels für einen Tag auf dem Helvetiaplatz. Mit Kaffee-Bike.", "Records, vintage clothes and local labels on Helvetiaplatz for one day. With a coffee bike."),
+    det: [[l("Angebot", "Offer"), l("30 Stände", "30 stalls")], [l("Extra"), l("Kaffee-Bike", "Coffee bike")]] },
+  { id: 30, c: "popup", d: 4, s: "12:00", e: "19:00", t: l("Pop-up Store: Kreis Vier Supply Drop"), v: "viadukt", o: "Kreis Vier Supply", pr: freeEntry,
+    x: l("Das Zürcher Streetwear-Label zeigt seine neue Winterkollektion nur an diesem Wochenende im Viadukt. Mit Siebdruck vor Ort.", "The Zürich streetwear label shows its new winter collection in the Viadukt this weekend only. With on-site screen printing."),
+    det: [[l("Drop"), l("Winterkollektion", "Winter collection")], [l("Extra"), l("Live-Siebdruck", "Live screen printing")]] },
 ];
 
 export function seedEvents(): EventItem[] {

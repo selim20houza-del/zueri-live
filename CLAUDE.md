@@ -13,7 +13,7 @@ Ziele des Gründers:
 Antworte und schreibe Texte in der App auf Deutsch (Schweizer Schreibweise: «ss» statt «ß»).
 
 ## Aktueller Stand
-- `web/`: echte Web-App (Next.js 16, Supabase, MapLibre) mit Login, Merken, Folgen, «Ich gehe hin», Einreich-Formular für Veranstalter und Admin-Bereich. Deutsch und Englisch. Anleitung in `web/README.md`.
+- `web/`: echte Web-App (Next.js 16, Supabase, MapLibre) mit Login, Merken, Folgen, «Ich gehe hin», Einreich-Formular für Veranstalter und Admin-Bereich. Deutsch und Englisch. Kategorien: Party, Running, Neueröffnung, Pop-ups (Pop-up-Foodspots, -Stores, -Märkte), Konzert. Anleitung in `web/README.md`.
 - `index.html`: Prototyp als einzelne Web-Seite (HTML, CSS, JavaScript, keine Abhängigkeiten).
   - Karte: echte Stadtgrenze und Seeufer (swisstopo-Daten über das npm-Paket `swiss-maps`), Limmat und Sihl von Hand vereinfacht. Zoom und Verschieben per Maus, Touch und Knöpfen.
   - `VENUES`: 50 geprüfte Orte mit Koordinaten (siehe `docs/orte.md`).

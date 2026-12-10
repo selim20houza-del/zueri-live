@@ -1,8 +1,8 @@
 export type Lang = "de" | "en";
 export type L10n = { de: string; en: string };
-export type Category = "party" | "run" | "shop" | "concert";
+export type Category = "party" | "run" | "shop" | "popup" | "concert";
 
-export const CATEGORIES: Category[] = ["party", "run", "shop", "concert"];
+export const CATEGORIES: Category[] = ["party", "run", "shop", "popup", "concert"];
 export const GENRES = ["House", "Deep House", "Techno", "Minimal", "Disco", "R&B", "Hip-Hop", "Afrobeats"];
 
 export type Venue = {
