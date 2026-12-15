@@ -204,3 +204,8 @@ a.pp:hover { border-color: var(--c); }
 .chip.hotc[aria-pressed="true"] svg { color: #000; }
 .time .rank { font: 800 20px/1.1 var(--display); color: var(--hot); }
 .obNote { margin: 6px 0 0; font-size: 12px; color: var(--mut); }
+/* 4. Flamme: legendär (nur Kult-Labels an vollen Abenden) */
+.flames.cult svg { filter: drop-shadow(0 0 3px var(--hot)) drop-shadow(0 0 7px #ff2e93); }
+.flames.cult svg:last-child { color: var(--zh); filter: drop-shadow(0 0 4px var(--zh)); }
+.hotbox.cult { border-color: var(--hot); box-shadow: 0 0 24px color-mix(in srgb, var(--hot) 35%, transparent); }
+.legendTxt { color: var(--zh); font-weight: 600; }

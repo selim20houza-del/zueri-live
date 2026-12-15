@@ -1,13 +1,13 @@
 "use client";
-import { ageFit, ageRange, eventPull, hasHot, hotLevel, hotScore, topArtist, type AgeFit } from "@/lib/hot";
+import { ageFit, ageRange, eventPull, hasHot, hotLevel, hotScore, isLegend, topArtist, type AgeFit } from "@/lib/hot";
 import type { Dict } from "@/lib/i18n";
 import type { EventItem } from "@/lib/types";
 import { Flame } from "./Icons";
 import { useApp } from "./Providers";
 
 export const Flames = ({ level, size = 14 }: { level: number; size?: number }) => (
-  <span className="flames" aria-hidden="true">
-    {[1, 2, 3].map((i) => <Flame key={i} size={size} on={level >= i} />)}
+  <span className={"flames" + (level >= 4 ? " cult" : "")} aria-hidden="true">
+    {[1, 2, 3, 4].map((i) => <Flame key={i} size={size} on={level >= i} />)}
   </span>
 );
 
@@ -18,7 +18,7 @@ const fitText = (fit: AgeFit, t: Dict) =>
 export function HotLine({ event }: { event: EventItem }) {
   const { t, prefs, going } = useApp();
   const score = hotScore(event, going.has(event.id) ? 1 : 0);
-  const lvl = hotLevel(score);
+  const lvl = hotLevel(score, isLegend(event));
   const ages = ageRange(event);
   const fit = ageFit(event, prefs?.age);
   const show = hasHot(event, score);
@@ -37,13 +37,13 @@ export function HotLine({ event }: { event: EventItem }) {
 export function HotBlock({ event }: { event: EventItem }) {
   const { t, prefs, going } = useApp();
   const score = hotScore(event, going.has(event.id) ? 1 : 0);
-  const lvl = hotLevel(score);
+  const lvl = hotLevel(score, isLegend(event));
   const ages = ageRange(event);
   const fit = fitText(ageFit(event, prefs?.age), t);
   const show = hasHot(event, score);
   const dj = topArtist(event);
   return (
-    <div className="hotbox">
+    <div className={"hotbox" + (lvl === 4 ? " cult" : "")}>
       <div className="hothead">
         <Flames level={show ? lvl : 0} size={20} />
         <b>{t.hotT}: {show ? t.hotL[lvl] : t.noCrowd}</b>
@@ -52,6 +52,7 @@ export function HotBlock({ event }: { event: EventItem }) {
       {show && <div className="bar" aria-hidden="true"><i style={{ width: score + "%" }} /></div>}
       <ul>
         {event.crowd && <li><b>{t.crowdL[event.crowd]}</b> · {t.crowdS[event.crowd]}</li>}
+        {lvl === 4 && <li className="legendTxt">{t.legendS}</li>}
         {event.organizer.pull && event.organizer.pull >= 3 && <li><b>{event.organizer.name}</b> · {t.pullL[event.organizer.pull]}</li>}
         {dj?.pull && dj.pull >= 3 && <li><b>{dj.name}</b> · {t.djPullL[dj.pull]}</li>}
         {ages && <li>{t.ageCrowd} <b>{ages} {t.years}</b></li>}

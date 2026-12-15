@@ -21,7 +21,7 @@ export type Organizer = {
   about: L10n;
   website?: string | null;
   instagram?: string | null;
-  /** Zugkraft des Labels: 1 klein, 2 normal, 3 zieht gut, 4 sicher voll */
+  /** Zugkraft des Labels: 1 klein, 2 normal, 3 zieht gut, 4 sicher voll, 5 Kult (z. B. Warehouse, Sanapa) */
   pull?: number | null;
 };
 
@@ -63,4 +63,6 @@ export type EventItem = {
   ageTo: number | null;
   /** Einlass ab (Jahre) */
   minAge: number | null;
+  /** Wie voll es wirklich war (1 bis 4), nach dem Event nachgetragen */
+  crowdActual?: number | null;
 };
