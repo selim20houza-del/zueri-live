@@ -70,4 +70,10 @@ export type EventItem = {
   ticketStatus?: TicketStatus | null;
   /** Stärke des Marketings: 1 kaum beworben bis 4 riesig */
   buzz?: number | null;
+  /** Abgesagt (täglicher Kurz-Check) */
+  cancelled?: boolean;
+  /** Hinweis auf eine Änderung, z. B. «Neu ab 23:00» */
+  changeNote?: string | null;
+  /** Zuletzt an der Quelle geprüft */
+  checkedAt?: string | null;
 };

@@ -209,3 +209,12 @@ a.pp:hover { border-color: var(--c); }
 .flames.cult svg:last-child { color: var(--zh); filter: drop-shadow(0 0 4px var(--zh)); }
 .hotbox.cult { border-color: var(--hot); box-shadow: 0 0 24px color-mix(in srgb, var(--hot) 35%, transparent); }
 .legendTxt { color: var(--zh); font-weight: 600; }
+/* Täglicher Kurz-Check: abgesagt / geändert */
+.ev.off .t, .ev.off .meta, .ev.off .time { text-decoration: line-through; opacity: .55; }
+.flag { display: table; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 0 8px; line-height: 20px; margin: 4px 0 2px; }
+.flag.off { background: var(--hot); color: #000; }
+.flag.chg { background: var(--zh); color: #000; }
+.banner { border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; display: grid; gap: 2px; font-size: 14px; color: #000; }
+.banner b { font-size: 16px; }
+.banner.off { background: var(--hot); }
+.banner.chg { background: var(--zh); }

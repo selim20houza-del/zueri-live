@@ -64,6 +64,8 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
         (curDay === "we" && o < 7 && [5, 6, 0].includes(wd)) ||
         (curDay === "fav" && (favs.has(e.id) || going.has(e.id)));
       if (!dayOk) return false;
+      // Abgesagte Events nur dort zeigen, wo man sie gemerkt hat oder hingehen wollte
+      if (e.cancelled && !favs.has(e.id) && !going.has(e.id)) return false;
       if (free && !e.isFree) return false;
       if (cats.size && !cats.has(e.category)) return false;
       if (genres.size && e.category === "party" && !e.genres.some((g) => genres.has(g))) return false;
@@ -74,7 +76,8 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
       return hay.includes(qq);
     });
     if (hot) {
-      // Hot-Ranking: heissestes Event zuerst
+      // Hot-Ranking: heissestes Event zuerst, abgesagte gehören nicht ins Ranking
+      out.splice(0, out.length, ...out.filter((e) => !e.cancelled));
       const sc = new Map(out.map((e) => [e.id, hotScore(e, going.has(e.id) ? 1 : 0) + (isLegend(e) ? 10 : 0)]));
       return out.sort((a, b) => sc.get(b.id)! - sc.get(a.id)! || a.startsAt.localeCompare(b.startsAt));
     }
@@ -172,7 +175,7 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
             return (
               <div key={e.id}>
                 {head}
-                <div className={"ev" + (sel === e.id ? " on" : "")} style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}
+                <div className={"ev" + (sel === e.id ? " on" : "") + (e.cancelled ? " off" : "")} style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}
                   onMouseEnter={() => setSel(e.id)}>
                   <Link href={`/events/${e.id}`} className="time" style={{ textDecoration: "none" }}>
                     {hot ? (
@@ -183,10 +186,12 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
                   </Link>
                   <Link href={`/events/${e.id}`} style={{ textDecoration: "none" }}>
                     <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
+                    {e.cancelled && <b className="flag off">{t.cancelled}</b>}
+                    {!e.cancelled && e.changeNote && <b className="flag chg">{t.changed}: {e.changeNote}</b>}
                     <div className="t">{tl(e.title, lang)}</div>
                     <div className="meta">{e.venue.name} · {e.venue.district}</div>
                     {who && <div className="who">{who}</div>}
-                    <HotLine event={e} />
+                    {!e.cancelled && <HotLine event={e} />}
                     <div className="soc">
                       {e.going + (going.has(e.id) ? 1 : 0)} {t.going}
                       {fol.length > 0 && <> · <b>{t.youFollow} {fol.join(", ")}</b></>}
@@ -206,7 +211,7 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
 
       <section className="mapPane" aria-label={t.map}>
         <EventMap
-          events={list}
+          events={list.filter((e) => !e.cancelled)}
           selectedId={sel}
           onSelect={(id) => {
             if (window.innerWidth >= 900) router.push(`/events/${id}`);

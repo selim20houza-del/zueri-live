@@ -37,6 +37,9 @@ const mapEvent = (e: any, going: Map<string, number>): EventItem => ({
   crowdActual: e.crowd_actual ?? null,
   ticketStatus: e.ticket_status ?? null,
   buzz: e.buzz ?? null,
+  cancelled: e.cancelled ?? false,
+  changeNote: e.change_note ?? null,
+  checkedAt: e.checked_at ?? null,
   minAge: e.min_age ?? minAgeFromDetails(e.details ?? []),
 });
 

@@ -36,6 +36,8 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
       </div>
       <div className="dbody">
+        {e.cancelled && <div className="banner off"><b>{t.cancelled}</b>{t.cancelledS}</div>}
+        {!e.cancelled && e.changeNote && <div className="banner chg"><b>{t.changed}</b>{e.changeNote}</div>}
         <h2>{tl(e.title, lang)}</h2>
         <div className="facts">
           <div className="fact"><Clock /><div><b>{dateLong(e.startsAt, lang)}</b>{timeOf(e.startsAt)} {t.until} {timeOf(e.endsAt)}{t.uhr}</div></div>
