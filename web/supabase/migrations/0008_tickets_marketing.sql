@@ -29,4 +29,9 @@ create index if not exists event_signals_event_idx on event_signals (event_id, c
 
 alter table event_signals enable row level security;
 drop policy if exists "admin signals" on event_signals;
-create policy "admin signals" on event_signals for all using (is_admin()) with check (is_admin());
+-- is_admin() liegt nach der Sicherheits-Migration 0003 im Schema private, vorher in public.
+do $$
+declare f text := case when to_regprocedure('private.is_admin()') is not null then 'private.is_admin()' else 'public.is_admin()' end;
+begin
+  execute format('create policy "admin signals" on event_signals for all using (%s) with check (%s)', f, f);
+end $$;
