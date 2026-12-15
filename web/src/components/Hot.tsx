@@ -1,5 +1,5 @@
 "use client";
-import { ageFit, ageRange, hasHot, hotLevel, hotScore, type AgeFit } from "@/lib/hot";
+import { ageFit, ageRange, eventPull, hasHot, hotLevel, hotScore, topArtist, type AgeFit } from "@/lib/hot";
 import type { Dict } from "@/lib/i18n";
 import type { EventItem } from "@/lib/types";
 import { Flame } from "./Icons";
@@ -25,7 +25,7 @@ export function HotLine({ event }: { event: EventItem }) {
   if (!show && !ages && fit !== "no") return null;
   return (
     <div className="hotline" title={t.hotL[lvl]}>
-      {show && <><Flames level={lvl} /><span className="hl">{t.crowdL[event.crowd ?? event.organizer.pull ?? 0] || t.hotL[lvl]}</span></>}
+      {show && <><Flames level={lvl} /><span className="hl">{t.crowdL[event.crowd ?? Math.round(eventPull(event) ?? 0)] || t.hotL[lvl]}</span></>}
       {ages && <span>{ages} {t.yrs}</span>}
       {fit === "good" && <b className="fit">{t.fitGood}</b>}
       {fit === "no" && <b className="fit no">{t.entry} {event.minAge}</b>}
@@ -41,6 +41,7 @@ export function HotBlock({ event }: { event: EventItem }) {
   const ages = ageRange(event);
   const fit = fitText(ageFit(event, prefs?.age), t);
   const show = hasHot(event, score);
+  const dj = topArtist(event);
   return (
     <div className="hotbox">
       <div className="hothead">
@@ -52,6 +53,7 @@ export function HotBlock({ event }: { event: EventItem }) {
       <ul>
         {event.crowd && <li><b>{t.crowdL[event.crowd]}</b> · {t.crowdS[event.crowd]}</li>}
         {event.organizer.pull && event.organizer.pull >= 3 && <li><b>{event.organizer.name}</b> · {t.pullL[event.organizer.pull]}</li>}
+        {dj?.pull && dj.pull >= 3 && <li><b>{dj.name}</b> · {t.djPullL[dj.pull]}</li>}
         {ages && <li>{t.ageCrowd} <b>{ages} {t.years}</b></li>}
         {event.minAge ? <li>{t.entry} <b>{event.minAge}</b></li> : null}
         {fit && <li className={"fit" + (fit === t.fitNo ? " no" : "")}>{fit}</li>}

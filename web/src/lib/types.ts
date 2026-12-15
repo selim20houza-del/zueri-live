@@ -34,6 +34,8 @@ export type Artist = {
   instagram?: string | null;
   soundcloud?: string | null;
   spotify?: string | null;
+  /** Zugkraft des DJs / Acts: 1 klein, 2 normal, 3 zieht gut, 4 sicher voll */
+  pull?: number | null;
 };
 
 export type EventItem = {

@@ -3,16 +3,45 @@
 // dazu wie viele Leute hingehen oder das Event gemerkt haben.
 import type { EventItem } from "./types";
 
+/** Der DJ / Act mit der grössten Zugkraft im Line-up (oder null) */
+export function topArtist(e: EventItem) {
+  let best: EventItem["lineup"][number]["artist"] | null = null;
+  for (const { artist } of e.lineup) if (artist.pull && (!best || artist.pull > (best.pull ?? 0))) best = artist;
+  return best;
+}
+
 /**
- * 0 bis 100. Kuratierter Andrang zählt am meisten. Das Label (Zugkraft des Veranstalters)
- * ersetzt eine fehlende Einschätzung und gibt sonst -5 bis +10 Punkte. Interesse in der App bis 15 Punkte.
+ * Zugkraft des Abends aus Label und Line-up. Das Label zählt am meisten (Wunsch des Gründers:
+ * «das Label entscheidet, wie voll es wird»). Ein starker DJ hebt ein schwächeres Label an,
+ * zieht aber höchstens bis knapp unter seinen eigenen Wert.
+ */
+export function eventPull(e: EventItem): number | null {
+  const org = e.organizer.pull ?? null;
+  const dj = topArtist(e)?.pull ?? null;
+  if (org === null) return dj;
+  if (dj === null || dj <= org) return org;
+  return Math.min(4, org + (dj - org) * 0.5);
+}
+
+const PTS = [15, 40, 65, 85];
+/** Punkte für Andrang 1 bis 4, Zwischenwerte (z. B. 2.5 aus Label + DJ) linear */
+const levelPts = (c: number) => {
+  const x = Math.max(1, Math.min(4, c)) - 1;
+  const i = Math.floor(x);
+  return i >= 3 ? PTS[3] : PTS[i] + (PTS[i + 1] - PTS[i]) * (x - i);
+};
+
+/**
+ * 0 bis 100. Kuratierter Andrang zählt am meisten. Die Zugkraft (Label und DJ) ersetzt eine fehlende
+ * Einschätzung und gibt sonst -5 bis +10 Punkte. Interesse in der App bis 15 Punkte.
  */
 export function hotScore(e: EventItem, extraGoing = 0): number {
-  const pull = e.organizer.pull ?? null;
+  const pull = eventPull(e);
   const crowd = e.crowd ?? pull;
-  const base = (crowd ? [0, 15, 40, 65, 85][crowd] : 30) + (e.crowd && pull ? (pull - 2) * 5 : 0);
+  const base = crowd ? levelPts(crowd) : 30;
+  const bonus = e.crowd && pull ? (pull - 2) * 5 : 0;
   const interest = Math.min(15, Math.round(Math.sqrt(Math.max(0, e.going + extraGoing + e.saves)) * 1.5));
-  return Math.min(100, base + interest);
+  return Math.min(100, Math.round(base + bonus + interest));
 }
 
 /** 0 = entspannt, 1 = warm, 2 = hot, 3 = sehr hot */
@@ -21,7 +50,7 @@ export function hotLevel(score: number): 0 | 1 | 2 | 3 {
 }
 
 /** Nur anzeigen, wenn es eine Einschätzung gibt oder genug Leute interessiert sind */
-export const hasHot = (e: EventItem, score: number) => e.crowd !== null || !!e.organizer.pull || score >= 40;
+export const hasHot = (e: EventItem, score: number) => e.crowd !== null || eventPull(e) !== null || score >= 40;
 
 /** Altersgruppen beim Onboarding. age = Alter, mit dem gerechnet wird. */
 export const AGE_GROUPS = [
