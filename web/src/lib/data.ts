@@ -6,7 +6,7 @@ import type { Artist, EventItem, Organizer, Venue } from "./types";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const mapVenue = (v: any): Venue => ({ id: v.id, name: v.name, address: v.address, district: v.district, lat: v.lat, lng: v.lng, stop: v.stop });
 const mapOrg = (o: any): Organizer => ({
-  slug: o.slug, name: o.name, about: { de: o.about_de, en: o.about_en }, website: o.website, instagram: o.instagram,
+  slug: o.slug, name: o.name, about: { de: o.about_de, en: o.about_en }, website: o.website, instagram: o.instagram, pull: o.pull ?? null,
 });
 const mapArtist = (a: any): Artist => ({
   slug: a.slug, name: a.name, genres: a.genres ?? [], origin: a.origin, bio: { de: a.bio_de, en: a.bio_en },

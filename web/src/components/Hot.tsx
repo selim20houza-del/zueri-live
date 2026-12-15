@@ -25,7 +25,7 @@ export function HotLine({ event }: { event: EventItem }) {
   if (!show && !ages && fit !== "no") return null;
   return (
     <div className="hotline" title={t.hotL[lvl]}>
-      {show && <><Flames level={lvl} /><span className="hl">{event.crowd ? t.crowdL[event.crowd] : t.hotL[lvl]}</span></>}
+      {show && <><Flames level={lvl} /><span className="hl">{t.crowdL[event.crowd ?? event.organizer.pull ?? 0] || t.hotL[lvl]}</span></>}
       {ages && <span>{ages} {t.yrs}</span>}
       {fit === "good" && <b className="fit">{t.fitGood}</b>}
       {fit === "no" && <b className="fit no">{t.entry} {event.minAge}</b>}
@@ -51,6 +51,7 @@ export function HotBlock({ event }: { event: EventItem }) {
       {show && <div className="bar" aria-hidden="true"><i style={{ width: score + "%" }} /></div>}
       <ul>
         {event.crowd && <li><b>{t.crowdL[event.crowd]}</b> · {t.crowdS[event.crowd]}</li>}
+        {event.organizer.pull && event.organizer.pull >= 3 && <li><b>{event.organizer.name}</b> · {t.pullL[event.organizer.pull]}</li>}
         {ages && <li>{t.ageCrowd} <b>{ages} {t.years}</b></li>}
         {event.minAge ? <li>{t.entry} <b>{event.minAge}</b></li> : null}
         {fit && <li className={"fit" + (fit === t.fitNo ? " no" : "")}>{fit}</li>}

@@ -3,9 +3,14 @@
 // dazu wie viele Leute hingehen oder das Event gemerkt haben.
 import type { EventItem } from "./types";
 
-/** 0 bis 100. Kuratierter Andrang zählt am meisten, Interesse in der App gibt bis zu 15 Punkte dazu. */
+/**
+ * 0 bis 100. Kuratierter Andrang zählt am meisten. Das Label (Zugkraft des Veranstalters)
+ * ersetzt eine fehlende Einschätzung und gibt sonst -5 bis +10 Punkte. Interesse in der App bis 15 Punkte.
+ */
 export function hotScore(e: EventItem, extraGoing = 0): number {
-  const base = e.crowd ? [0, 15, 40, 65, 85][e.crowd] : 30;
+  const pull = e.organizer.pull ?? null;
+  const crowd = e.crowd ?? pull;
+  const base = (crowd ? [0, 15, 40, 65, 85][crowd] : 30) + (e.crowd && pull ? (pull - 2) * 5 : 0);
   const interest = Math.min(15, Math.round(Math.sqrt(Math.max(0, e.going + extraGoing + e.saves)) * 1.5));
   return Math.min(100, base + interest);
 }
@@ -16,7 +21,7 @@ export function hotLevel(score: number): 0 | 1 | 2 | 3 {
 }
 
 /** Nur anzeigen, wenn es eine Einschätzung gibt oder genug Leute interessiert sind */
-export const hasHot = (e: EventItem, score: number) => e.crowd !== null || score >= 40;
+export const hasHot = (e: EventItem, score: number) => e.crowd !== null || !!e.organizer.pull || score >= 40;
 
 /** Altersgruppen beim Onboarding. age = Alter, mit dem gerechnet wird. */
 export const AGE_GROUPS = [
