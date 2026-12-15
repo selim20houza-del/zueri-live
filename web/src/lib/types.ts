@@ -1,5 +1,6 @@
 export type Lang = "de" | "en";
 export type L10n = { de: string; en: string };
+export type TicketStatus = "on_sale" | "selling_fast" | "few_left" | "sold_out" | "door_only";
 export type Category = "party" | "run" | "shop" | "popup" | "concert";
 
 export const CATEGORIES: Category[] = ["party", "run", "shop", "popup", "concert"];
@@ -65,4 +66,8 @@ export type EventItem = {
   minAge: number | null;
   /** Wie voll es wirklich war (1 bis 4), nach dem Event nachgetragen */
   crowdActual?: number | null;
+  /** Ticketverkauf laut Agent «Tickets & Marketing» */
+  ticketStatus?: TicketStatus | null;
+  /** Stärke des Marketings: 1 kaum beworben bis 4 riesig */
+  buzz?: number | null;
 };

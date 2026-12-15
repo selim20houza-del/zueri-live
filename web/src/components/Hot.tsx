@@ -27,6 +27,7 @@ export function HotLine({ event }: { event: EventItem }) {
     <div className="hotline" title={t.hotL[lvl]}>
       {show && <><Flames level={lvl} /><span className="hl">{t.crowdL[event.crowd ?? Math.round(eventPull(event) ?? 0)] || t.hotL[lvl]}</span></>}
       {ages && <span>{ages} {t.yrs}</span>}
+      {(event.ticketStatus === "few_left" || event.ticketStatus === "sold_out") && <b className="fit no">{t.ticketL[event.ticketStatus]}</b>}
       {fit === "good" && <b className="fit">{t.fitGood}</b>}
       {fit === "no" && <b className="fit no">{t.entry} {event.minAge}</b>}
     </div>
@@ -55,6 +56,8 @@ export function HotBlock({ event }: { event: EventItem }) {
         {lvl === 4 && <li className="legendTxt">{t.legendS}</li>}
         {event.organizer.pull && event.organizer.pull >= 3 && <li><b>{event.organizer.name}</b> · {t.pullL[event.organizer.pull]}</li>}
         {dj?.pull && dj.pull >= 3 && <li><b>{dj.name}</b> · {t.djPullL[dj.pull]}</li>}
+        {event.ticketStatus && <li>{t.buy}: <b>{t.ticketL[event.ticketStatus]}</b></li>}
+        {event.buzz && event.buzz >= 3 && <li>{t.buzzL[event.buzz]}</li>}
         {ages && <li>{t.ageCrowd} <b>{ages} {t.years}</b></li>}
         {event.minAge ? <li>{t.entry} <b>{event.minAge}</b></li> : null}
         {fit && <li className={"fit" + (fit === t.fitNo ? " no" : "")}>{fit}</li>}
