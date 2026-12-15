@@ -21,6 +21,8 @@ export type Organizer = {
   about: L10n;
   website?: string | null;
   instagram?: string | null;
+  /** Zugkraft des Labels: 1 klein, 2 normal, 3 zieht gut, 4 sicher voll */
+  pull?: number | null;
 };
 
 export type Artist = {
