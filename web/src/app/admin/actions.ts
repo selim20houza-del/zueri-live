@@ -4,6 +4,11 @@ import { isAdmin, supabaseServer } from "@/lib/supabase/server";
 import { addDays, zurichDateTime } from "@/lib/time";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+/** Ganze Zahl im erlaubten Bereich, sonst null */
+const int = (f: FormData, k: string, min: number, max: number) => {
+  const n = parseInt(str(f, k), 10);
+  return Number.isFinite(n) && n >= min && n <= max ? n : null;
+};
 const slugify = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -13,6 +18,10 @@ async function adminClient() {
   if (!sb) throw new Error("Keine Datenbank");
   return sb;
 }
+
+// Publikum von/bis: vertauschte Angaben drehen
+const ageRange = (a: number | null, b: number | null) =>
+  a !== null && b !== null && a > b ? { age_from: b, age_to: a } : { age_from: a, age_to: b };
 
 export async function approveSubmission(f: FormData) {
   const sb = await adminClient();
@@ -60,6 +69,9 @@ export async function approveSubmission(f: FormData) {
       genres: s.genres ?? [],
       ticket_url: s.ticket_url,
       status: "published",
+      crowd: int(f, "crowd", 1, 4),
+      min_age: int(f, "min_age", 0, 30),
+      ...ageRange(int(f, "age_from", 10, 99), int(f, "age_to", 10, 99)),
     })
     .select("id")
     .single();

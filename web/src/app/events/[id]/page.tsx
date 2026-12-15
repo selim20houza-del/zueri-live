@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
+import { HotBlock } from "@/components/Hot";
 import { Back, Bus, Chev, Clock, Pin, Stripes, Ticket } from "@/components/Icons";
 import { getEvent } from "@/lib/data";
 import { CAT_COLOR, dict, tl } from "@/lib/i18n";
@@ -44,6 +45,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           </div></div>
           <GoingBlock event={e} />
         </div>
+        <HotBlock event={e} />
         <p style={{ margin: 0 }}>{tl(e.description, lang)}</p>
 
         {(e.lineup.length > 0 || e.details.length > 0) && <div className="sec">{label}</div>}

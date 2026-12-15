@@ -235,6 +235,14 @@ const RAW: Raw[] = [
     det: [[l("Drop"), l("Winterkollektion", "Winter collection")], [l("Extra"), l("Live-Siebdruck", "Live screen printing")]] },
 ];
 
+const SAMPLE_AGES: Record<Category, [number, number][]> = {
+  party: [[19, 26], [22, 30]],
+  run: [[24, 35], [20, 30]],
+  shop: [[18, 30], [22, 35]],
+  popup: [[20, 32], [24, 35]],
+  concert: [[20, 30], [25, 35]],
+};
+
 export function seedEvents(): EventItem[] {
   return RAW.map((r) => {
     const startsAt = zurichISO(r.d, r.s);
@@ -255,6 +263,12 @@ export function seedEvents(): EventItem[] {
       lineup: (r.lineup ?? []).map(([name, role]) => ({ artist: ARTISTS[name], role })),
       ticketUrl: null,
       going: ((r.id * 53) % 140) + (r.c === "party" ? 90 : r.c === "concert" ? 60 : r.c === "run" ? 8 : 25),
+      saves: (r.id * 31) % 60,
+      // Beispiel-Einschätzung (erfunden, wie die Events selbst)
+      crowd: (((r.id * 7) % 4) + 1) as 1 | 2 | 3 | 4,
+      ageFrom: SAMPLE_AGES[r.c][r.id % 2][0],
+      ageTo: SAMPLE_AGES[r.c][r.id % 2][1],
+      minAge: r.c === "party" ? (r.id % 3 === 0 ? 20 : 18) : null,
     };
   });
 }

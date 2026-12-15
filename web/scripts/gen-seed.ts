@@ -18,7 +18,7 @@ for (const a of Object.values(ARTISTS))
   out.push(`insert into artists (slug,name,genres,origin,bio_de,bio_en,instagram) values (${q(a.slug)},${q(a.name)},${arr(a.genres)},${q(a.origin)},${q(a.bio.de)},${q(a.bio.en)},${q(a.instagram)}) on conflict (slug) do nothing;`);
 for (const e of seedEvents()) {
   const id = "sample-" + e.id;
-  out.push(`insert into events (id,category,title_de,title_en,desc_de,desc_en,starts_at,ends_at,venue_id,organizer_slug,price_de,price_en,is_free,genres,details,status,going_base) values (${q(id)},${q(e.category)},${q(e.title.de)},${q(e.title.en)},${q(e.description.de)},${q(e.description.en)},${at(e.startsAt)},${at(e.endsAt)},${q(e.venue.id)},${q(e.organizer.slug)},${q(e.price.de)},${q(e.price.en)},${e.isFree},${arr(e.genres)},${q(JSON.stringify(e.details))}::jsonb,'published',${e.going}) on conflict (id) do nothing;`);
+  out.push(`insert into events (id,category,title_de,title_en,desc_de,desc_en,starts_at,ends_at,venue_id,organizer_slug,price_de,price_en,is_free,genres,details,status,going_base,crowd,age_from,age_to,min_age) values (${q(id)},${q(e.category)},${q(e.title.de)},${q(e.title.en)},${q(e.description.de)},${q(e.description.en)},${at(e.startsAt)},${at(e.endsAt)},${q(e.venue.id)},${q(e.organizer.slug)},${q(e.price.de)},${q(e.price.en)},${e.isFree},${arr(e.genres)},${q(JSON.stringify(e.details))}::jsonb,'published',${e.going},${e.crowd ?? "null"},${e.ageFrom ?? "null"},${e.ageTo ?? "null"},${e.minAge ?? "null"}) on conflict (id) do nothing;`);
   e.lineup.forEach((l, i) =>
     out.push(`insert into event_artists (event_id,artist_slug,role_de,role_en,position) values (${q(id)},${q(l.artist.slug)},${q(l.role.de)},${q(l.role.en)},${i}) on conflict do nothing;`),
   );

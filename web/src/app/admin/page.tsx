@@ -71,6 +71,20 @@ export default async function AdminPage() {
                   <label>Beschreibung Deutsch<textarea name="desc_de" defaultValue={s.description} /></label>
                   <label>Beschreibung Englisch<textarea name="desc_en" /></label>
                   <label>Preis Englisch <small>falls anders, z. B. „Free“</small><input name="price_en" /></label>
+                  <div className="two">
+                    <label>Andrang (Hot-Ranking)
+                      <select name="crowd" defaultValue="">
+                        <option value="">Keine Einschätzung</option>
+                        <option value="1">1 · Wenig Leute</option>
+                        <option value="2">2 · Gut besucht</option>
+                        <option value="3">3 · Voll</option>
+                        <option value="4">4 · Sehr voll</option>
+                      </select>
+                    </label>
+                    <label>Einlass ab <small>z. B. 18</small><input name="min_age" inputMode="numeric" /></label>
+                    <label>Publikum ab Alter <small>z. B. 20</small><input name="age_from" inputMode="numeric" /></label>
+                    <label>Publikum bis Alter <small>z. B. 28</small><input name="age_to" inputMode="numeric" /></label>
+                  </div>
                   <button className="act pri">Freischalten</button>
                 </form>
               </details>

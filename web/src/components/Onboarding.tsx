@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
+import { AGE_GROUPS } from "@/lib/hot";
 import { CAT_COLOR } from "@/lib/i18n";
 import { CATEGORIES, GENRES, type Category } from "@/lib/types";
 import { useApp } from "./Providers";
 
 export default function Onboarding({ onDone }: { onDone: () => void }) {
-  const { t, prefs, savePrefs } = useApp();
+  const { t, lang, prefs, savePrefs } = useApp();
+  const [age, setAge] = useState<number | null>(prefs?.age ?? null);
   const [cats, setCats] = useState<Category[]>(prefs?.cats ?? []);
   const [genres, setGenres] = useState<string[]>(prefs?.genres ?? []);
   const tog = <T,>(a: T[], v: T) => (a.includes(v) ? a.filter((x) => x !== v) : [...a, v]);
@@ -15,6 +17,16 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       <div className="box">
         <h3 id="ob-t">{t.obT}</h3>
         <p style={{ margin: 0, color: "var(--mut)" }}>{t.obS}</p>
+        <h4>{t.obAge}</h4>
+        <div className="wrap" role="group" aria-label={t.obAge}>
+          {AGE_GROUPS.map((g) => (
+            <button key={g.key} className="chip" aria-pressed={age === g.age}
+              onClick={() => setAge(age === g.age ? null : g.age)}>
+              {g[lang]}
+            </button>
+          ))}
+        </div>
+        <p className="obNote">{t.obAgeS}</p>
         <h4>{t.obCat}</h4>
         <div className="wrap">
           {CATEGORIES.map((c) => (
@@ -36,8 +48,8 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
           ))}
         </div>
         <div className="obAct">
-          <button className="act" onClick={() => { if (!prefs) savePrefs({ cats: [], genres: [] }); onDone(); }}>{t.obSkip}</button>
-          <button className="act pri" onClick={() => { savePrefs({ cats, genres }); onDone(); }}>{t.obGo}</button>
+          <button className="act" onClick={() => { if (!prefs) savePrefs({ cats: [], genres: [], age: null }); onDone(); }}>{t.obSkip}</button>
+          <button className="act pri" onClick={() => { savePrefs({ cats, genres, age }); onDone(); }}>{t.obGo}</button>
         </div>
       </div>
     </div>
