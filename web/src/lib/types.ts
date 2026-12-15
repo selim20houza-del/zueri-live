@@ -50,4 +50,13 @@ export type EventItem = {
   lineup: { artist: Artist; role: L10n }[];
   ticketUrl?: string | null;
   going: number;
+  /** Wie oft gemerkt (Herz) */
+  saves: number;
+  /** Erwarteter Andrang: 1 wenig Leute, 2 gut besucht, 3 voll, 4 sehr voll */
+  crowd: 1 | 2 | 3 | 4 | null;
+  /** Typisches Publikum, z. B. 20 bis 28 Jahre */
+  ageFrom: number | null;
+  ageTo: number | null;
+  /** Einlass ab (Jahre) */
+  minAge: number | null;
 };

@@ -1,0 +1,59 @@
+// Hot-Ranking und Alters-Empfehlung.
+// Grundlage: kuratierte Einschätzung pro Event (crowd, age_from/age_to, min_age),
+// dazu wie viele Leute hingehen oder das Event gemerkt haben.
+import type { EventItem } from "./types";
+
+/** 0 bis 100. Kuratierter Andrang zählt am meisten, Interesse in der App gibt bis zu 15 Punkte dazu. */
+export function hotScore(e: EventItem, extraGoing = 0): number {
+  const base = e.crowd ? [0, 15, 40, 65, 85][e.crowd] : 30;
+  const interest = Math.min(15, Math.round(Math.sqrt(Math.max(0, e.going + extraGoing + e.saves)) * 1.5));
+  return Math.min(100, base + interest);
+}
+
+/** 0 = entspannt, 1 = warm, 2 = hot, 3 = sehr hot */
+export function hotLevel(score: number): 0 | 1 | 2 | 3 {
+  return score >= 80 ? 3 : score >= 60 ? 2 : score >= 40 ? 1 : 0;
+}
+
+/** Nur anzeigen, wenn es eine Einschätzung gibt oder genug Leute interessiert sind */
+export const hasHot = (e: EventItem, score: number) => e.crowd !== null || score >= 40;
+
+/** Altersgruppen beim Onboarding. age = Alter, mit dem gerechnet wird. */
+export const AGE_GROUPS = [
+  { key: "u18", age: 16, de: "Unter 18", en: "Under 18" },
+  { key: "18", age: 19, de: "18–20", en: "18–20" },
+  { key: "21", age: 22, de: "21–24", en: "21–24" },
+  { key: "25", age: 27, de: "25–29", en: "25–29" },
+  { key: "30", age: 32, de: "30–35", en: "30–35" },
+  { key: "36", age: 38, de: "Über 35", en: "Over 35" },
+] as const;
+
+export type AgeFit = "no" | "good" | "ok" | "younger" | "older" | null;
+
+/**
+ * Passt das Publikum zum Alter?
+ * no: Einlass erst ab höherem Alter. good: mitten in der typischen Gruppe.
+ * ok: knapp daneben. younger/older: Publikum ist deutlich jünger bzw. älter.
+ */
+export function ageFit(e: EventItem, age: number | null | undefined): AgeFit {
+  if (!age) return null;
+  if (e.minAge && age < e.minAge) return "no";
+  if (e.ageFrom === null && e.ageTo === null) return null;
+  const from = e.ageFrom ?? 0;
+  const to = e.ageTo ?? 99;
+  if (age >= from && age <= to) return "good";
+  const dist = age < from ? from - age : age - to;
+  if (dist <= 3) return "ok";
+  return age < from ? "older" : "younger";
+}
+
+/** Wie gut ein Event zu jemandem passt: Alter, Hot-Wert und Musikgeschmack. Für die Sortierung in "Für dich". */
+export function matchScore(e: EventItem, age: number | null | undefined, genres: string[]): number {
+  const fit = ageFit(e, age);
+  const fitPts = { good: 40, ok: 20, younger: -25, older: -25, no: -100 }[fit ?? "ok"] ?? 0;
+  const genrePts = genres.length && e.genres.some((g) => genres.includes(g)) ? 15 : 0;
+  return hotScore(e) * 0.5 + (fit === null ? 10 : fitPts) + genrePts;
+}
+
+export const ageRange = (e: EventItem) =>
+  e.ageFrom && e.ageTo ? `${e.ageFrom}–${e.ageTo}` : e.ageFrom ? `${e.ageFrom}+` : e.ageTo ? `≤ ${e.ageTo}` : null;

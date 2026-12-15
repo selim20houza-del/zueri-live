@@ -54,6 +54,13 @@ export function dayLabel(iso: string, lang: Lang): string {
   return new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, weekday: "long" }).format(new Date(iso));
 }
 
+/** Kurz: "Heute", "Morgen" oder Wochentag ("Fr.") */
+export function dayShort(iso: string, lang: Lang): string {
+  const o = dayOffset(iso);
+  if (o < 2) return dayLabel(iso, lang);
+  return new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, weekday: "short" }).format(new Date(iso));
+}
+
 export function dateShort(iso: string, lang: Lang): string {
   return new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
 }

@@ -1,0 +1,61 @@
+"use client";
+import { ageFit, ageRange, hasHot, hotLevel, hotScore, type AgeFit } from "@/lib/hot";
+import type { Dict } from "@/lib/i18n";
+import type { EventItem } from "@/lib/types";
+import { Flame } from "./Icons";
+import { useApp } from "./Providers";
+
+export const Flames = ({ level, size = 14 }: { level: number; size?: number }) => (
+  <span className="flames" aria-hidden="true">
+    {[1, 2, 3].map((i) => <Flame key={i} size={size} on={level >= i} />)}
+  </span>
+);
+
+const fitText = (fit: AgeFit, t: Dict) =>
+  fit === "good" ? t.fitGood : fit === "ok" ? t.fitOk : fit === "no" ? t.fitNo : fit === "older" ? t.fitOlder : fit === "younger" ? t.fitYounger : null;
+
+/** Kompakte Zeile auf der Event-Karte: Flammen, Andrang, Altersgruppe, Passt zu dir */
+export function HotLine({ event }: { event: EventItem }) {
+  const { t, prefs, going } = useApp();
+  const score = hotScore(event, going.has(event.id) ? 1 : 0);
+  const lvl = hotLevel(score);
+  const ages = ageRange(event);
+  const fit = ageFit(event, prefs?.age);
+  const show = hasHot(event, score);
+  if (!show && !ages && fit !== "no") return null;
+  return (
+    <div className="hotline" title={t.hotL[lvl]}>
+      {show && <><Flames level={lvl} /><span className="hl">{event.crowd ? t.crowdL[event.crowd] : t.hotL[lvl]}</span></>}
+      {ages && <span>{ages} {t.yrs}</span>}
+      {fit === "good" && <b className="fit">{t.fitGood}</b>}
+      {fit === "no" && <b className="fit no">{t.entry} {event.minAge}</b>}
+    </div>
+  );
+}
+
+/** Block auf der Detailseite */
+export function HotBlock({ event }: { event: EventItem }) {
+  const { t, prefs, going } = useApp();
+  const score = hotScore(event, going.has(event.id) ? 1 : 0);
+  const lvl = hotLevel(score);
+  const ages = ageRange(event);
+  const fit = fitText(ageFit(event, prefs?.age), t);
+  const show = hasHot(event, score);
+  return (
+    <div className="hotbox">
+      <div className="hothead">
+        <Flames level={show ? lvl : 0} size={20} />
+        <b>{t.hotT}: {show ? t.hotL[lvl] : t.noCrowd}</b>
+        {show && <span className="score">{score}<small>/100</small></span>}
+      </div>
+      {show && <div className="bar" aria-hidden="true"><i style={{ width: score + "%" }} /></div>}
+      <ul>
+        {event.crowd && <li><b>{t.crowdL[event.crowd]}</b> · {t.crowdS[event.crowd]}</li>}
+        {ages && <li>{t.ageCrowd} <b>{ages} {t.years}</b></li>}
+        {event.minAge ? <li>{t.entry} <b>{event.minAge}</b></li> : null}
+        {fit && <li className={"fit" + (fit === t.fitNo ? " no" : "")}>{fit}</li>}
+      </ul>
+      <small className="why">{t.hotWhy}</small>
+    </div>
+  );
+}

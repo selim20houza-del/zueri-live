@@ -25,3 +25,8 @@ export const Stripes = () => (
     ))}
   </svg>
 );
+export const Flame = ({ size = 14, on = true }: { size?: number; on?: boolean }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ opacity: on ? 1 : 0.22 }}>
+    <path fill="currentColor" d="M12 2c1 3.2-.6 5-2 6.6C8.6 10.2 7 12 7 14.6A5 5 0 0 0 12 22a5.6 5.6 0 0 0 5.8-5.6c0-3.1-1.7-4.7-2.6-6.4-.4 1.4-1.1 2.3-2 2.8.4-3.6-.4-7.3-1.2-10.8z" />
+  </svg>
+);

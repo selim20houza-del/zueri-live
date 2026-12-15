@@ -30,7 +30,21 @@ const mapEvent = (e: any, going: Map<string, number>): EventItem => ({
     .map((l: any) => ({ artist: mapArtist(l.artist), role: { de: l.role_de, en: l.role_en || l.role_de } })),
   ticketUrl: e.ticket_url,
   going: going.get(e.id) ?? e.going_base ?? 0,
+  saves: e.saves_count ?? 0,
+  crowd: e.crowd ?? null,
+  ageFrom: e.age_from ?? null,
+  ageTo: e.age_to ?? null,
+  minAge: e.min_age ?? minAgeFromDetails(e.details ?? []),
 });
+
+/** Falls kein Einlassalter gesetzt ist: aus Angaben wie "Alter: ab 18" lesen */
+const minAgeFromDetails = (details: any[]): number | null => {
+  for (const d of details) {
+    const m = /ab\s*(1[6-9]|2[0-5])\b/i.exec(`${d?.label?.de ?? ""} ${d?.value?.de ?? ""}`);
+    if (m && /alter|einlass|age/i.test(d?.label?.de ?? "")) return Number(m[1]);
+  }
+  return null;
+};
 
 const SELECT = "*, venue:venues(*), organizer:organizers(*), lineup:event_artists(role_de, role_en, position, artist:artists(*))";
 

@@ -3,11 +3,13 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { ageFit, hotScore, matchScore } from "@/lib/hot";
 import { CAT_COLOR, tl } from "@/lib/i18n";
-import { dateShort, dayLabel, dayOffset, timeOf, weekday } from "@/lib/time";
+import { dateShort, dayLabel, dayShort, dayOffset, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
-import { Heart, ListI, MapI, Search, Star, X } from "./Icons";
+import { HotLine } from "./Hot";
+import { Flame, Heart, ListI, MapI, Search, Star, X } from "./Icons";
 import Onboarding from "./Onboarding";
 import { useApp } from "./Providers";
 
@@ -23,6 +25,7 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
   const [cats, setCats] = useState<Set<Category>>(new Set());
   const [genres, setGenres] = useState<Set<string>>(new Set());
   const [free, setFree] = useState(false);
+  const [hot, setHot] = useState(false);
   const [q, setQ] = useState("");
   const [view, setView] = useState<"list" | "map">("list");
   const [sel, setSel] = useState<string | null>(null);
@@ -30,7 +33,8 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
 
   // "Für dich" ist der Start, sobald Interessen gespeichert sind
   const curDay: Day = day ?? (prefs ? "fy" : "all");
-  const showOnb = onb || (app.ready && !prefs);
+  // Wer schon Interessen gespeichert hat, aber noch kein Alter, wird einmal nach dem Alter gefragt
+  const showOnb = onb || (app.ready && (!prefs || prefs.age === undefined));
 
   const followedIn = (e: EventItem) => {
     const n: string[] = [];
@@ -41,13 +45,14 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
   const forYou = (e: EventItem) => {
     if (going.has(e.id) || followedIn(e).length) return true;
     if (!prefs) return true;
+    if (ageFit(e, prefs.age) === "no") return false;
     if (prefs.cats.length && !prefs.cats.includes(e.category)) return false;
     return e.category !== "party" || !prefs.genres.length || e.genres.some((g) => prefs.genres.includes(g));
   };
 
   const list = useMemo(() => {
     const qq = q.trim().toLowerCase();
-    return events.filter((e) => {
+    const out = events.filter((e) => {
       const o = dayOffset(e.startsAt);
       const wd = weekday(e.startsAt);
       const dayOk =
@@ -68,12 +73,23 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
         .toLowerCase();
       return hay.includes(qq);
     });
+    if (hot) {
+      // Hot-Ranking: heissestes Event zuerst
+      const sc = new Map(out.map((e) => [e.id, hotScore(e, going.has(e.id) ? 1 : 0)]));
+      return out.sort((a, b) => sc.get(b.id)! - sc.get(a.id)! || a.startsAt.localeCompare(b.startsAt));
+    }
+    if (curDay === "fy" && prefs) {
+      // Für dich: pro Tag zuerst, was am besten zu Alter und Geschmack passt
+      const sc = new Map(out.map((e) => [e.id, matchScore(e, prefs.age, prefs.genres) + (going.has(e.id) || followedIn(e).length ? 50 : 0)]));
+      return out.sort((a, b) => dayOffset(a.startsAt) - dayOffset(b.startsAt) || sc.get(b.id)! - sc.get(a.id)! || a.startsAt.localeCompare(b.startsAt));
+    }
+    return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [events, curDay, free, cats, genres, q, lang, favs, going, follows, prefs]);
+  }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, prefs]);
 
-  const active = free || (curDay !== "all" && curDay !== "fy") || cats.size > 0 || genres.size > 0 || q.trim() !== "";
+  const active = free || hot || (curDay !== "all" && curDay !== "fy") || cats.size > 0 || genres.size > 0 || q.trim() !== "";
   const reset = () => {
-    setDay(null); setFree(false); setCats(new Set()); setGenres(new Set()); setQ("");
+    setDay(null); setFree(false); setHot(false); setCats(new Set()); setGenres(new Set()); setQ("");
   };
   const toggle = <T,>(s: Set<T>, v: T) => {
     const n = new Set(s);
@@ -95,6 +111,7 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
         </label>
         <div className="filters">
           <div className="row" role="group">
+            <button className="chip hotc" aria-pressed={hot} onClick={() => setHot(!hot)}><Flame size={16} />{t.hotRank}</button>
             {DAYS.map(([k, n]) => (
               <button key={k} className="chip" aria-pressed={curDay === k} onClick={() => setDay(k)}>
                 {k === "fy" && <Star />}
@@ -127,6 +144,7 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
           <div className="count">
             <span>
               {list.length === 1 ? t.event1 : `${list.length} ${t.events}`}
+              {hot && <> · {t.rankBy}</>}
               {curDay === "fy" && (<> · <button className="linkbtn" onClick={() => setOnb(true)}>{t.editPrefs}</button></>)}
             </span>
             {active && <button className="linkbtn" onClick={reset}>{t.reset}</button>}
@@ -142,7 +160,7 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
           )}
           {list.map((e, i) => {
             const dl = dayLabel(e.startsAt, lang);
-            const head = i === 0 || dayLabel(list[i - 1].startsAt, lang) !== dl ? (
+            const head = hot ? null : i === 0 || dayLabel(list[i - 1].startsAt, lang) !== dl ? (
               <div className="day">{dl}<small>{dateShort(e.startsAt, lang)}</small></div>
             ) : null;
             const fol = followedIn(e);
@@ -157,13 +175,18 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
                 <div className={"ev" + (sel === e.id ? " on" : "")} style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}
                   onMouseEnter={() => setSel(e.id)}>
                   <Link href={`/events/${e.id}`} className="time" style={{ textDecoration: "none" }}>
-                    {timeOf(e.startsAt)}<small>{t.until} {timeOf(e.endsAt)}</small>
+                    {hot ? (
+                      <><span className="rank">#{i + 1}</span><small>{dayShort(e.startsAt, lang)}<br />{timeOf(e.startsAt)}</small></>
+                    ) : (
+                      <>{timeOf(e.startsAt)}<small>{t.until} {timeOf(e.endsAt)}</small></>
+                    )}
                   </Link>
                   <Link href={`/events/${e.id}`} style={{ textDecoration: "none" }}>
                     <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
                     <div className="t">{tl(e.title, lang)}</div>
                     <div className="meta">{e.venue.name} · {e.venue.district}</div>
                     {who && <div className="who">{who}</div>}
+                    <HotLine event={e} />
                     <div className="soc">
                       {e.going + (going.has(e.id) ? 1 : 0)} {t.going}
                       {fol.length > 0 && <> · <b>{t.youFollow} {fol.join(", ")}</b></>}

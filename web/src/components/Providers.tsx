@@ -4,7 +4,8 @@ import { dict, type Dict } from "@/lib/i18n";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Category, Lang } from "@/lib/types";
 
-export type Prefs = { cats: Category[]; genres: string[] };
+/** age: Alter, mit dem gerechnet wird (aus der Altersgruppe beim Onboarding) */
+export type Prefs = { cats: Category[]; genres: string[]; age?: number | null };
 
 type Ctx = {
   lang: Lang;
