@@ -104,3 +104,25 @@ export async function unpublishEvent(f: FormData) {
   revalidatePath("/admin");
   revalidatePath("/");
 }
+
+/** Rückblick: wie voll war es wirklich? Speist die Andrang-Muster (crowd_patterns). */
+export async function setCrowdActual(f: FormData) {
+  const sb = await adminClient();
+  const { error } = await sb
+    .from("events")
+    .update({ crowd_actual: int(f, "crowd_actual", 1, 4), crowd_note: str(f, "crowd_note") || null })
+    .eq("id", str(f, "id"));
+  if (error) throw error;
+  revalidatePath("/admin");
+}
+
+/** Zugkraft eines DJs oder Labels setzen (leer = keine Einschätzung) */
+export async function setPull(f: FormData) {
+  const sb = await adminClient();
+  const table = str(f, "kind") === "artist" ? "artists" : str(f, "kind") === "organizer" ? "organizers" : null;
+  if (!table) throw new Error("Unbekannte Art");
+  const { error } = await sb.from(table).update({ pull: int(f, "pull", 1, 4) }).eq("slug", str(f, "key"));
+  if (error) throw error;
+  revalidatePath("/admin");
+  revalidatePath("/");
+}

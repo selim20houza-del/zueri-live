@@ -5,7 +5,7 @@ import { getLang } from "@/lib/lang";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
 import { dateShort, timeOf } from "@/lib/time";
 import type { Category } from "@/lib/types";
-import { approveSubmission, rejectSubmission, unpublishEvent } from "./actions";
+import { approveSubmission, rejectSubmission, setCrowdActual, setPull, unpublishEvent } from "./actions";
 
 // Admin-Bereich: eingereichte Events prüfen und freischalten (nur auf Deutsch).
 export default async function AdminPage() {
@@ -25,10 +25,15 @@ export default async function AdminPage() {
     );
   }
 
-  const [{ data: subs }, { data: venues }, { data: events }] = await Promise.all([
+  const now = new Date();
+  const twoWeeksAgo = new Date(now.getTime() - 14 * 864e5).toISOString();
+  const [{ data: subs }, { data: venues }, { data: events }, { data: past }, { data: patterns }] = await Promise.all([
     sb.from("submissions").select("*").eq("status", "pending").order("created_at"),
     sb.from("venues").select("id,name").order("name"),
-    sb.from("events").select("id,title_de,starts_at,category,venue:venues(name)").eq("status", "published").gte("ends_at", new Date().toISOString()).order("starts_at").limit(100),
+    sb.from("events").select("id,title_de,starts_at,category,venue:venues(name)").eq("status", "published").gte("ends_at", now.toISOString()).order("starts_at").limit(100),
+    sb.from("events").select("id,title_de,starts_at,category,crowd,crowd_actual,crowd_note").eq("status", "published").not("id", "like", "sample-%")
+      .lt("ends_at", now.toISOString()).gte("ends_at", twoWeeksAgo).order("starts_at", { ascending: false }).limit(60),
+    sb.from("crowd_patterns").select("*").in("kind", ["artist", "organizer"]).order("avg_crowd", { ascending: false, nullsFirst: false }).limit(40),
   ]);
 
   return (
@@ -111,6 +116,53 @@ export default async function AdminPage() {
               <button className="linkbtn">Offline nehmen</button>
             </form>
           </div>
+        ))}
+
+        <div className="sec">Rückblick: Wie voll war es wirklich? ({past?.length ?? 0})</div>
+        <p className="meta">Daraus lernt die App, welche DJs und Labels einen Abend füllen.</p>
+        {past?.map((e) => (
+          <form key={e.id} action={setCrowdActual} className="pev" style={{ "--c": CAT_COLOR[e.category as Category] } as React.CSSProperties}>
+            <input type="hidden" name="id" value={e.id} />
+            <span className="time" style={{ fontSize: 15 }}>{dateShort(e.starts_at, lang)}</span>
+            <span>
+              <b>{e.title_de}</b>
+              <span className="meta">Erwartet: {e.crowd ? t.crowdL[e.crowd] : "–"}{e.crowd_note ? ` · ${e.crowd_note}` : ""}</span>
+              <span className="two" style={{ marginTop: 6 }}>
+                <select name="crowd_actual" defaultValue={e.crowd_actual ?? ""} aria-label="Wie voll war es?">
+                  <option value="">Unbekannt</option>
+                  {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} · {t.crowdL[n]}</option>)}
+                </select>
+                <input name="crowd_note" defaultValue={e.crowd_note ?? ""} placeholder="Quelle, z. B. ausverkauft" aria-label="Quelle" />
+              </span>
+            </span>
+            <button className="linkbtn">Speichern</button>
+          </form>
+        ))}
+
+        <div className="sec">Andrang-Muster: DJs und Labels</div>
+        <p className="meta">Aus vergangenen Abenden. «Vorschlag» gibt es ab 2 Abenden mit echtem Andrang. Zugkraft 4 = wenn er/sie auflegt, wird es voll.</p>
+        {!patterns?.length && <p className="meta">Noch keine vergangenen Events.</p>}
+        {patterns?.map((p) => (
+          <form key={p.kind + p.key} action={setPull} className="pev">
+            <input type="hidden" name="kind" value={p.kind} />
+            <input type="hidden" name="key" value={p.key} />
+            <span className="tag" style={{ fontSize: 12 }}>{p.kind === "artist" ? "DJ" : "Label"}</span>
+            <span>
+              <b>{p.name ?? p.key}</b>
+              <span className="meta">
+                {p.events} Abende · Ø {p.avg_crowd ?? "–"}{p.events_measured ? ` · echt Ø ${p.avg_crowd_actual}` : ""}
+                {p.suggested_pull ? ` · Vorschlag ${p.suggested_pull}` : ""}
+              </span>
+              <select name="pull" defaultValue={p.pull ?? ""} aria-label="Zugkraft" style={{ marginTop: 6 }}>
+                <option value="">Zugkraft: keine</option>
+                <option value="1">1 · klein</option>
+                <option value="2">2 · normal</option>
+                <option value="3">3 · zieht gut</option>
+                <option value="4">4 · sicher voll</option>
+              </select>
+            </span>
+            <button className="linkbtn">Speichern</button>
+          </form>
         ))}
       </div>
     </>

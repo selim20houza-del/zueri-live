@@ -10,7 +10,7 @@ const mapOrg = (o: any): Organizer => ({
 });
 const mapArtist = (a: any): Artist => ({
   slug: a.slug, name: a.name, genres: a.genres ?? [], origin: a.origin, bio: { de: a.bio_de, en: a.bio_en },
-  instagram: a.instagram, soundcloud: a.soundcloud, spotify: a.spotify,
+  instagram: a.instagram, soundcloud: a.soundcloud, spotify: a.spotify, pull: a.pull ?? null,
 });
 const mapEvent = (e: any, going: Map<string, number>): EventItem => ({
   id: e.id,
