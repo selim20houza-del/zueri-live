@@ -23,6 +23,17 @@ export function eventPull(e: EventItem): number | null {
   return Math.min(4, org + (dj - org) * 0.5);
 }
 
+/** Kult-Label (Zugkraft 5), z. B. Warehouse oder Sanapa. Nur Labels können Kult sein, DJs nicht. */
+export const isCult = (e: EventItem) => (e.organizer.pull ?? 0) >= 5;
+
+/**
+ * Die 4. Flamme («Legendär») ist absichtlich fast unmöglich: nur ein Kult-Label
+ * an einem Abend, der als «sehr voll» eingeschätzt ist oder es wirklich war.
+ */
+export function isLegend(e: EventItem): boolean {
+  return isCult(e) && Math.max(e.crowd ?? 0, e.crowdActual ?? 0) >= 4;
+}
+
 const PTS = [15, 40, 65, 85];
 /** Punkte für Andrang 1 bis 4, Zwischenwerte (z. B. 2.5 aus Label + DJ) linear */
 const levelPts = (c: number) => {
@@ -44,8 +55,9 @@ export function hotScore(e: EventItem, extraGoing = 0): number {
   return Math.min(100, Math.round(base + bonus + interest));
 }
 
-/** 0 = entspannt, 1 = warm, 2 = hot, 3 = sehr hot */
-export function hotLevel(score: number): 0 | 1 | 2 | 3 {
+/** 0 = entspannt, 1 = warm, 2 = hot, 3 = sehr hot, 4 = legendär (nur mit isLegend) */
+export function hotLevel(score: number, legend = false): 0 | 1 | 2 | 3 | 4 {
+  if (legend) return 4;
   return score >= 80 ? 3 : score >= 60 ? 2 : score >= 40 ? 1 : 0;
 }
 

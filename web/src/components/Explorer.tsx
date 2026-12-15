@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ageFit, hotScore, matchScore } from "@/lib/hot";
+import { ageFit, hotScore, isLegend, matchScore } from "@/lib/hot";
 import { CAT_COLOR, tl } from "@/lib/i18n";
 import { dateShort, dayLabel, dayShort, dayOffset, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
@@ -75,7 +75,7 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
     });
     if (hot) {
       // Hot-Ranking: heissestes Event zuerst
-      const sc = new Map(out.map((e) => [e.id, hotScore(e, going.has(e.id) ? 1 : 0)]));
+      const sc = new Map(out.map((e) => [e.id, hotScore(e, going.has(e.id) ? 1 : 0) + (isLegend(e) ? 10 : 0)]));
       return out.sort((a, b) => sc.get(b.id)! - sc.get(a.id)! || a.startsAt.localeCompare(b.startsAt));
     }
     if (curDay === "fy" && prefs) {
