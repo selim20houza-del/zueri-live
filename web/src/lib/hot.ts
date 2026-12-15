@@ -42,17 +42,27 @@ const levelPts = (c: number) => {
   return i >= 3 ? PTS[3] : PTS[i] + (PTS[i + 1] - PTS[i]) * (x - i);
 };
 
+/** Punkte aus dem Ticketverkauf: je knapper, desto voller */
+const TICKET_PTS = { on_sale: 0, door_only: 0, selling_fast: 5, few_left: 10, sold_out: 15 } as const;
+
+/** Ticket- oder Marketing-Signal, das einen vollen Abend anzeigt */
+export const hasSignal = (e: EventItem) =>
+  e.ticketStatus === "sold_out" || e.ticketStatus === "few_left" || e.ticketStatus === "selling_fast" || (e.buzz ?? 0) >= 3;
+
 /**
  * 0 bis 100. Kuratierter Andrang zählt am meisten. Die Zugkraft (Label und DJ) ersetzt eine fehlende
- * Einschätzung und gibt sonst -5 bis +10 Punkte. Interesse in der App bis 15 Punkte.
+ * Einschätzung und gibt sonst -5 bis +10 Punkte. Ticketverkauf bis +15, Marketing -3 bis +6,
+ * Interesse in der App bis 15 Punkte.
  */
 export function hotScore(e: EventItem, extraGoing = 0): number {
   const pull = eventPull(e);
   const crowd = e.crowd ?? pull;
   const base = crowd ? levelPts(crowd) : 30;
   const bonus = e.crowd && pull ? (pull - 2) * 5 : 0;
+  const tickets = e.ticketStatus ? TICKET_PTS[e.ticketStatus] : 0;
+  const buzz = e.buzz ? (e.buzz - 2) * 3 : 0;
   const interest = Math.min(15, Math.round(Math.sqrt(Math.max(0, e.going + extraGoing + e.saves)) * 1.5));
-  return Math.min(100, Math.round(base + bonus + interest));
+  return Math.max(0, Math.min(100, Math.round(base + bonus + tickets + buzz + interest)));
 }
 
 /** 0 = entspannt, 1 = warm, 2 = hot, 3 = sehr hot, 4 = legendär (nur mit isLegend) */
@@ -62,7 +72,7 @@ export function hotLevel(score: number, legend = false): 0 | 1 | 2 | 3 | 4 {
 }
 
 /** Nur anzeigen, wenn es eine Einschätzung gibt oder genug Leute interessiert sind */
-export const hasHot = (e: EventItem, score: number) => e.crowd !== null || eventPull(e) !== null || score >= 40;
+export const hasHot = (e: EventItem, score: number) => e.crowd !== null || eventPull(e) !== null || hasSignal(e) || score >= 40;
 
 /** Altersgruppen beim Onboarding. age = Alter, mit dem gerechnet wird. */
 export const AGE_GROUPS = [
