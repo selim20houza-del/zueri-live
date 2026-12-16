@@ -28,12 +28,14 @@ export async function submitEvent(_prev: SubmitState, f: FormData): Promise<Subm
     genres: f.getAll("genres").map(String).filter((g) => GENRES.includes(g)),
     ticket_url: str(f, "ticket_url", 300) || null,
     instagram: str(f, "instagram", 120) || null,
+    flyer_url: str(f, "flyer_url", 500) || null,
   };
 
   const required = [row.contact_name, row.contact_email, row.organizer_name, row.title, row.date, row.start_time, row.end_time, row.venue_name, row.venue_address];
   if (required.some((v) => !v) || !CATEGORIES.includes(category)) return { ok: false, error: "missing" };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.contact_email)) return { ok: false, error: "email" };
   if (row.ticket_url && !/^https?:\/\//.test(row.ticket_url)) return { ok: false, error: "url" };
+  if (row.flyer_url && !/^https:\/\//.test(row.flyer_url)) return { ok: false, error: "flyer" };
 
   const { error } = await sb.from("submissions").insert(row);
   if (error) return { ok: false, error: "db" };

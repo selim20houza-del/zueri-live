@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
 import { HotBlock } from "@/components/Hot";
-import { Back, Bus, Chev, Clock, Pin, Stripes, Ticket } from "@/components/Icons";
+import { FlyerHead } from "@/components/Flyer";
+import { Bus, Chev, Clock, Pin, Ticket } from "@/components/Icons";
 import { getEvent } from "@/lib/data";
 import { CAT_COLOR, dict, tl } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -13,7 +14,9 @@ export async function generateMetadata(props: PageProps<"/events/[id]">): Promis
   const { id } = await props.params;
   const e = await getEvent(id);
   const lang = await getLang();
-  return e ? { title: `${tl(e.title, lang)} · Place to be`, description: tl(e.description, lang) } : {};
+  if (!e) return {};
+  // Flyer auch als Vorschaubild, wenn jemand den Link teilt
+  return { title: `${tl(e.title, lang)} · Place to be`, description: tl(e.description, lang), openGraph: e.flyerUrl ? { images: [e.flyerUrl] } : undefined };
 }
 
 export default async function EventPage(props: PageProps<"/events/[id]">) {
@@ -30,11 +33,9 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
 
   return (
     <div className="page" style={{ "--c": c } as React.CSSProperties}>
-      <div className="dhead">
-        <Stripes />
-        <Link href="/" className="backbtn" aria-label={t.back}><Back /></Link>
+      <FlyerHead src={e.flyerUrl} source={e.flyerSource} title={tl(e.title, lang)}>
         <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
-      </div>
+      </FlyerHead>
       <div className="dbody">
         {e.cancelled && <div className="banner off"><b>{t.cancelled}</b>{t.cancelledS}</div>}
         {!e.cancelled && e.changeNote && <div className="banner chg"><b>{t.changed}</b>{e.changeNote}</div>}

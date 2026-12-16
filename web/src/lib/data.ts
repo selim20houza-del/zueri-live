@@ -40,6 +40,8 @@ const mapEvent = (e: any, going: Map<string, number>): EventItem => ({
   cancelled: e.cancelled ?? false,
   changeNote: e.change_note ?? null,
   checkedAt: e.checked_at ?? null,
+  flyerUrl: e.flyer_url ?? null,
+  flyerSource: e.flyer_source ?? null,
   minAge: e.min_age ?? minAgeFromDetails(e.details ?? []),
 });
 

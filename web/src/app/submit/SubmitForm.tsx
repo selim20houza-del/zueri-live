@@ -10,18 +10,18 @@ const T = {
     you: "Über dich", name: "Dein Name", email: "E-Mail", org: "Veranstalter / Club", event: "Über das Event", cat: "Kategorie", etitle: "Titel",
     desc: "Beschreibung", date: "Datum", start: "Beginn", end: "Ende", venue: "Ort", vname: "Name der Location", vaddr: "Adresse",
     price: "Preis", priceHint: "z. B. CHF 20 oder Gratis", lineup: "Line-up", lineupHint: "Ein Act pro Zeile, z. B. „Amara – R&B“", genres: "Musikrichtung (bei Partys)",
-    ticket: "Ticket-Link", insta: "Instagram", send: "Event einreichen", sending: "Wird gesendet…",
+    ticket: "Ticket-Link", insta: "Instagram", flyer: "Flyer-Bild (Link)", flyerHint: "Link auf dein Flyer-Bild (jpg/png/webp), z. B. von eurer Website. Mit dem Einreichen erlaubst du uns, den Flyer in der App zu zeigen.", send: "Event einreichen", sending: "Wird gesendet…",
     ok: "Danke! Wir haben dein Event erhalten und melden uns per E-Mail, sobald es geprüft ist.",
-    errors: { demo: "Die App läuft im Demo-Modus ohne Datenbank. Einreichen ist erst nach der Einrichtung von Supabase möglich.", missing: "Bitte fülle alle Pflichtfelder aus.", email: "Bitte gib eine gültige E-Mail-Adresse an.", url: "Der Ticket-Link muss mit https:// beginnen.", db: "Speichern hat nicht geklappt. Bitte versuch es nochmals." },
+    errors: { demo: "Die App läuft im Demo-Modus ohne Datenbank. Einreichen ist erst nach der Einrichtung von Supabase möglich.", missing: "Bitte fülle alle Pflichtfelder aus.", email: "Bitte gib eine gültige E-Mail-Adresse an.", url: "Der Ticket-Link muss mit https:// beginnen.", flyer: "Der Flyer-Link muss mit https:// beginnen.", db: "Speichern hat nicht geklappt. Bitte versuch es nochmals." },
   },
   en: {
     title: "Submit an event", intro: "Organising an event in Zürich for people aged 18 to 35? Submit it here. We review every event before it appears in the app.",
     you: "About you", name: "Your name", email: "Email", org: "Organizer / club", event: "About the event", cat: "Category", etitle: "Title",
     desc: "Description", date: "Date", start: "Start", end: "End", venue: "Venue", vname: "Venue name", vaddr: "Address",
     price: "Price", priceHint: "e.g. CHF 20 or Free", lineup: "Line-up", lineupHint: "One act per line, e.g. “Amara – R&B”", genres: "Music genre (for parties)",
-    ticket: "Ticket link", insta: "Instagram", send: "Submit event", sending: "Sending…",
+    ticket: "Ticket link", insta: "Instagram", flyer: "Flyer image (link)", flyerHint: "Link to your flyer image (jpg/png/webp), e.g. from your website. By submitting you allow us to show the flyer in the app.", send: "Submit event", sending: "Sending…",
     ok: "Thanks! We received your event and will email you once it has been reviewed.",
-    errors: { demo: "The app is running in demo mode without a database. Submitting works once Supabase is set up.", missing: "Please fill in all required fields.", email: "Please enter a valid email address.", url: "The ticket link must start with https://.", db: "Saving failed. Please try again." },
+    errors: { demo: "The app is running in demo mode without a database. Submitting works once Supabase is set up.", missing: "Please fill in all required fields.", email: "Please enter a valid email address.", url: "The ticket link must start with https://.", flyer: "The flyer link must start with https://.", db: "Saving failed. Please try again." },
   },
 };
 
@@ -82,6 +82,7 @@ export default function SubmitForm() {
         </fieldset>
       )}
       <label>{t.insta}<input name="instagram" placeholder="@" /></label>
+      <label>{t.flyer} <small>{t.flyerHint}</small><input name="flyer_url" type="url" placeholder="https://" /></label>
       <button className="act pri" type="submit" disabled={pending}>{pending ? t.sending : t.send}</button>
     </form>
   );

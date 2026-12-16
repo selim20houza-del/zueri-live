@@ -28,6 +28,14 @@ Die Texte der Agenten lassen sich nicht direkt ändern: Für eine Änderung wird
 - **Kult (5) setzen Agenten nie selbst.** Sie schicken Kandidaten mit Pro und Contra (Jahre aktiv, ausverkaufte grosse Clubs, Bekanntheit über Zürich hinaus), der Gründer entscheidet. Kult soll selten bleiben (eine Handvoll in der Stadt).
 - Sonderlauf 15. Dez.: Rakete = 4, Mad Katz = 3, Choke = 3, Terrazzza = 3, DJ Eric Prydz = 4. Kult-Kandidaten (Rakete, Addiction, Terrazzza, 079me, Choke) warten auf die Entscheidung des Gründers.
 
+## Flyer-Bilder
+- `events.flyer_url`: direkter https-Link auf das Flyer-Bild (jpg, png, webp). `events.flyer_source`: Seite, auf der der Flyer steht. Die App zeigt «Flyer: <Seite>» als Quelle.
+- Nur offizielle Flyer nehmen: Website des Veranstalters oder Clubs, offizielle Ticketseite (z. B. Eventfrog, Petzi, Resident Advisor). Am einfachsten das Vorschaubild der Seite (`og:image`).
+- Keine Instagram- oder Facebook-Bildlinks (`cdninstagram.com`, `fbcdn.net`): sie laufen nach kurzer Zeit ab. Keine Bilder aus Google-Bildersuche, von Fotografen oder Fan-Seiten.
+- Bilder werden nicht kopiert, sondern direkt von der Quelle geladen. Lädt ein Bild nicht, zeigt die App einfach den farbigen Kopf wie bisher.
+- Wenn ein Veranstalter das nicht möchte: Flyer im Admin-Bereich entfernen (Feld leer speichern).
+- Einen Flyer, den der Gründer oder ein Veranstalter selbst gesetzt hat, nicht überschreiben.
+
 ## Clubs, die jeder Party-Agent bei jedem Lauf prüft
 Hive, Exil, Supermarket, Zukunft, Kauz, Frieda's Büxe, Kaufleuten, Plaza, Palais Mascotte, Bogen F, Samigo, X-tra, Moods, Dynamo, Helsinki, Kanzlei, Gonzo, Longstreet Bar, Lobby 6 (genauen Namen und Adresse noch prüfen). Neue Clubs ergänzen und im Bericht melden.
 
