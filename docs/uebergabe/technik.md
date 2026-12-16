@@ -30,8 +30,9 @@ Schlüssel: nur der Publishable Key wird in der App gebraucht (in Vercel eingetr
 | 0007_cult_label.sql | Zugkraft 5 = Kult-Label, 4. Flamme | ja |
 | 0008_tickets_marketing.sql | `ticket_status`, `buzz`, Tabelle `event_signals` | ja |
 | 0009_daily_check.sql | `cancelled`, `change_note`, `checked_at` | ja |
+| 0010_flyer.sql | `events.flyer_url`, `events.flyer_source`, `submissions.flyer_url` (nur https) | noch nicht (wartet auf OK) |
 
-Nächste Migration: `0010_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+Nächste Migration: `0011_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).

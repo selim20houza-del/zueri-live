@@ -8,6 +8,7 @@ import { CAT_COLOR, tl } from "@/lib/i18n";
 import { dateShort, dayLabel, dayShort, dayOffset, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
+import { FlyerThumb } from "./Flyer";
 import { HotLine } from "./Hot";
 import { Flame, Heart, ListI, MapI, Search, Star, X } from "./Icons";
 import Onboarding from "./Onboarding";
@@ -184,7 +185,8 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
                       <>{timeOf(e.startsAt)}<small>{t.until} {timeOf(e.endsAt)}</small></>
                     )}
                   </Link>
-                  <Link href={`/events/${e.id}`} style={{ textDecoration: "none" }}>
+                  <Link href={`/events/${e.id}`} className="evb">
+                    <div>
                     <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
                     {e.cancelled && <b className="flag off">{t.cancelled}</b>}
                     {!e.cancelled && e.changeNote && <b className="flag chg">{t.changed}: {e.changeNote}</b>}
@@ -197,6 +199,8 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
                       {fol.length > 0 && <> · <b>{t.youFollow} {fol.join(", ")}</b></>}
                       {going.has(e.id) && <> · <b>{t.youGo}</b></>}
                     </div>
+                    </div>
+                    <FlyerThumb src={e.flyerUrl} />
                   </Link>
                   <button className="heart" aria-pressed={favs.has(e.id)} aria-label={t.save} onClick={() => app.toggleFav(e.id)}>
                     <Heart />

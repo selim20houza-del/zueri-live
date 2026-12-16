@@ -68,6 +68,8 @@ export async function approveSubmission(f: FormData) {
       is_free: isFree,
       genres: s.genres ?? [],
       ticket_url: s.ticket_url,
+      // Flyer vom Veranstalter selbst: keine fremde Quelle nötig
+      flyer_url: /^https:\/\//.test(str(f, "flyer_url")) ? str(f, "flyer_url") : null,
       status: "published",
       crowd: int(f, "crowd", 1, 4),
       min_age: int(f, "min_age", 0, 30),
@@ -122,6 +124,19 @@ export async function setPull(f: FormData) {
   const table = str(f, "kind") === "artist" ? "artists" : str(f, "kind") === "organizer" ? "organizers" : null;
   if (!table) throw new Error("Unbekannte Art");
   const { error } = await sb.from(table).update({ pull: int(f, "pull", 1, 4) }).eq("slug", str(f, "key"));
+  if (error) throw error;
+  revalidatePath("/admin");
+  revalidatePath("/");
+}
+
+/** Flyer eines Events setzen oder entfernen (leer = entfernen, z. B. wenn ein Veranstalter das wünscht) */
+export async function setFlyer(f: FormData) {
+  const sb = await adminClient();
+  const url = str(f, "flyer_url");
+  const source = str(f, "flyer_source");
+  if (url && !/^https:\/\//.test(url)) throw new Error("Flyer-Link muss mit https:// beginnen");
+  if (source && !/^https?:\/\//.test(source)) throw new Error("Quelle muss ein Link sein");
+  const { error } = await sb.from("events").update({ flyer_url: url || null, flyer_source: url ? source || null : null }).eq("id", str(f, "id"));
   if (error) throw error;
   revalidatePath("/admin");
   revalidatePath("/");

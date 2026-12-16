@@ -76,4 +76,8 @@ export type EventItem = {
   changeNote?: string | null;
   /** Zuletzt an der Quelle geprüft */
   checkedAt?: string | null;
+  /** Offizielles Flyer-Bild (https), wird direkt von der Quelle geladen */
+  flyerUrl?: string | null;
+  /** Seite, auf der der Flyer veröffentlicht ist (als Quelle angezeigt) */
+  flyerSource?: string | null;
 };
