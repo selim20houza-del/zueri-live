@@ -1,0 +1,59 @@
+# Technik und Live-Setup
+
+## Aufbau
+- `web/`: echte Web-App, Next.js 16 (App Router, `cacheComponents` aus), React 19, TypeScript. Anleitung in [web/README.md](../../web/README.md).
+- Datenbank und Login: Supabase (Postgres, Row Level Security, Login per E-Mail-Link). Ohne Umgebungsvariablen läuft die App im Demo-Modus mit Beispieldaten.
+- Karte: MapLibre GL v5 mit Kacheln von OpenFreeMap (gratis, ohne Schlüssel).
+- Sprache: Deutsch/Englisch über das Cookie `lang`.
+- Hot-Score: `web/src/lib/hot.ts`.
+- `index.html`: älterer Prototyp als einzelne Seite (läuft als Claude-Artefakt «Place to be Prototyp»).
+
+## Live
+| Was | Wo |
+| --- | --- |
+| App | https://place-to-be-bay.vercel.app (Vercel-Projekt `place-to-be`, Hobby-Plan, deployt automatisch von `main`, Root Directory `web`) |
+| Supabase | Projekt-Ref `ctvivoocverpazwwdwcs`, Region eu-west-1 (Irland), URL `https://ctvivoocverpazwwdwcs.supabase.co` |
+| Supabase Auth | Site URL und Redirect URL müssen auf `https://place-to-be-bay.vercel.app` bzw. `/auth/callback` zeigen |
+| Admin | Der Gründer ist Admin (`profiles.is_admin = true`). In den RLS-Regeln der Live-DB heisst die Funktion `private.is_admin()` |
+
+Schlüssel: nur der Publishable Key wird in der App gebraucht (in Vercel eingetragen). Er steht **nicht** im Repository.
+
+## Datenbank-Migrationen (`web/supabase/migrations/`)
+| Datei | Inhalt | Live? |
+| --- | --- | --- |
+| 0001_init.sql | Grundschema: Events, Orte, Künstler, Veranstalter, Profile, Merken, Folgen, Zusagen | ja (10. Dez., als `init_place_to_be`) |
+| 0002_popup.sql | Kategorie `popup` | ja (in `init_place_to_be` enthalten) |
+| 0003_security.sql | Sicherheits-Hinweise von Supabase behoben | ja (als `security_hardening`), Datei aber nur in **PR 2**, noch nicht in `main` |
+| 0004_hot_crowd_age.sql | `crowd`, `age_from`, `age_to`, `min_age`, `saves_count` | ja (15. Dez.) |
+| 0005_label_pull.sql | `organizers.pull` (Label-Zugkraft 1–4) | ja |
+| 0006_crowd_patterns.sql | `artists.pull`, `venues.capacity`, `events.crowd_actual`/`crowd_note`, View `crowd_patterns` | ja |
+| 0007_cult_label.sql | Zugkraft 5 = Kult-Label, 4. Flamme | ja |
+| 0008_tickets_marketing.sql | `ticket_status`, `buzz`, Tabelle `event_signals` | ja |
+| 0009_daily_check.sql | `cancelled`, `change_note`, `checked_at` | ja |
+
+Nächste Migration: `0010_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+
+## Daten
+- Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).
+- `events.organizer_slug` ist Pflicht: für neue Veranstalter zuerst eine Zeile in `organizers` anlegen.
+- Vergangene Events blendet die App selbst aus (`ends_at >= now`). Abgesagte Events bleiben sichtbar, aber nur für Leute, die sie gemerkt oder zugesagt haben (durchgestrichen).
+
+## Pull Requests
+| PR | Titel | Stand |
+| --- | --- | --- |
+| 1 | Place to be: echte Web-App und neuer Name | gemergt 10. Dez. |
+| 2 | Datenbank-Sicherheit: Hinweise von Supabase behoben (Migration 0003) | **offen** (live schon angewendet) |
+| 3 | Hot-Ranking und Altersabfrage | gemergt 15. Dez. |
+| 4 | Hot-Ranking beachtet Labels | gemergt 15. Dez. |
+| 5 | Andrang-Muster: DJ-Zugkraft und Rückblick | gemergt 15. Dez. |
+| 6 | 4. Hot-Flamme für Kult-Labels | gemergt 15. Dez. |
+| 7 | Ticketverkauf und Marketing im Hot-Ranking | gemergt 15. Dez. |
+| 8 | Täglicher Kurz-Check: abgesagt und geändert | gemergt 15. Dez. |
+
+## Lokal starten
+```bash
+cd web
+npm install
+npm run dev   # http://localhost:3000, ohne .env.local im Demo-Modus
+```
+Für die echte Datenbank `web/.env.example` nach `web/.env.local` kopieren und URL + Publishable Key aus Supabase (Settings > API) eintragen.

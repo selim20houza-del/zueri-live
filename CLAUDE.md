@@ -9,6 +9,9 @@ Ziele des Gründers:
 - Filter nach Tag, Kategorie und Musikrichtung (z. B. House, Afro, R&B, Hip-Hop)
 - Events werden am Anfang selbst gesammelt und eingetragen, später auch von Veranstaltern selbst
 
+## Zuerst lesen
+Im Ordner `docs/uebergabe/` steht alles, was bis jetzt gemacht und entschieden wurde (Entscheidungen, Live-Setup, Migrationen, Such-Agenten, offene Punkte). Vor jeder grösseren Arbeit `docs/uebergabe/README.md` lesen.
+
 ## Sprache
 Antworte und schreibe Texte in der App auf Deutsch (Schweizer Schreibweise: «ss» statt «ß»).
 
@@ -21,10 +24,13 @@ Antworte und schreibe Texte in der App auf Deutsch (Schweizer Schreibweise: «ss
   - Eingabe-Tool («+ Event eintragen») mit den Tabs Neues Event, Eingetragen und Quellen.
 - Speicherung: Der Prototyp läuft als Claude-Artefakt und speichert Events in dessen Datenbank (`window.claude.use('db')`, Collection `events`, Dokument `meta/checks`). Ausserhalb von Claude gibt es diese Datenbank nicht. Für eine echte App braucht es ein eigenes Backend (z. B. Supabase oder Firebase).
 
-## Datenmodell eines Events
+## Datenmodell eines Events (alter Prototyp `index.html`)
+Die echte App nutzt das Schema in `web/supabase/migrations/` (siehe `docs/uebergabe/technik.md`).
 `title, cat (party|konzert|sport|opening|kultur|markt), g (Musikrichtungen), date (YYYY-MM-DD), s (Beginn HH:MM), e (Ende), venueId, venue, addr, lat, lon, lineup, org, price, age, link, info, src (wo gefunden, intern), updated`
 
-## Nächste Schritte (Ideen)
+## Nächste Schritte (Ideen, ursprüngliche Liste)
+Punkte 1, 3 und 4 sind in `web/` umgesetzt. Aktuelle offene Punkte: `docs/uebergabe/offene-punkte.md`.
+
 1. Eigenes Backend mit Login, damit nur berechtigte Personen Events eintragen können
 2. Mobile App für iPhone und Android (z. B. React Native / Expo), Design vom Prototyp übernehmen
 3. Echte Kartendarstellung (z. B. MapLibre mit OpenStreetMap- oder swisstopo-Karten)
