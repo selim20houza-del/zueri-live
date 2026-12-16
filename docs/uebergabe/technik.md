@@ -23,7 +23,7 @@ Schlüssel: nur der Publishable Key wird in der App gebraucht (in Vercel eingetr
 | --- | --- | --- |
 | 0001_init.sql | Grundschema: Events, Orte, Künstler, Veranstalter, Profile, Merken, Folgen, Zusagen | ja (10. Dez., als `init_place_to_be`) |
 | 0002_popup.sql | Kategorie `popup` | ja (in `init_place_to_be` enthalten) |
-| 0003_security.sql | Sicherheits-Hinweise von Supabase behoben | ja (als `security_hardening`), Datei aber nur in **PR 2**, noch nicht in `main` |
+| 0003_security.sql | Sicherheits-Hinweise von Supabase behoben | ja (als `security_hardening`) |
 | 0004_hot_crowd_age.sql | `crowd`, `age_from`, `age_to`, `min_age`, `saves_count` | ja (15. Dez.) |
 | 0005_label_pull.sql | `organizers.pull` (Label-Zugkraft 1–4) | ja |
 | 0006_crowd_patterns.sql | `artists.pull`, `venues.capacity`, `events.crowd_actual`/`crowd_note`, View `crowd_patterns` | ja |
@@ -42,13 +42,14 @@ Nächste Migration: `0010_…sql`. DDL auf der Live-DB nur nach OK des Gründers
 | PR | Titel | Stand |
 | --- | --- | --- |
 | 1 | Place to be: echte Web-App und neuer Name | gemergt 10. Dez. |
-| 2 | Datenbank-Sicherheit: Hinweise von Supabase behoben (Migration 0003) | **offen** (live schon angewendet) |
+| 2 | Datenbank-Sicherheit: Hinweise von Supabase behoben (Migration 0003) | gemergt 16. Dez. (live schon vorher angewendet) |
 | 3 | Hot-Ranking und Altersabfrage | gemergt 15. Dez. |
 | 4 | Hot-Ranking beachtet Labels | gemergt 15. Dez. |
 | 5 | Andrang-Muster: DJ-Zugkraft und Rückblick | gemergt 15. Dez. |
 | 6 | 4. Hot-Flamme für Kult-Labels | gemergt 15. Dez. |
 | 7 | Ticketverkauf und Marketing im Hot-Ranking | gemergt 15. Dez. |
 | 8 | Täglicher Kurz-Check: abgesagt und geändert | gemergt 15. Dez. |
+| 9 | Übergabe-Ordner für Claude Code | gemergt 16. Dez. |
 
 ## Lokal starten
 ```bash
