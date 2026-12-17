@@ -5,6 +5,7 @@ Stand: 17. Dez. 2026. Alle Pull Requests sind gemergt, nichts wartet auf einen M
 ## Als Nächstes
 1. **Mit 5–10 Freunden testen:** Link https://place-to-be-bay.vercel.app schicken, Rückmeldungen sammeln (Bedienung auf dem Handy, fehlende Events, Fehler).
 2. **Push-Benachrichtigungen live schalten:** Code ist gebaut (neues Event von gefolgten DJs/Veranstaltern, einmal am Tag). Migration 0011 ist live (17. Dez.). Fehlt noch: die vier Umgebungsvariablen in Vercel (siehe [technik.md](technik.md#push-benachrichtigungen)).
+   Das gleiche gilt fürs **digitale Büro** (`/admin/buero`, Migration 0012 live): ohne `SUPABASE_SECRET_KEY` und `CRON_SECRET` in Vercel gibt es keine Runden.
 
 ## Später
 3. Events ohne Zeiten nachtragen (Tages-Check vom 17. Dez.): PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket). Die Agenten versuchen es weiter.
