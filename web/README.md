@@ -12,6 +12,7 @@ Auf Deutsch und Englisch, mit Karte, Profilen für DJs und Veranstalter, „Für
 | `/artists/[slug]`, `/organizers/[slug]` | Profile mit Folgen-Knopf und kommenden Events |
 | `/submit` | Formular, über das Veranstalter Events einreichen |
 | `/admin` | Eingereichte Events prüfen und freischalten, Events offline nehmen |
+| `/admin/buero` | Digitales Büro: KI-Mitarbeiterinnen mit täglichen Runden |
 | `/login` | Login per E-Mail-Link (ohne Passwort) |
 
 Ohne Login werden Merkliste, Zusagen und Folgen im Browser gespeichert, mit Login in der Datenbank.
@@ -40,6 +41,27 @@ Dann http://localhost:3000 öffnen.
    update profiles set is_admin = true where id = (select id from auth.users where email = 'deine@email.ch');
    ```
 
+## Push-Benachrichtigungen einrichten
+
+Wer einem DJ oder Veranstalter folgt, bekommt eine Nachricht, wenn es neue Events gibt (einmal am Tag, zusammengefasst).
+
+1. Migration `supabase/migrations/0011_push.sql` im SQL Editor ausführen.
+2. Schlüssel erzeugen: `npx web-push generate-vapid-keys`
+3. In Vercel unter **Settings > Environment Variables** eintragen:
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`: Public Key aus Schritt 2
+   - `VAPID_PRIVATE_KEY`: Private Key aus Schritt 2
+   - `SUPABASE_SECRET_KEY`: Secret Key aus Supabase (**Settings > API Keys**)
+   - `CRON_SECRET`: ein langes, zufälliges Passwort
+4. Neu deployen. Vercel ruft dann jeden Tag `/api/push/send` auf (siehe `vercel.json`).
+
+Auf dem iPhone gehen Benachrichtigungen nur, wenn die App auf dem Home-Bildschirm ist.
+
+## Digitales Büro
+
+Unter `/admin/buero` (nur für Admins) arbeiten fünf KI-Mitarbeiterinnen: Tatjana (Empfang), Natascha (Qualität), Valentina (Verkauf & Partner), Jasmina (Community & Abos) und Svetlana (Technik & Support). Jeden Morgen machen sie eine Runde und melden, was zu tun ist.
+
+Einrichtung: Migration `supabase/migrations/0012_office.sql` ausführen. In Vercel braucht es `SUPABASE_SECRET_KEY` und `CRON_SECRET` (gleich wie bei den Push-Benachrichtigungen).
+
 ## Online stellen (Vercel)
 
 1. Repository auf https://vercel.com importieren und als **Root Directory** `web` wählen.
@@ -56,6 +78,5 @@ Dann http://localhost:3000 öffnen.
 ## Offene Punkte
 
 - Die Stadtgrenze in `src/lib/geo.ts` ist vereinfacht. Ersetzen durch die offiziellen Geodaten der Stadt Zürich (data.stadt-zuerich.ch).
-- Push-Benachrichtigungen für Folgen sind noch nicht gebaut.
 - Flyer-Bilder für Events (Supabase Storage).
 - Beispieldaten neu erzeugen: `npx tsx scripts/gen-seed.ts`.

@@ -53,11 +53,17 @@ export function EventButtons({ event }: { event: EventItem }) {
 }
 
 export function FollowButton({ target, color }: { target: string; color: string }) {
-  const { t, follows, toggleFollow } = useApp();
+  const { t, follows, toggleFollow, push, setPush } = useApp();
   const on = follows.has(target);
   return (
-    <button className="act goBtn" aria-pressed={on} onClick={() => toggleFollow(target)} style={{ "--c": color, margin: "0 0 12px" } as React.CSSProperties}>
-      {on ? "✓ " + t.following : t.follow}
-    </button>
+    <>
+      <button className="act goBtn" aria-pressed={on} onClick={() => toggleFollow(target)} style={{ "--c": color, margin: "0 0 12px" } as React.CSSProperties}>
+        {on ? "✓ " + t.following : t.follow}
+      </button>
+      {on && push === "off" && (
+        <button className="pushAsk" onClick={() => setPush(true)}>{t.pushAsk}</button>
+      )}
+      {on && push === "ios" && <p className="meta pushHint">{t.pushIos}</p>}
+    </>
   );
 }
