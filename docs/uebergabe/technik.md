@@ -33,7 +33,7 @@ Schlüssel: nur der Publishable Key wird in der App gebraucht (in Vercel eingetr
 | 0010_flyer.sql | `events.flyer_url`, `events.flyer_source`, `submissions.flyer_url` (nur https) | ja (16. Dez.) |
 | 0011_push.sql | Push-Benachrichtigungen: `events.published_at`, Tabelle `push_subscriptions`, Funktionen `push_subscribe`, `push_unsubscribe`, `push_batch` | ja (17. Dez.) |
 | 0012_office.sql | Digitales Büro: Tabelle `office_rounds` (Berichte der KI-Mitarbeiterinnen, nur Admins lesen) | ja (17. Dez.) |
-| 0013_office_tasks.sql | Büro-«Korb»: Tabelle `office_tasks` (Aufgaben für den Gründer; Admins lesen und haken ab) | nein |
+| 0013_office_tasks.sql | Büro-«Korb»: Tabelle `office_tasks` (Aufgaben für den Gründer; Admins lesen und haken ab) | ja (17. Dez.) |
 
 Nächste Migration: `0014_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
