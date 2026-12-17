@@ -33,8 +33,9 @@ Schlüssel: nur der Publishable Key wird in der App gebraucht (in Vercel eingetr
 | 0010_flyer.sql | `events.flyer_url`, `events.flyer_source`, `submissions.flyer_url` (nur https) | ja (16. Dez.) |
 | 0011_push.sql | Push-Benachrichtigungen: `events.published_at`, Tabelle `push_subscriptions`, Funktionen `push_subscribe`, `push_unsubscribe`, `push_batch` | ja (17. Dez.) |
 | 0012_office.sql | Digitales Büro: Tabelle `office_rounds` (Berichte der KI-Mitarbeiterinnen, nur Admins lesen) | ja (17. Dez.) |
+| 0013_office_tasks.sql | Büro-«Korb»: Tabelle `office_tasks` (Aufgaben für den Gründer; Admins lesen und haken ab) | nein |
 
-Nächste Migration: `0013_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+Nächste Migration: `0014_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).
@@ -80,4 +81,5 @@ Für die echte Datenbank `web/.env.example` nach `web/.env.local` kopieren und U
   - **Svetlana** (Technik & Support): Laufen die Such-Agenten (neue Events, Tages-Check, Tickets & Marketing)? Kategorien ohne Events in 7 Tagen? Push eingerichtet?
 - Runde: täglich 05:41 UTC (06:41 Zürcher Winterzeit) per Vercel Cron `/api/office/round`, oder Knopf «Runde jetzt starten». Berichte in `office_rounds`, älter als 30 Tage werden gelöscht.
 - Braucht in Vercel `SUPABASE_SECRET_KEY` und `CRON_SECRET` (die gleichen wie für Push).
+- **Korb** (`office_tasks`): Jede Runde legt Aufgaben für den Gründer hinein (Einreichung prüfen, Zeiten korrigieren, Line-up nachtragen, kurz prüfen ob ein Event stattfindet, Partner anfragen, Agenten/Tages-Check nachschauen, Kategorie ohne Events, Push-Schlüssel). Fester Schlüssel pro Aufgabe (`mitarbeiterin:art:id`), damit nichts doppelt kommt. Ist das Problem weg, hakt die Runde die Aufgabe von selbst ab (`done_by = 'auto'`); kommt es wieder, liegt sie wieder im Korb. Von Hand abgehakt (`'du'`) bleibt abgehakt, ausser bei Zustands-Aufgaben von Svetlana (kommen nach 1 bzw. 3 Tagen zurück, wenn das Problem noch besteht). Erledigte älter als 30 Tage werden gelöscht. Logik: `syncTasks` in `rounds.ts`.
 - Kein Sprachmodell: Die Runden sind feste Regeln (gratis, zuverlässig). Texte mit Claude schreiben lassen wäre ein nächster Schritt (braucht API-Schlüssel, kostet pro Runde).
