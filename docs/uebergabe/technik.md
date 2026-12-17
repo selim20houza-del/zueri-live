@@ -32,8 +32,9 @@ Schlüssel: nur der Publishable Key wird in der App gebraucht (in Vercel eingetr
 | 0009_daily_check.sql | `cancelled`, `change_note`, `checked_at` | ja |
 | 0010_flyer.sql | `events.flyer_url`, `events.flyer_source`, `submissions.flyer_url` (nur https) | ja (16. Dez.) |
 | 0011_push.sql | Push-Benachrichtigungen: `events.published_at`, Tabelle `push_subscriptions`, Funktionen `push_subscribe`, `push_unsubscribe`, `push_batch` | ja (17. Dez.) |
+| 0012_office.sql | Digitales Büro: Tabelle `office_rounds` (Berichte der KI-Mitarbeiterinnen, nur Admins lesen) | **nein**, wartet auf OK des Gründers |
 
-Nächste Migration: `0012_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+Nächste Migration: `0013_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).
@@ -69,3 +70,14 @@ npm install
 npm run dev   # http://localhost:3000, ohne .env.local im Demo-Modus
 ```
 Für die echte Datenbank `web/.env.example` nach `web/.env.local` kopieren und URL + Publishable Key aus Supabase (Settings > API) eintragen.
+
+## Digitales Büro (`/admin/buero`)
+- Fünf KI-Mitarbeiterinnen (erfundene Figuren) mit festen Prüfregeln in `web/src/lib/office/`:
+  - **Tatjana** (Empfang): offene Einreichungen vorprüfen (Datum, neuer Ort, Doppelte, fehlende Angaben), Alarm ab 48 Std. Wartezeit.
+  - **Natascha** (Qualität & Redaktion): Events der nächsten 14 Tage: kein Line-up, falsche Zeiten, in 24 Std. ohne Tages-Check, ohne Flyer/Ticketlink/englischen Titel.
+  - **Valentina** (Verkauf & Partner): Veranstalter ohne Konto mit vielen Events oder hoher Zugkraft als Partner-Kandidaten.
+  - **Jasmina** (Community & Abos): Konten, Push-Abos, meistgefolgte DJs/Veranstalter, beliebte Events.
+  - **Svetlana** (Technik & Support): Laufen die Such-Agenten (neue Events, Tages-Check, Tickets & Marketing)? Kategorien ohne Events in 7 Tagen? Push eingerichtet?
+- Runde: täglich 05:41 UTC (06:41 Zürcher Winterzeit) per Vercel Cron `/api/office/round`, oder Knopf «Runde jetzt starten». Berichte in `office_rounds`, älter als 30 Tage werden gelöscht.
+- Braucht in Vercel `SUPABASE_SECRET_KEY` und `CRON_SECRET` (die gleichen wie für Push).
+- Kein Sprachmodell: Die Runden sind feste Regeln (gratis, zuverlässig). Texte mit Claude schreiben lassen wäre ein nächster Schritt (braucht API-Schlüssel, kostet pro Runde).

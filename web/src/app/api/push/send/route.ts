@@ -1,7 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import webpush from "web-push";
-import { SUPABASE_URL } from "@/lib/supabase/env";
+import { supabaseService } from "@/lib/supabase/service";
 import { pushMessage, type PushHit } from "@/lib/push-message";
 import type { Lang } from "@/lib/types";
 
@@ -25,15 +24,14 @@ export async function GET(request: NextRequest) {
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  const key = process.env.SUPABASE_SECRET_KEY;
+  const sb = supabaseService();
   const vapidPublic = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const vapidPrivate = process.env.VAPID_PRIVATE_KEY;
-  if (!SUPABASE_URL || !key || !vapidPublic || !vapidPrivate) {
+  if (!sb || !vapidPublic || !vapidPrivate) {
     return NextResponse.json({ error: "push not configured" }, { status: 503 });
   }
   webpush.setVapidDetails(process.env.VAPID_SUBJECT || "https://place-to-be-bay.vercel.app", vapidPublic, vapidPrivate);
 
-  const sb = createClient(SUPABASE_URL, key, { auth: { persistSession: false } });
   const { data, error } = await sb.rpc("push_batch");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 

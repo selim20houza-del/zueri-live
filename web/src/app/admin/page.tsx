@@ -41,11 +41,12 @@ export default async function AdminPage() {
       <Header />
       <div className="page dbody">
         <h2>Admin</h2>
+        <Link href="/admin/buero" className="act pri" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>Büro: dein KI-Team</Link>
         <div className="sec">Zu prüfen ({subs?.length ?? 0})</div>
         {!subs?.length && <p className="meta">Keine offenen Einreichungen.</p>}
         <div style={{ display: "grid", gap: 16 }}>
           {subs?.map((s) => (
-            <div key={s.id} className="card" style={{ "--c": CAT_COLOR[s.category as Category] } as React.CSSProperties}>
+            <div key={s.id} id={`sub-${s.id}`} className="card" style={{ "--c": CAT_COLOR[s.category as Category] } as React.CSSProperties}>
               <span className="tag"><i />{t.cat[s.category as Category]}{s.genres?.length ? " · " + s.genres.join(", ") : ""}</span>
               <b style={{ fontSize: 18 }}>{s.title}</b>
               <div className="meta">{s.date}, {s.start_time}–{s.end_time} · {s.venue_name}, {s.venue_address}</div>
