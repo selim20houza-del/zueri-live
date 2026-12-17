@@ -210,6 +210,8 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
             );
           })}
           {demo && <div className="sample">{t.sample}</div>}
+          {!app.isAdmin && <footer className="foot"><Link href="/admin/login">Admin-Anmeldung</Link></footer>}
+          {app.isAdmin && <footer className="foot"><Link href="/admin">Admin-Bereich</Link></footer>}
         </main>
       </aside>
 

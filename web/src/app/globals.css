@@ -266,3 +266,5 @@ a.pp:hover { border-color: var(--c); }
 .taskFrom { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mut); }
 .taskAv { width: 18px; height: 18px; border-radius: 50%; background: var(--c); color: #000; display: inline-grid; place-items: center; font: 900 11px/1 Archivo, sans-serif; font-style: normal; }
 .task form { flex: none; }
+.foot { text-align: center; padding: 28px 0 8px; font-size: 13px; }
+.foot a { color: var(--mut); }
