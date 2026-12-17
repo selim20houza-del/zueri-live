@@ -18,6 +18,8 @@
 
 Schlüssel: nur der Publishable Key wird in der App gebraucht (in Vercel eingetragen). Er steht **nicht** im Repository.
 
+Tempo: Die Server-Funktionen laufen in Dublin (`"regions": ["dub1"]` in `web/vercel.json`), gleich neben der Datenbank in Irland. Die Events werden 60 Sek. zwischengespeichert (`unstable_cache`, Tag `events` in `web/src/lib/data.ts`); Admin-Aktionen leeren den Speicher sofort (`updateTag("events")`), Einträge der Such-Agenten erscheinen nach spätestens 1 Minute. Login wird mit `getClaims()` geprüft und pro Seitenaufruf nur einmal (React `cache`).
+
 ## Datenbank-Migrationen (`web/supabase/migrations/`)
 | Datei | Inhalt | Live? |
 | --- | --- | --- |
