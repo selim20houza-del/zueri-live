@@ -58,9 +58,9 @@ Auf dem iPhone gehen Benachrichtigungen nur, wenn die App auf dem Home-Bildschir
 
 ## Digitales Büro
 
-Unter `/admin/buero` (nur für Admins) arbeiten fünf KI-Mitarbeiterinnen: Tatjana (Empfang), Natascha (Qualität), Valentina (Verkauf & Partner), Jasmina (Community & Abos) und Svetlana (Technik & Support). Jeden Morgen machen sie eine Runde und melden, was zu tun ist.
+Unter `/admin/buero` (nur für Admins) arbeiten fünf KI-Mitarbeiterinnen: Tatjana (Empfang), Natascha (Qualität), Valentina (Verkauf & Partner), Jasmina (Community & Abos) und Svetlana (Technik & Support). Jeden Morgen machen sie eine Runde und melden, was zu tun ist. Was du selbst machen musst, legen sie dir in den **Korb** oben auf der Seite; dort hakst du es ab.
 
-Einrichtung: Migration `supabase/migrations/0012_office.sql` ausführen. In Vercel braucht es `SUPABASE_SECRET_KEY` und `CRON_SECRET` (gleich wie bei den Push-Benachrichtigungen).
+Einrichtung: Migrationen `supabase/migrations/0012_office.sql` und `0013_office_tasks.sql` ausführen. In Vercel braucht es `SUPABASE_SECRET_KEY` und `CRON_SECRET` (gleich wie bei den Push-Benachrichtigungen).
 
 ## Online stellen (Vercel)
 
