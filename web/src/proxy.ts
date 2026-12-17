@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Erneuert die Supabase-Login-Session bei jedem Seitenaufruf.
+// Erneuert die Supabase-Login-Session bei jedem Seitenaufruf. getClaims fragt nur dann beim
+// Auth-Server nach, wenn das Token abgelaufen ist; sonst wird es lokal geprüft (schneller).
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -19,7 +20,7 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await sb.auth.getUser();
+  await sb.auth.getClaims();
   return response;
 }
 

@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
 import { addDays, zurichDateTime } from "@/lib/time";
 
@@ -92,6 +92,7 @@ export async function approveSubmission(f: FormData) {
   await sb.from("submissions").update({ status: "approved", event_id: ev.id }).eq("id", id);
   revalidatePath("/admin");
   revalidatePath("/");
+  updateTag("events");
 }
 
 export async function rejectSubmission(f: FormData) {
@@ -105,6 +106,7 @@ export async function unpublishEvent(f: FormData) {
   await sb.from("events").update({ status: "rejected" }).eq("id", str(f, "id"));
   revalidatePath("/admin");
   revalidatePath("/");
+  updateTag("events");
 }
 
 /** Rückblick: wie voll war es wirklich? Speist die Andrang-Muster (crowd_patterns). */
@@ -116,6 +118,7 @@ export async function setCrowdActual(f: FormData) {
     .eq("id", str(f, "id"));
   if (error) throw error;
   revalidatePath("/admin");
+  updateTag("events");
 }
 
 /** Zugkraft eines DJs oder Labels setzen (leer = keine Einschätzung) */
@@ -127,6 +130,7 @@ export async function setPull(f: FormData) {
   if (error) throw error;
   revalidatePath("/admin");
   revalidatePath("/");
+  updateTag("events");
 }
 
 /** Flyer eines Events setzen oder entfernen (leer = entfernen, z. B. wenn ein Veranstalter das wünscht) */
@@ -140,4 +144,5 @@ export async function setFlyer(f: FormData) {
   if (error) throw error;
   revalidatePath("/admin");
   revalidatePath("/");
+  updateTag("events");
 }

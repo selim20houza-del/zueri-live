@@ -1,6 +1,9 @@
 import "server-only";
 import { seedEvents } from "./seed";
-import { supabaseServer } from "./supabase/server";
+import { unstable_cache } from "next/cache";
+import { cache } from "react";
+import { hasSupabase } from "./supabase/env";
+import { supabasePublic } from "./supabase/server";
 import type { Artist, EventItem, Organizer, Venue } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -56,48 +59,75 @@ const minAgeFromDetails = (details: any[]): number | null => {
 
 const SELECT = "*, venue:venues(*), organizer:organizers(*), lineup:event_artists(role_de, role_en, position, artist:artists(*))";
 
-async function goingMap(ids: string[]) {
-  const sb = await supabaseServer();
+type Sb = NonNullable<ReturnType<typeof supabasePublic>>;
+
+async function goingMap(sb: Sb, ids: string[]) {
   const m = new Map<string, number>();
-  if (!sb || !ids.length) return m;
+  if (!ids.length) return m;
   const { data } = await sb.from("event_going").select("*").in("event_id", ids);
   for (const r of data ?? []) m.set(r.event_id, r.going);
   return m;
 }
 
-/** Alle veröffentlichten Events der nächsten 30 Tage */
-export async function getEvents(): Promise<EventItem[]> {
-  const sb = await supabaseServer();
-  if (!sb) return seedEvents();
-  const now = new Date();
-  const until = new Date(now.getTime() + 30 * 86400000);
-  const { data, error } = await sb
-    .from("events")
-    .select(SELECT)
-    .eq("status", "published")
-    .gte("ends_at", now.toISOString())
-    .lte("starts_at", until.toISOString())
-    .order("starts_at");
-  if (error) throw error;
-  const going = await goingMap((data ?? []).map((e) => e.id));
-  return (data ?? []).map((e) => mapEvent(e, going));
-}
+/**
+ * Die Events sind für alle gleich, deshalb werden sie kurz zwischengespeichert (60 Sek.):
+ * Die Seite muss nicht bei jedem Aufruf auf die Datenbank warten. Änderungen im Admin-Bereich
+ * leeren den Zwischenspeicher sofort (updateTag("events") in admin/actions.ts).
+ */
+const REVALIDATE = 60;
 
-export async function getEvent(id: string): Promise<EventItem | null> {
-  const sb = await supabaseServer();
-  if (!sb) return seedEvents().find((e) => e.id === id) ?? null;
-  const { data } = await sb.from("events").select(SELECT).eq("id", id).maybeSingle();
-  if (!data) return null;
-  return mapEvent(data, await goingMap([id]));
-}
+const loadEvents = unstable_cache(
+  async (): Promise<EventItem[]> => {
+    const sb = supabasePublic()!;
+    const now = new Date();
+    const until = new Date(now.getTime() + 30 * 86400000);
+    const { data, error } = await sb
+      .from("events")
+      .select(SELECT)
+      .eq("status", "published")
+      .gte("ends_at", now.toISOString())
+      .lte("starts_at", until.toISOString())
+      .order("starts_at");
+    if (error) throw error;
+    const going = await goingMap(sb, (data ?? []).map((e) => e.id));
+    return (data ?? []).map((e) => mapEvent(e, going));
+  },
+  ["events-30d"],
+  { revalidate: REVALIDATE, tags: ["events"] },
+);
+
+const loadEvent = unstable_cache(
+  async (id: string): Promise<EventItem | null> => {
+    const sb = supabasePublic()!;
+    const { data } = await sb.from("events").select(SELECT).eq("id", id).maybeSingle();
+    if (!data) return null;
+    return mapEvent(data, await goingMap(sb, [id]));
+  },
+  ["event"],
+  { revalidate: REVALIDATE, tags: ["events"] },
+);
+
+/** Alle veröffentlichten Events der nächsten 30 Tage */
+export const getEvents = cache(async (): Promise<EventItem[]> => (hasSupabase ? loadEvents() : seedEvents()));
+
+export const getEvent = cache(async (id: string): Promise<EventItem | null> =>
+  hasSupabase ? loadEvent(id) : (seedEvents().find((e) => e.id === id) ?? null),
+);
+
+const loadRow = unstable_cache(
+  async (table: "artists" | "organizers", slug: string) => {
+    const { data } = await supabasePublic()!.from(table).select("*").eq("slug", slug).maybeSingle();
+    return data;
+  },
+  ["row"],
+  { revalidate: REVALIDATE, tags: ["events"] },
+);
 
 export async function getArtist(slug: string): Promise<{ artist: Artist; events: EventItem[] } | null> {
-  const events = await getEvents();
-  const sb = await supabaseServer();
+  const [events, row] = await Promise.all([getEvents(), hasSupabase ? loadRow("artists", slug) : null]);
   let artist: Artist | null = null;
-  if (sb) {
-    const { data } = await sb.from("artists").select("*").eq("slug", slug).maybeSingle();
-    artist = data ? mapArtist(data) : null;
+  if (hasSupabase) {
+    artist = row ? mapArtist(row) : null;
   } else {
     artist = events.flatMap((e) => e.lineup.map((l) => l.artist)).find((a) => a.slug === slug) ?? null;
   }
@@ -106,12 +136,10 @@ export async function getArtist(slug: string): Promise<{ artist: Artist; events:
 }
 
 export async function getOrganizer(slug: string): Promise<{ organizer: Organizer; events: EventItem[] } | null> {
-  const events = await getEvents();
-  const sb = await supabaseServer();
+  const [events, row] = await Promise.all([getEvents(), hasSupabase ? loadRow("organizers", slug) : null]);
   let organizer: Organizer | null = null;
-  if (sb) {
-    const { data } = await sb.from("organizers").select("*").eq("slug", slug).maybeSingle();
-    organizer = data ? mapOrg(data) : null;
+  if (hasSupabase) {
+    organizer = row ? mapOrg(row) : null;
   } else {
     organizer = events.map((e) => e.organizer).find((o) => o.slug === slug) ?? null;
   }

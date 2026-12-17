@@ -15,8 +15,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
-  const user = await currentUser();
-  const admin = user ? await isAdmin() : false;
+  const [user, admin] = await Promise.all([currentUser(), isAdmin()]);
   return (
     <html lang={lang}>
       <head>
