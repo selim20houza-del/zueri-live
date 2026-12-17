@@ -1,6 +1,7 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { dict, type Dict } from "@/lib/i18n";
+import { pushDisable, pushEnable, pushInit, pushSync, type PushState } from "@/lib/push";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Category, Lang } from "@/lib/types";
 
@@ -17,6 +18,8 @@ type Ctx = {
   follows: Set<string>;
   prefs: Prefs | null;
   ready: boolean;
+  push: PushState;
+  setPush: (on: boolean) => Promise<void>;
   toggleFav: (id: string) => void;
   toggleGoing: (id: string) => void;
   toggleFollow: (target: string) => void;
@@ -56,7 +59,24 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [ready, setReady] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [push, setPushState] = useState<PushState>("unsupported");
   const sb = supabaseBrowser();
+  const followsRef = useRef(follows);
+  useEffect(() => {
+    followsRef.current = follows;
+  }, [follows]);
+
+  // Service Worker anmelden und schauen, ob Benachrichtigungen schon an sind
+  useEffect(() => {
+    if (!sb) return;
+    pushInit().then(setPushState);
+  }, [sb]);
+
+  // Folgen-Liste und Sprache beim Server aktuell halten, solange Benachrichtigungen an sind
+  useEffect(() => {
+    if (!sb || !ready || push !== "on") return;
+    pushSync(sb, [...follows], lang).catch(() => {});
+  }, [sb, ready, push, follows, lang]);
 
   useEffect(() => {
     let alive = true;
@@ -112,9 +132,27 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
   );
 
   const t = dict(lang);
+
+  const setPush = useCallback(
+    async (on: boolean) => {
+      if (!sb) return;
+      if (push === "ios") return toast(t.pushIos);
+      if (push === "denied") return toast(t.pushDenied);
+      if (push === "unsupported") return;
+      try {
+        const next = on ? await pushEnable(sb, [...followsRef.current], lang) : await pushDisable(sb);
+        setPushState(next);
+        toast(next === "on" ? t.pushOnT : next === "denied" ? t.pushDenied : t.pushOffT);
+      } catch {
+        toast(t.pushErr);
+      }
+    },
+    [sb, push, lang, t, toast],
+  );
+
   const value = useMemo<Ctx>(
     () => ({
-      lang, t, userId, isAdmin, favs, going, follows, prefs, ready, toast,
+      lang, t, userId, isAdmin, favs, going, follows, prefs, ready, toast, push, setPush,
       toggleFav: (id) => {
         flip(favs, setFavs, "ze-favs", "favorites", "event_id", id);
       },
@@ -125,7 +163,12 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
       },
       toggleFollow: (target) => {
         const on = flip(follows, setFollows, "ze-follows", "follows", "target", target);
-        toast(on ? (lang === "de" ? "Du wirst über neue Events informiert" : "You’ll hear about new events") : lang === "de" ? "Nicht mehr gefolgt" : "Unfollowed");
+        // Beim ersten Folgen gleich fragen, ob Benachrichtigungen erwünscht sind (direkt aus dem Klick heraus)
+        if (on && push === "off") {
+          followsRef.current = new Set([...follows, target]);
+          setPush(true);
+        } else if (on && push === "on") toast(lang === "de" ? "Du wirst über neue Events informiert" : "You’ll hear about new events");
+        else toast(on ? (lang === "de" ? "Du folgst jetzt" : "Now following") : lang === "de" ? "Nicht mehr gefolgt" : "Unfollowed");
       },
       savePrefs: (p) => {
         setPrefs(p);
@@ -133,7 +176,7 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
         if (sb && userId) sb.from("profiles").update({ prefs: p }).eq("id", userId).then(() => {});
       },
     }),
-    [lang, t, userId, isAdmin, favs, going, follows, prefs, ready, toast, flip, sb],
+    [lang, t, userId, isAdmin, favs, going, follows, prefs, ready, toast, flip, sb, push, setPush],
   );
 
   return (

@@ -4,7 +4,7 @@ Stand: 17. Dez. 2026. Alle Pull Requests sind gemergt, nichts wartet auf einen M
 
 ## Als Nächstes
 1. **Mit 5–10 Freunden testen:** Link https://place-to-be-bay.vercel.app schicken, Rückmeldungen sammeln (Bedienung auf dem Handy, fehlende Events, Fehler).
-2. **Push-Benachrichtigungen** (z. B. wenn ein gefolgter DJ oder Veranstalter ein neues Event hat).
+2. **Push-Benachrichtigungen live schalten:** Code ist gebaut (neues Event von gefolgten DJs/Veranstaltern, einmal am Tag). Fehlt noch: Migration 0011 auf der Live-DB (nach OK des Gründers) und die vier Umgebungsvariablen in Vercel (siehe [technik.md](technik.md#push-benachrichtigungen)).
 
 ## Später
 3. Events ohne Zeiten nachtragen (Tages-Check vom 17. Dez.): PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket). Die Agenten versuchen es weiter.

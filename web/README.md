@@ -40,6 +40,21 @@ Dann http://localhost:3000 öffnen.
    update profiles set is_admin = true where id = (select id from auth.users where email = 'deine@email.ch');
    ```
 
+## Push-Benachrichtigungen einrichten
+
+Wer einem DJ oder Veranstalter folgt, bekommt eine Nachricht, wenn es neue Events gibt (einmal am Tag, zusammengefasst).
+
+1. Migration `supabase/migrations/0011_push.sql` im SQL Editor ausführen.
+2. Schlüssel erzeugen: `npx web-push generate-vapid-keys`
+3. In Vercel unter **Settings > Environment Variables** eintragen:
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`: Public Key aus Schritt 2
+   - `VAPID_PRIVATE_KEY`: Private Key aus Schritt 2
+   - `SUPABASE_SECRET_KEY`: Secret Key aus Supabase (**Settings > API Keys**)
+   - `CRON_SECRET`: ein langes, zufälliges Passwort
+4. Neu deployen. Vercel ruft dann jeden Tag `/api/push/send` auf (siehe `vercel.json`).
+
+Auf dem iPhone gehen Benachrichtigungen nur, wenn die App auf dem Home-Bildschirm ist.
+
 ## Online stellen (Vercel)
 
 1. Repository auf https://vercel.com importieren und als **Root Directory** `web` wählen.
@@ -56,6 +71,5 @@ Dann http://localhost:3000 öffnen.
 ## Offene Punkte
 
 - Die Stadtgrenze in `src/lib/geo.ts` ist vereinfacht. Ersetzen durch die offiziellen Geodaten der Stadt Zürich (data.stadt-zuerich.ch).
-- Push-Benachrichtigungen für Folgen sind noch nicht gebaut.
 - Flyer-Bilder für Events (Supabase Storage).
 - Beispieldaten neu erzeugen: `npx tsx scripts/gen-seed.ts`.

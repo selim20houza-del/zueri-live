@@ -31,8 +31,9 @@ Schlüssel: nur der Publishable Key wird in der App gebraucht (in Vercel eingetr
 | 0008_tickets_marketing.sql | `ticket_status`, `buzz`, Tabelle `event_signals` | ja |
 | 0009_daily_check.sql | `cancelled`, `change_note`, `checked_at` | ja |
 | 0010_flyer.sql | `events.flyer_url`, `events.flyer_source`, `submissions.flyer_url` (nur https) | ja (16. Dez.) |
+| 0011_push.sql | Push-Benachrichtigungen: `events.published_at`, Tabelle `push_subscriptions`, Funktionen `push_subscribe`, `push_unsubscribe`, `push_batch` | **nein**, wartet auf OK des Gründers |
 
-Nächste Migration: `0011_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+Nächste Migration: `0012_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).
@@ -53,6 +54,13 @@ Nächste Migration: `0011_…sql`. DDL auf der Live-DB nur nach OK des Gründers
 | 9 | Übergabe-Ordner für Claude Code | gemergt 16. Dez. |
 | 10 | Flyer-Bilder bei Events (Migration 0010) | gemergt 16. Dez., live |
 | 11 | Übergabe auf Stand 17. Dez. | gemergt 17. Dez. |
+
+## Push-Benachrichtigungen
+- Wer einem DJ oder Veranstalter folgt, wird gefragt, ob er Benachrichtigungen will (geht auch ohne Login). Ein- und Ausschalten auch im Menü.
+- Einmal am Tag (Vercel Cron, 17:07 UTC = 18:07 Zürcher Winterzeit, `web/vercel.json`) ruft Vercel `/api/push/send` auf. Pro Gerät gibt es höchstens eine Nachricht: ein neues Event einzeln, mehrere zusammengefasst.
+- «Neu» heisst: seit der letzten Nachricht veröffentlicht (`events.published_at`), noch nicht vorbei, nicht abgesagt.
+- iPhone: nur wenn die App auf dem Home-Bildschirm ist (iOS 16.4+). Die App zeigt dafür einen Hinweis.
+- Nötige Umgebungsvariablen in Vercel (nie ins Repository): `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`. Ohne sie bleibt die Funktion unsichtbar und es passiert nichts.
 
 ## Lokal starten
 ```bash

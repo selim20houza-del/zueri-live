@@ -8,7 +8,7 @@ import { Logo, Menu } from "./Icons";
 import { useApp } from "./Providers";
 
 export default function Header() {
-  const { lang, t, userId, isAdmin } = useApp();
+  const { lang, t, userId, isAdmin, push, setPush } = useApp();
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -40,6 +40,11 @@ export default function Header() {
           <Link href="/submit">{t.submit}</Link>
           {hasSupabase && !userId && <Link href="/login">{t.login}</Link>}
           {isAdmin && <Link href="/admin">{t.admin}</Link>}
+          {(push === "on" || push === "off") && (
+            <button onClick={() => setPush(push !== "on")} aria-pressed={push === "on"}>
+              {push === "on" ? "🔔 " + t.pushOn : "🔕 " + t.pushOff}
+            </button>
+          )}
           {userId && <button onClick={logout}>{t.logout}</button>}
         </nav>
       )}
