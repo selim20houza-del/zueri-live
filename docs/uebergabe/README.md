@@ -1,6 +1,6 @@
 # Übergabe: alles, was bis jetzt gemacht wurde
 
-Stand: 16. Dezember 2026. Dieser Ordner fasst die bisherige Arbeit an **Place to be** zusammen, damit eine neue Claude-Code-Sitzung (z. B. in der Mac-App) ohne Vorwissen weiterarbeiten kann.
+Stand: 17. Dezember 2026 (abends). Dieser Ordner fasst die bisherige Arbeit an **Place to be** zusammen, damit eine neue Claude-Code-Sitzung (z. B. in der Mac-App) ohne Vorwissen weiterarbeiten kann.
 
 | Datei | Inhalt |
 | --- | --- |
@@ -8,6 +8,7 @@ Stand: 16. Dezember 2026. Dieser Ordner fasst die bisherige Arbeit an **Place to
 | [technik.md](technik.md) | Technik, Live-Setup (Supabase, Vercel), Datenbank-Migrationen und ihr Live-Stand, Pull Requests |
 | [agenten.md](agenten.md) | Die geplanten Such-Agenten, ihre Regeln (Andrang, Label-Zugkraft, Kult-Labels), Clubs und gute Quellen |
 | [offene-punkte.md](offene-punkte.md) | Was noch offen ist und nächste Ideen |
+| [verlauf.md](verlauf.md) | Was seit dem 16. Dez. passiert ist (letzte Agenten-Läufe, Änderungen) |
 
 ## Kurz zusammengefasst
 
@@ -15,6 +16,7 @@ Stand: 16. Dezember 2026. Dieser Ordner fasst die bisherige Arbeit an **Place to
 - **Live:** https://place-to-be-bay.vercel.app (Achtung: `place-to-be.vercel.app` gehört jemand anderem).
 - **Code:** dieses Repository, die echte App liegt in `web/`, der alte Prototyp in `index.html`.
 - **Datenbank:** Supabase-Projekt `ctvivoocverpazwwdwcs` (Region Irland, eu-west-1).
+- **Alle Pull Requests (1–10) sind gemergt**, `main` ist live. Nichts wartet auf einen Merge.
 - **Automatik:** Mehrere geplante Agenten suchen Events und prüfen Andrang, Tickets und Absagen. Sie laufen im claude.ai-Projekt «Place to be», nicht in diesem Repository (siehe [agenten.md](agenten.md)).
 
 ## Wichtig für neue Sitzungen

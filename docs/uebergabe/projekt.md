@@ -22,6 +22,9 @@ Eine App mit allen öffentlichen Events in der Stadt Zürich: Partys, Running Cl
 | 15. Dez. | Das **Label / Kollektiv** entscheidet am meisten, wie voll eine Party wird (mehr als Club oder Headliner). «079me im Samigo = sicher voll», «Addiction im Kaufleuten ist voller als Adam Ten im Kaufleuten». |
 | 15. Dez. | 4. Flamme «Legendär» soll fast unmöglich sein: nur bei Kult-Labels (Zugkraft 5) **und** Andrang 4. |
 | 15. Dez. | Der Gründer geht selten aus: Die Agenten setzen die Label-Zugkraft selbst (mit Belegen). **Kult-Status (5) vergibt nur der Gründer.** |
+| 16. Dez. | Kult (5) nur für «die ganz krassen». Keiner der 5 Kandidaten (Rakete, Addiction, Terrazzza, 079me, Choke) wird Kult; Rakete bleibt 4. Kult-Labels bleiben nur **Sanapa und Warehouse**. Agenten sollen bei Kandidaten eine klare Empfehlung (ja/nein) geben. |
+| 16. Dez. | Flyer-Bilder: ja, aber nur offizielle Bildlinks (Veranstalter, Club, Ticketseite), nie Instagram/Facebook. |
+| 16. Dez. | Neueröffnungen: nur **kommende** und nur coole mit Event (Party, DJ, Gratis-Kaffee/-Essen, Giveaways, Drop, Launch), Fokus neue Cafés, Food-Spots, Marken. Nie ein normaler Laden, der einfach aufmacht, nie vergangene Eröffnungen als Event. |
 
 ## Design (umgesetzt)
 - Hintergrund `#000`, Hauptakzent Neon-Lime `#d4ff3a`
