@@ -5,6 +5,7 @@ import { getLang } from "@/lib/lang";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
 import { dateShort, timeOf } from "@/lib/time";
 import type { Category } from "@/lib/types";
+import SetPassword from "./SetPassword";
 import { approveSubmission, rejectSubmission, setCrowdActual, setFlyer, setPull, unpublishEvent } from "./actions";
 
 // Admin-Bereich: eingereichte Events prüfen und freischalten (nur auf Deutsch).
@@ -19,7 +20,7 @@ export default async function AdminPage() {
         <div className="page dbody">
           <h2>Admin</h2>
           <p>{sb ? "Nur für Admins. Bitte melde dich mit einem Admin-Konto an." : "Die App läuft im Demo-Modus ohne Datenbank."}</p>
-          {sb && <Link className="act pri" href="/login">{t.login}</Link>}
+          {sb && <Link className="act pri" href="/admin/login">Admin-Anmeldung</Link>}
         </div>
       </>
     );
@@ -42,6 +43,7 @@ export default async function AdminPage() {
       <div className="page dbody">
         <h2>Admin</h2>
         <Link href="/admin/buero" className="act pri" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>Büro: dein KI-Team</Link>
+        <SetPassword />
         <div className="sec">Zu prüfen ({subs?.length ?? 0})</div>
         {!subs?.length && <p className="meta">Keine offenen Einreichungen.</p>}
         <div style={{ display: "grid", gap: 16 }}>

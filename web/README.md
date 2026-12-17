@@ -12,6 +12,7 @@ Auf Deutsch und Englisch, mit Karte, Profilen für DJs und Veranstalter, „Für
 | `/artists/[slug]`, `/organizers/[slug]` | Profile mit Folgen-Knopf und kommenden Events |
 | `/submit` | Formular, über das Veranstalter Events einreichen |
 | `/admin` | Eingereichte Events prüfen und freischalten, Events offline nehmen |
+| `/admin/login` | Admin-Anmeldung mit E-Mail und Passwort (Link ganz unten auf der Startseite), auch für die App auf dem Home-Bildschirm |
 | `/admin/buero` | Digitales Büro: KI-Mitarbeiterinnen mit täglichen Runden |
 | `/login` | Login per E-Mail-Link (ohne Passwort) |
 
