@@ -118,7 +118,7 @@ async function natascha(sb: Sb): Promise<Round> {
   return {
     member: "natascha",
     status,
-    summary: `${n(ev.length, "Event", "Events")} in den nächsten 14 Tagen geprüft. ${status === "ok" ? "Nichts Dringendes." : `${items.filter((i) => i.level !== "ok").length} Punkte zu erledigen.`}`,
+    summary: `${n(ev.length, "Event", "Events")} in den nächsten 14 Tagen geprüft. ${status === "ok" ? "Nichts Dringendes." : `${n(items.filter((i) => i.level !== "ok").length, "Punkt", "Punkte")} zu erledigen.`}`,
     items,
     stats: { events: ev.length, ohneLineup: noLineup.length, ohneFlyer: noFlyer },
     tasks,
@@ -270,7 +270,7 @@ async function svetlana(sb: Sb): Promise<Round> {
   return {
     member: "svetlana",
     status,
-    summary: status === "ok" ? "Alles läuft." : `${items.filter((i) => i.level !== "ok").length} Punkte brauchen Aufmerksamkeit.`,
+    summary: status === "ok" ? "Alles läuft." : `${n(items.filter((i) => i.level !== "ok").length, "Punkt braucht", "Punkte brauchen")} Aufmerksamkeit.`,
     items,
     stats: { events7Tage: week?.length ?? 0 },
     tasks,
