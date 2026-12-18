@@ -10,25 +10,28 @@ import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
 import { FlyerThumb } from "./Flyer";
 import { HotLine } from "./Hot";
-import { Flame, Heart, ListI, MapI, Search, Star, X } from "./Icons";
+import { Flame, Heart, HomeI, ListI, MapI, Search, Star, X } from "./Icons";
 import Onboarding from "./Onboarding";
 import { useApp } from "./Providers";
 
 const EventMap = dynamic(() => import("./EventMap"), { ssr: false });
 
-type Day = "fy" | "all" | "night" | "0" | "1" | "we" | "fav";
+export type Day = "fy" | "all" | "night" | "0" | "1" | "we" | "fav";
+/** Start-Filter aus dem Link der Startseite (z. B. /entdecken?kat=party) */
+export type Initial = { day?: Day; cat?: Category; hot?: boolean; free?: boolean; q?: string; view?: "list" | "map" };
 
-export default function Explorer({ events, demo }: { events: EventItem[]; demo: boolean }) {
+export default function Explorer({ events, demo, initial = {} }: { events: EventItem[]; demo: boolean; initial?: Initial }) {
   const app = useApp();
   const router = useRouter();
   const { t, lang, prefs, favs, going, follows } = app;
-  const [day, setDay] = useState<Day | null>(null);
-  const [cats, setCats] = useState<Set<Category>>(new Set());
+  // Mit Kategorie oder Suche von der Startseite: alle Tage zeigen, nicht nur «Für dich»
+  const [day, setDay] = useState<Day | null>(initial.day ?? (initial.cat || initial.q || initial.free ? "all" : null));
+  const [cats, setCats] = useState<Set<Category>>(new Set(initial.cat ? [initial.cat] : []));
   const [genres, setGenres] = useState<Set<string>>(new Set());
-  const [free, setFree] = useState(false);
-  const [hot, setHot] = useState(false);
-  const [q, setQ] = useState("");
-  const [view, setView] = useState<"list" | "map">("list");
+  const [free, setFree] = useState(Boolean(initial.free));
+  const [hot, setHot] = useState(Boolean(initial.hot));
+  const [q, setQ] = useState(initial.q ?? "");
+  const [view, setView] = useState<"list" | "map">(initial.view ?? "list");
   const [sel, setSel] = useState<string | null>(null);
   const [onb, setOnb] = useState(false);
 
@@ -210,8 +213,6 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
             );
           })}
           {demo && <div className="sample">{t.sample}</div>}
-          {!app.isAdmin && <footer className="foot"><Link href="/admin/login">Admin-Anmeldung</Link></footer>}
-          {app.isAdmin && <footer className="foot"><Link href="/admin">Admin-Bereich</Link></footer>}
         </main>
       </aside>
 
@@ -248,6 +249,7 @@ export default function Explorer({ events, demo }: { events: EventItem[]; demo: 
       </section>
 
       <nav className="tabbar">
+        <Link href="/" className="tabStart"><HomeI />Start</Link>
         <button aria-pressed={view === "list"} onClick={() => setView("list")}><ListI />{t.list}</button>
         <button aria-pressed={view === "map"} onClick={() => { setSel(null); setView("map"); }}><MapI />{t.map}</button>
       </nav>
