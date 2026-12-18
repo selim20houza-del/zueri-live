@@ -45,7 +45,7 @@ const de = {
   login: "Anmelden", logout: "Abmelden", submit: "Event einreichen", admin: "Admin",
   sample: "Beispieldaten: Events, DJs und Veranstalter sind erfunden, die Orte sind echte Zürcher Locations.",
   boundary: "Stadtgrenze",
-  cat: { party: "Party", run: "Running", shop: "Neueröffnung", popup: "Pop-ups", concert: "Konzert" } as Record<Category, string>,
+  cat: { party: "Party", run: "Community Activities", shop: "Neueröffnung", popup: "Pop-ups", concert: "Konzert" } as Record<Category, string>,
 };
 
 const en: typeof de = {
@@ -93,7 +93,7 @@ const en: typeof de = {
   login: "Log in", logout: "Log out", submit: "Submit event", admin: "Admin",
   sample: "Sample data: events, DJs and organizers are made up, the venues are real places in Zürich.",
   boundary: "City boundary",
-  cat: { party: "Party", run: "Running", shop: "New opening", popup: "Pop-ups", concert: "Concert" },
+  cat: { party: "Party", run: "Community Activities", shop: "New opening", popup: "Pop-ups", concert: "Concert" },
 };
 
 export const DICT = { de, en };

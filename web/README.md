@@ -7,7 +7,8 @@ Auf Deutsch und Englisch, mit Karte, Profilen für DJs und Veranstalter, „Für
 
 | Seite | Was sie macht |
 | --- | --- |
-| `/` | Startseite mit Interessen-Auswahl, Filtern (Für dich, Heute Nacht, Gratis, Kategorie, Musikrichtung), Liste und Karte |
+| `/` | Startseite mit Kacheln: Heute Nacht, Hot, je eine Kachel pro Kategorie, Für dich, Karte, Gemerkt, Gratis |
+| `/entdecken` | Liste und Karte mit Filtern (Für dich, Heute Nacht, Gratis, Kategorie, Musikrichtung). Startfilter per Link: `?kat=party`, `?tag=night`, `?hot=1`, `?gratis=1`, `?q=…`, `?ansicht=karte` |
 | `/events/[id]` | Event mit Line-up, Veranstalter, Karte, Heimweg (ZVV-Nachtnetz), Ich gehe hin, WhatsApp-Teilen, Route |
 | `/artists/[slug]`, `/organizers/[slug]` | Profile mit Folgen-Knopf und kommenden Events |
 | `/submit` | Formular, über das Veranstalter Events einreichen |

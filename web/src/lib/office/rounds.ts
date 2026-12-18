@@ -244,7 +244,7 @@ async function svetlana(sb: Sb): Promise<Round> {
   items.push({ text: `Tages-Check: zuletzt ${hrs(hCheck)}`, level: hCheck > 30 ? "warn" : "ok" });
   items.push({ text: `Tickets & Marketing: zuletzt ${hrs(hSig)}`, level: hSig > 5 * 24 ? "warn" : "ok" });
 
-  const cats: Record<string, string> = { party: "Party", run: "Running", shop: "Neueröffnung", popup: "Pop-ups", concert: "Konzert" };
+  const cats: Record<string, string> = { party: "Party", run: "Community Activities", shop: "Neueröffnung", popup: "Pop-ups", concert: "Konzert" };
   const per = new Map<string, number>();
   for (const e of week ?? []) per.set(e.category, (per.get(e.category) ?? 0) + 1);
   const empty = Object.keys(cats).filter((c) => !per.get(c));
