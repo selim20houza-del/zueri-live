@@ -7,12 +7,15 @@ Die Agenten sind geplante Aufgaben im claude.ai-Projekt «Place to be». Sie lau
 | --- | --- | --- |
 | Mo 05:29 | Andrang-Rückblick | Setzt `crowd_actual`/`crowd_note` nur mit Belegen, setzt DJ- und Label-Zugkraft aus `crowd_patterns.suggested_pull` (nie 5, senkt nie 4/5), pflegt `venues.capacity` |
 | Mo 05:59 | Partys & Konzerte | Sucht Partys und Konzerte der Woche, speichert offizielle Flyer (Version vom 16. Dez. mit Flyer-Regeln; ältere Versionen ausgeschaltet) |
+| Di 05:37 | Community Activities (neu, vom Gründer noch einzurichten) | Sucht offene Community-Treffen ausser Laufen: Gruppen-Sport, Sprach-Cafés, Spieleabende, Clean-ups, Repair Cafés, Tanz-Socials. Kategorie `run`. Auftrag zum Einfügen: `agent-community.md` |
 | Mi 05:47 | Läufe, Pop-ups & Neueröffnungen | Sucht Running Clubs, Pop-ups und Eröffnungen für heute bis +11 Tage, mit neuen Eröffnungs-Quellen meetz.ch und Ron Orp und Flyer-Regeln (Version vom 16. Dez., erster Lauf 23. Dez.) |
 | Do 05:43 | Labels & DJs | Ergänzt Line-ups, findet Labels, setzt Zugkraft 3/4 (mind. 2 Quellen), schlägt Kult-Kandidaten vor |
 | Mi + Fr 16:37 | Tickets & Marketing | Ticketverkauf und Werbung pro Party/Konzert der nächsten 10 Tage: `ticket_status`, `buzz` 1–4, `event_signals`, passt Andrang mit Belegen an |
 | Täglich 14:43 | Tages-Check | Prüft Events von heute und morgen an der Quelle: `cancelled` (nie löschen), `change_note` (max. 40 Zeichen, z. B. «Neu ab 23:00»), `checked_at` |
 
 Die Agenten lassen sich nur im claude.ai-Projekt verwalten (nicht aus Claude Code). Die Texte lassen sich nicht direkt ändern: Für eine Änderung wird ein neuer Agent angelegt und der alte ausgeschaltet.
+
+Kategorie `run` heisst in der App seit 18. Dez. «Community Activities»: Running Clubs plus andere offene Community-Treffen.
 
 ## Regeln für Andrang und Alter
 - `crowd` 1–4 schätzen aus Grösse des Orts, Bekanntheit der Acts, Wochentag (Fr/Sa voller), «ausverkauft»/«wenige Tickets». Standard 2.
