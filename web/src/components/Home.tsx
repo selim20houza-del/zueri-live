@@ -7,11 +7,11 @@ import { CAT_COLOR, tl } from "@/lib/i18n";
 import { dayOffset, dayShort, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
-import { Flame, Heart, MapI, Search, Star } from "./Icons";
+import { Heart, MapI, Search, Star } from "./Icons";
 import Onboarding from "./Onboarding";
 import { useApp } from "./Providers";
 
-const EMOJI: Record<Category, string> = { party: "🪩", run: "🏃", shop: "🛍️", popup: "🍜", concert: "🎤" };
+const EMOJI: Record<Category, string> = { party: "🪩", run: "🤝", shop: "🛍️", popup: "🍜", concert: "🎤" };
 
 /**
  * Startseite: grosse Kacheln (Widgets) statt sofort Liste und Karte.
@@ -41,7 +41,7 @@ export default function Home({ events, demo }: { events: EventItem[]; demo: bool
 
   const perCat = (c: Category) => {
     const list = live.filter((e) => e.category === c && dayOffset(e.startsAt) < 7);
-    return { count: list.length, next: list[0] ?? live.find((e) => e.category === c) };
+    return { count: list.length };
   };
   const saved = events.filter((e) => favs.has(e.id) || going.has(e.id)).length;
   const hotCount = live.filter((e) => dayOffset(e.startsAt) < 7).length;
@@ -88,23 +88,26 @@ export default function Home({ events, demo }: { events: EventItem[]; demo: bool
 
         <h3 className="hSec">{de ? "Worauf hast du Lust?" : "What are you into?"}</h3>
         <div className="tiles">
+          <Link href="/entdecken?hot=1" className="tile tTop" style={{ "--c": "#ff4d2e" } as React.CSSProperties}>
+            <span className="tileEmoji" aria-hidden>🔥</span>
+            <b className="tileName">Hot</b>
+            <span className="tileCount">{hotCount} {de ? "diese Woche" : "this week"}</span>
+          </Link>
           {CATEGORIES.map((c) => {
-            const { count, next } = perCat(c);
+            const { count } = perCat(c);
             return (
-              <Link key={c} href={`/entdecken?kat=${c}`} className={`tile${c === "party" ? " big" : ""}`} style={{ "--c": CAT_COLOR[c] } as React.CSSProperties}>
+              <Link key={c} href={`/entdecken?kat=${c}`} className={`tile${c === "party" ? " tTop" : ""}`} style={{ "--c": CAT_COLOR[c] } as React.CSSProperties}>
                 <span className="tileEmoji" aria-hidden>{EMOJI[c]}</span>
                 <b className="tileName">{t.cat[c]}</b>
                 <span className="tileCount">
                   {count ? `${count} ${de ? "diese Woche" : "this week"}` : de ? "Diese Woche nichts" : "Nothing this week"}
                 </span>
-                {next && c === "party" && <span className="tileNext">{de ? "Nächste" : "Next"}: {tl(next.title, lang)} · {dayShort(next.startsAt, lang)}</span>}
               </Link>
             );
           })}
         </div>
 
         <div className="quick">
-          <Link href="/entdecken?hot=1" className="q"><Flame size={20} /><b>Hot</b><small>{hotCount} Events</small></Link>
           <Link href="/entdecken?tag=fy" className="q"><Star /><b>{t.fy}</b><small>{de ? "nach Geschmack" : "your taste"}</small></Link>
           <Link href="/entdecken?ansicht=karte" className="q"><MapI /><b>{t.map}</b><small>{de ? "alles in der Nähe" : "what’s near"}</small></Link>
           <Link href="/entdecken?tag=fav" className="q"><Heart /><b>{t.fav}</b><small>{saved}</small></Link>

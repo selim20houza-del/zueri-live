@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Place to be",
-  description: "Partys, Running Clubs, Neueröffnungen und Konzerte in Zürich – alles an einem Ort.",
+  description: "Partys, Community Activities, Neueröffnungen und Konzerte in Zürich – alles an einem Ort.",
   manifest: "/manifest.webmanifest",
   icons: { apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Place to be", statusBarStyle: "black" },

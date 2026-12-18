@@ -312,3 +312,6 @@ a.pp:hover { border-color: var(--c); }
 @media (min-width: 700px) { .tiles { grid-template-columns: repeat(3, 1fr); } .tile.big { grid-column: span 3; } }
 .tile:not(.big) .tileName { font-size: 19px; font-stretch: 100%; overflow-wrap: anywhere; }
 .hAll { display: flex; align-items: center; justify-content: center; }
+.tile.tTop { min-height: 150px; }
+.tile.tTop .tileName { font-size: 26px; font-stretch: 112%; }
+.tile.tTop .tileEmoji { font-size: 46px; }

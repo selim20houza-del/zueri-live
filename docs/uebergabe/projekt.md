@@ -15,6 +15,7 @@ Eine App mit allen öffentlichen Events in der Stadt Zürich: Partys, Running Cl
 | 9. Dez. | Zielgruppe 18 bis 35: keine Events oder Eröffnungen für ältere Leute (z. B. Käseladen, klassisches Oratorium, Stricken). |
 | 9. Dez. | DJs und Veranstalter als verlinkte Profile; Musikrichtungs-Filter unter Party (House, Afro, R&B, Hip-Hop …). |
 | 10. Dez. | Name **Place to be** (vorher «Züri Live» / «Züri Events»). Repository heisst noch `zueri-live`; Umbenennen auf GitHub entscheidet der Gründer. |
+| 18. Dez. | Kategorie «Running» heisst in der App neu **«Community Activities»** (interner Schlüssel bleibt `run`). Neue Startseite mit Kacheln (Hot links neben Party), Liste und Karte unter `/entdecken`. |
 | 10. Dez. | Kategorien: **Party, Running, Neueröffnung, Pop-ups, Konzert**. Keine «Kultur» und kein «Markt & Food». Pop-ups = Pop-up-Foodspots, -Stores und -Märkte. |
 | 10. Dez. | Design: schwarzer Grund, clean, Neon-Akzente (siehe unten). |
 | 14. Dez. | Echte Events statt Beispieldaten; Beispiel-Events sind ausgeblendet (Status `rejected`). |
@@ -28,7 +29,7 @@ Eine App mit allen öffentlichen Events in der Stadt Zürich: Partys, Running Cl
 
 ## Design (umgesetzt)
 - Hintergrund `#000`, Hauptakzent Neon-Lime `#d4ff3a`
-- Kategorie-Farben: Party `#ff2e93`, Running `#2ee6a6`, Neueröffnung `#ff8a1f`, Pop-ups `#22d3ff`, Konzert `#a66bff`
+- Kategorie-Farben: Party `#ff2e93`, Community Activities (früher Running) `#2ee6a6`, Neueröffnung `#ff8a1f`, Pop-ups `#22d3ff`, Konzert `#a66bff`
 - Schwarzer Text auf farbigen Flächen, Karte wird zur Laufzeit dunkel eingefärbt (`darken()` in `EventMap`)
 
 ## Hot-Ranking
