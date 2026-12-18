@@ -7,6 +7,8 @@ Stand: 17. Dez. 2026. Alle Pull Requests sind gemergt, nichts wartet auf einen M
 2. **Push-Benachrichtigungen live schalten:** Code ist gebaut (neues Event von gefolgten DJs/Veranstaltern, einmal am Tag). Migration 0011 ist live (17. Dez.). Fehlt noch: die vier Umgebungsvariablen in Vercel (siehe [technik.md](technik.md#push-benachrichtigungen)).
    Das gleiche gilt fürs **digitale Büro** (`/admin/buero`, Migration 0012 live): ohne `SUPABASE_SECRET_KEY` und `CRON_SECRET` in Vercel gibt es keine Runden.
 
+3. **Neuen Agenten «Community Activities» einrichten** (18. Dez.): im claude.ai-Projekt eine geplante Aufgabe «Jeden Dienstag 05:37» mit dem Text aus [agent-community.md](agent-community.md) anlegen.
+
 ## Später
 3. Events ohne Zeiten nachtragen (Tages-Check vom 17. Dez.): PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket). Die Agenten versuchen es weiter.
 4. Flyer: später evtl. Hochladen für Veranstalter über Supabase Storage.
