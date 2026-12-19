@@ -322,3 +322,6 @@ a.pp:hover { border-color: var(--c); }
 .ffPrev { width: 84px; height: 112px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); flex: none; }
 .ffBtns { display: grid; gap: 4px; justify-items: start; }
 .flyerField input[type="url"] { font: inherit; font-size: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid #2a2a30; background: var(--card); color: var(--ink); width: 100%; }
+.tixBtn { width: 100%; height: 52px; background: var(--ink); color: var(--bg); border-color: var(--ink); font-size: 16px; gap: 8px; }
+.tixBtn svg { color: var(--bg); }
+.tixBtn:active { transform: scale(.98); }
