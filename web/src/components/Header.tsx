@@ -37,6 +37,7 @@ export default function Header() {
       </button>
       {open && (
         <nav className="menu" onClick={() => setOpen(false)}>
+          <Link href="/profil">{lang === "de" ? "Profil" : "Profile"}</Link>
           <Link href="/submit">{t.submit}</Link>
           {hasSupabase && !userId && <Link href="/login">{t.login}</Link>}
           {isAdmin && <Link href="/admin">{t.admin}</Link>}

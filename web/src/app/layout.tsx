@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import BottomNav from "@/components/BottomNav";
 import { Providers } from "@/components/Providers";
 import { getLang } from "@/lib/lang";
 import { currentUser, isAdmin } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   icons: { apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Place to be", statusBarStyle: "black" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#000000" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#000000", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
@@ -27,6 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <Providers lang={lang} userId={user?.id ?? null} isAdmin={admin}>
           {children}
+          <BottomNav />
         </Providers>
       </body>
     </html>

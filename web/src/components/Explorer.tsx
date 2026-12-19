@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ageFit, hotScore, isLegend, matchScore } from "@/lib/hot";
 import { CAT_COLOR, tl } from "@/lib/i18n";
 import { dateShort, dayLabel, dayShort, dayOffset, timeOf, weekday } from "@/lib/time";
@@ -10,7 +10,8 @@ import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
 import { FlyerThumb } from "./Flyer";
 import { HotLine } from "./Hot";
-import { Flame, Heart, HomeI, ListI, MapI, Search, Star, X } from "./Icons";
+import { NAV_EVENT, type NavWish } from "./BottomNav";
+import { Flame, Heart, Search, Star, X } from "./Icons";
 import Onboarding from "./Onboarding";
 import { useApp } from "./Providers";
 
@@ -34,6 +35,27 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
   const [view, setView] = useState<"list" | "map">(initial.view ?? "list");
   const [sel, setSel] = useState<string | null>(null);
   const [onb, setOnb] = useState(false);
+
+  // Leiste unten: Liste, Karte oder Gemerkt umschalten, ohne die Seite neu zu laden
+  useEffect(() => {
+    const on = (ev: Event) => {
+      const w = (ev as CustomEvent<NavWish>).detail;
+      if (w.view === "map") setSel(null);
+      setView(w.view);
+      if (w.day !== undefined) setDay(w.day);
+    };
+    window.addEventListener(NAV_EVENT, on);
+    return () => window.removeEventListener(NAV_EVENT, on);
+  }, []);
+  // Ansicht und Tag in der Adresse festhalten (für die Leiste unten und den Zurück-Knopf)
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (view === "map") u.searchParams.set("ansicht", "karte");
+    else u.searchParams.delete("ansicht");
+    if (day) u.searchParams.set("tag", day);
+    else u.searchParams.delete("tag");
+    if (u.href !== window.location.href) window.history.replaceState(null, "", u.href);
+  }, [view, day]);
 
   // "Für dich" ist der Start, sobald Interessen gespeichert sind
   const curDay: Day = day ?? (prefs ? "fy" : "all");
@@ -248,11 +270,6 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
         )}
       </section>
 
-      <nav className="tabbar">
-        <Link href="/" className="tabStart"><HomeI />Start</Link>
-        <button aria-pressed={view === "list"} onClick={() => setView("list")}><ListI />{t.list}</button>
-        <button aria-pressed={view === "map"} onClick={() => { setSel(null); setView("map"); }}><MapI />{t.map}</button>
-      </nav>
 
       {showOnb && <Onboarding onDone={() => { setOnb(false); setDay(null); }} />}
     </div>
