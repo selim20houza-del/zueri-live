@@ -315,3 +315,10 @@ a.pp:hover { border-color: var(--c); }
 .tile.tTop { min-height: 150px; }
 .tile.tTop .tileName { font-size: 26px; font-stretch: 112%; }
 .tile.tTop .tileEmoji { font-size: 46px; }
+.flyerField { display: grid; gap: 8px; }
+.ffLabel { font-weight: 600; font-size: 15px; }
+.ffLabel small { font-weight: 400; color: var(--mut); }
+.ffRow { display: flex; gap: 12px; align-items: center; }
+.ffPrev { width: 84px; height: 112px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); flex: none; }
+.ffBtns { display: grid; gap: 4px; justify-items: start; }
+.flyerField input[type="url"] { font: inherit; font-size: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid #2a2a30; background: var(--card); color: var(--ink); width: 100%; }

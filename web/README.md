@@ -58,6 +58,10 @@ Wer einem DJ oder Veranstalter folgt, bekommt eine Nachricht, wenn es neue Event
 
 Auf dem iPhone gehen Benachrichtigungen nur, wenn die App auf dem Home-Bildschirm ist.
 
+## Flyer hochladen
+
+Im Admin-Bereich (bei Einreichungen und bei jedem Live-Event) und im Einreich-Formular gibt es «📷 Flyer hochladen». Das Bild wird auf dem Gerät verkleinert (max. 1600 px, JPEG) und über den Server in den Supabase-Speicher `flyers` geladen (Ordner `admin/` bzw. `einreichungen/`). Der Server prüft Grösse (max. 3 MB) und Bildtyp. Braucht Migration `0014_flyer_storage.sql` und `SUPABASE_SECRET_KEY` in Vercel. Ein Link einfügen geht weiterhin.
+
 ## Digitales Büro
 
 Unter `/admin/buero` (nur für Admins) arbeiten fünf KI-Mitarbeiterinnen: Tatjana (Empfang), Natascha (Qualität), Valentina (Verkauf & Partner), Jasmina (Community & Abos) und Svetlana (Technik & Support). Jeden Morgen machen sie eine Runde und melden, was zu tun ist. Was du selbst machen musst, legen sie dir in den **Korb** oben auf der Seite; dort hakst du es ab.
