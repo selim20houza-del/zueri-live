@@ -9,6 +9,8 @@ type Props = {
   lang: Lang;
   name: string;
   subtitle: string;
+  /** Zusatz unter dem Namen, z. B. Bewertung des Veranstalters */
+  extra?: React.ReactNode;
   about: string;
   round: boolean;
   target: string;
@@ -16,7 +18,7 @@ type Props = {
   events: EventItem[];
 };
 
-export default function Profile({ lang, name, subtitle, about, round, target, links, events }: Props) {
+export default function Profile({ lang, name, subtitle, extra, about, round, target, links, events }: Props) {
   const t = dict(lang);
   const c = events[0] ? CAT_COLOR[events[0].category] : "#d4ff3a";
   return (
@@ -33,6 +35,7 @@ export default function Profile({ lang, name, subtitle, about, round, target, li
             <div className="meta">{subtitle}</div>
           </div>
         </div>
+        {extra}
         {about && <p style={{ margin: "0 0 16px" }}>{about}</p>}
         <FollowButton target={target} color={c} />
         <div className="links">

@@ -8,6 +8,12 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 3. **Korb im Büro abarbeiten** (`/admin/buero`): Stand 19. Dez. 12 offene Aufgaben (4 von Natascha, z. B. fehlende Line-ups; 8 Partner-Kandidaten von Valentina).
 4. **Push selbst testen:** Auf dem iPhone die App zum Home-Bildschirm hinzufügen, Benachrichtigungen einschalten, einem DJ oder Label folgen. Stand 19. Dez.: 0 Geräte angemeldet.
 
+## Ideen vom Konkurrenten Mapin (19. Dez., PR «Mapin-Funktionen»)
+- Gebaut: «Jetzt live» (Filter, Abzeichen, Leiste auf der Startseite), Erinnerung am Morgen des Event-Tags (Push, Cron `/api/push/remind` 08:13 UTC), Kommentare unter Events, Bewertungen «Wie war's?» (Event-Seite, Veranstalter-Profil, Profil).
+- Freunde (Entscheid Gründer 19. Dez.): Einladungs-Link `/freunde/<code>` im Profil, danach sehen Freunde gegenseitig, wer zu welchem Event geht (Event-Seite, Liste, «Für dich»). Fremde sehen nichts; «Ich gehe hin» bleibt sonst privat.
+- Nach dem Merge: Migrationen `0015_social.sql` und `0016_friends.sql` in Supabase einspielen. Vorher bleiben Kommentare, Bewertungen und Freunde unsichtbar, der Rest funktioniert.
+- Noch offen, Entscheid Gründer: Fotos/Videos von Gästen, Instagram verknüpfen, Tickets direkt in der App kaufen.
+
 ## Später
 5. Events ohne Zeiten nachtragen (Tages-Check vom 17. Dez.): PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket). Die Agenten versuchen es weiter.
 6. Flyer-Hochladen ist gebaut (PR 19, Migration 0014). Ältere hochgeladene Bilder werden nicht automatisch gelöscht; bei Bedarf im Supabase-Speicher `flyers` aufräumen.

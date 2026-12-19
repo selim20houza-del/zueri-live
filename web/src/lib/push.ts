@@ -84,3 +84,10 @@ export async function pushSync(sb: SupabaseClient, follows: string[], lang: stri
   const sub = await reg?.pushManager.getSubscription();
   if (sub) await save(sb, sub, follows, lang);
 }
+
+/** Merkliste und Zusagen melden, damit am Event-Tag eine Erinnerung kommt (Migration 0015) */
+export async function pushRemindSync(sb: SupabaseClient, events: string[]) {
+  const reg = await navigator.serviceWorker.getRegistration("/");
+  const sub = await reg?.pushManager.getSubscription();
+  if (sub) await sb.rpc("push_remind", { p_endpoint: sub.endpoint, p_events: events.slice(0, 300) });
+}

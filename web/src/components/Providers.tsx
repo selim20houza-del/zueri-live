@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { dict, type Dict } from "@/lib/i18n";
-import { pushDisable, pushEnable, pushInit, pushSync, type PushState } from "@/lib/push";
+import { pushDisable, pushEnable, pushInit, pushRemindSync, pushSync, type PushState } from "@/lib/push";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Category, Lang } from "@/lib/types";
 
@@ -19,6 +19,9 @@ type Ctx = {
   prefs: Prefs | null;
   ready: boolean;
   push: PushState;
+  /** Welche Freunde zu welchem Event gehen (nur mit Login, Migration 0016) */
+  friendsGoing: Map<string, string[]>;
+  refreshFriends: () => void;
   setPush: (on: boolean) => Promise<void>;
   toggleFav: (id: string) => void;
   toggleGoing: (id: string) => void;
@@ -60,6 +63,8 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
   const [ready, setReady] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [push, setPushState] = useState<PushState>("unsupported");
+  const [friendsGoing, setFriendsGoing] = useState<Map<string, string[]>>(new Map());
+  const [friendsRev, setFriendsRev] = useState(0);
   const sb = supabaseBrowser();
   const followsRef = useRef(follows);
   useEffect(() => {
@@ -77,6 +82,25 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
     if (!sb || !ready || push !== "on") return;
     pushSync(sb, [...follows], lang).catch(() => {});
   }, [sb, ready, push, follows, lang]);
+
+  // Welche Freunde gehen wohin? (fehlt die Migration noch, bleibt die Liste leer)
+  useEffect(() => {
+    if (!sb || !userId) return;
+    let alive = true;
+    sb.rpc("friends_going").then(({ data, error }: { data: unknown; error: unknown }) => {
+      if (!alive || error) return;
+      setFriendsGoing(new Map(((data ?? []) as { event_id: string; names: string[] }[]).map((r) => [r.event_id, r.names])));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [sb, userId, friendsRev]);
+
+  // Gemerkte Events und Zusagen melden: am Morgen des Event-Tags kommt eine Erinnerung
+  useEffect(() => {
+    if (!sb || !ready || push !== "on") return;
+    pushRemindSync(sb, [...new Set([...going, ...favs])]).catch(() => {});
+  }, [sb, ready, push, going, favs]);
 
   useEffect(() => {
     let alive = true;
@@ -153,12 +177,19 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
   const value = useMemo<Ctx>(
     () => ({
       lang, t, userId, isAdmin, favs, going, follows, prefs, ready, toast, push, setPush,
+      friendsGoing, refreshFriends: () => setFriendsRev((r) => r + 1),
       toggleFav: (id) => {
         flip(favs, setFavs, "ze-favs", "favorites", "event_id", id);
       },
       toggleGoing: (id) => {
         const on = flip(going, setGoing, "ze-going", "attendances", "event_id", id);
         if (on && !favs.has(id)) flip(favs, setFavs, "ze-favs", "favorites", "event_id", id);
+        // Beim ersten «Ich gehe hin» einmal fragen, ob wir am Event-Tag erinnern dürfen
+        if (on && push === "off" && !load<boolean>("ze-remind-asked", false)) {
+          store("ze-remind-asked", true);
+          setPush(true);
+          return;
+        }
         toast(on ? (lang === "de" ? "Super, viel Spass!" : "Great, have fun!") : lang === "de" ? "Nicht mehr dabei" : "No longer going");
       },
       toggleFollow: (target) => {
@@ -176,7 +207,7 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
         if (sb && userId) sb.from("profiles").update({ prefs: p }).eq("id", userId).then(() => {});
       },
     }),
-    [lang, t, userId, isAdmin, favs, going, follows, prefs, ready, toast, flip, sb, push, setPush],
+    [lang, t, userId, isAdmin, favs, going, follows, prefs, ready, toast, flip, sb, push, setPush, friendsGoing],
   );
 
   return (
