@@ -1,18 +1,11 @@
 "use server";
 import { isAdmin } from "@/lib/supabase/server";
 import { supabaseService } from "@/lib/supabase/service";
+import { sniff } from "@/lib/image-sniff";
 
 export type UploadResult = { url?: string; error?: "nokey" | "size" | "type" | "fail" };
 
 const MAX = 3 * 1024 * 1024;
-
-/** Bildtyp an den ersten Bytes erkennen (nicht dem Dateinamen trauen) */
-function sniff(b: Uint8Array): { type: string; ext: string } | null {
-  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { type: "image/jpeg", ext: "jpg" };
-  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { type: "image/png", ext: "png" };
-  if (String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP") return { type: "image/webp", ext: "webp" };
-  return null;
-}
 
 /**
  * Flyer hochladen (Admin-Bereich und Einreich-Formular). Gibt den öffentlichen Link zurück,

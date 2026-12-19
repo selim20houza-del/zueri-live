@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath, updateTag } from "next/cache";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
+import { supabaseService } from "@/lib/supabase/service";
 import { addDays, zurichDateTime } from "@/lib/time";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -43,9 +44,11 @@ export async function approveSubmission(f: FormData) {
     venueId = v.id;
   }
 
-  // Veranstalter
-  const orgSlug = slugify(s.organizer_name);
-  await sb.from("organizers").upsert({ slug: orgSlug, name: s.organizer_name, instagram: s.instagram }, { onConflict: "slug", ignoreDuplicates: true });
+  // Veranstalter: bei Veranstalter-Konten steht er schon fest, sonst aus dem Namen
+  const orgSlug = s.organizer_slug || slugify(s.organizer_name);
+  if (!s.organizer_slug) {
+    await sb.from("organizers").upsert({ slug: orgSlug, name: s.organizer_name, instagram: s.instagram }, { onConflict: "slug", ignoreDuplicates: true });
+  }
 
   // Event
   const endDay = s.end_time < s.start_time ? addDays(s.date, 1) : s.date;
@@ -145,4 +148,60 @@ export async function setFlyer(f: FormData) {
   revalidatePath("/admin");
   revalidatePath("/");
   updateTag("events");
+}
+
+/** Gäste-Foto freigeben: erscheint danach beim Event */
+export async function approvePhoto(f: FormData) {
+  const sb = await adminClient();
+  const { error } = await sb.from("event_photos").update({ status: "approved", reviewed_at: new Date().toISOString() }).eq("id", str(f, "id"));
+  if (error) throw error;
+  revalidatePath("/admin");
+}
+
+/** Gäste-Foto ablehnen: Eintrag und Bilddatei werden gelöscht */
+export async function rejectPhoto(f: FormData) {
+  const sb = await adminClient();
+  const { data, error } = await sb.from("event_photos").delete().eq("id", str(f, "id")).select("path");
+  if (error) throw error;
+  const paths = (data ?? []).map((r: { path: string }) => r.path);
+  if (paths.length) await supabaseService()?.storage.from("guest-photos").remove(paths);
+  revalidatePath("/admin");
+}
+
+/** Veranstalter-Konto freigeben: mit bestehendem Veranstalter verknüpfen oder neuen anlegen */
+export async function approveOrganizerAccount(f: FormData) {
+  const sb = await adminClient();
+  const { data: a, error } = await sb.from("organizer_accounts").select("*").eq("id", str(f, "id")).single();
+  if (error || !a) throw new Error("Anfrage nicht gefunden");
+  let slug = str(f, "organizer_slug");
+  if (!slug) {
+    slug = slugify(str(f, "new_name") || a.org_name);
+    if (!slug) throw new Error("Bitte einen Namen angeben");
+    const ig = /instagram\.com\/([A-Za-z0-9_.]+)/.exec(a.proof)?.[1] ?? (/^@?[A-Za-z0-9_.]{2,30}$/.test(a.proof.trim()) ? a.proof.trim().replace(/^@/, "") : null);
+    const web = /^https?:\/\//.test(a.proof.trim()) && !/instagram\.com/.test(a.proof) ? a.proof.trim() : null;
+    const { error: oe } = await sb.from("organizers").upsert(
+      { slug, name: str(f, "new_name") || a.org_name, instagram: ig, website: web },
+      { onConflict: "slug", ignoreDuplicates: true },
+    );
+    if (oe) throw oe;
+  }
+  const { error: ue } = await sb.from("organizer_accounts")
+    .update({ status: "approved", organizer_slug: slug, reviewed_at: new Date().toISOString() })
+    .eq("id", a.id);
+  if (ue) throw ue;
+  revalidatePath("/admin");
+  updateTag("events");
+}
+
+export async function rejectOrganizerAccount(f: FormData) {
+  const sb = await adminClient();
+  await sb.from("organizer_accounts").update({ status: "rejected", reviewed_at: new Date().toISOString() }).eq("id", str(f, "id"));
+  revalidatePath("/admin");
+}
+
+/** Freigegebenes Veranstalter-Konto wieder entziehen */
+export async function revokeOrganizerAccount(f: FormData) {
+  const sb = await adminClient();
+  await sb.from("organizer_accounts").update({ status: "rejected", reviewed_at: new Date().toISOString() }).eq("id", str(f, "id"));
+  revalidatePath("/admin");
 }
