@@ -10,8 +10,9 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 
 ## Ideen vom Konkurrenten Mapin (19. Dez., PR «Mapin-Funktionen»)
 - Gebaut: «Jetzt live» (Filter, Abzeichen, Leiste auf der Startseite), Erinnerung am Morgen des Event-Tags (Push, Cron `/api/push/remind` 08:13 UTC), Kommentare unter Events, Bewertungen «Wie war's?» (Event-Seite, Veranstalter-Profil, Profil).
-- Nach dem Merge: Migration `0015_social.sql` in Supabase einspielen. Vorher bleiben Kommentare und Bewertungen unsichtbar, der Rest funktioniert.
-- Noch offen, Entscheid Gründer: Freunde sehen, wer hingeht, Fotos/Videos von Gästen, Instagram verknüpfen, Tickets direkt in der App kaufen.
+- Freunde (Entscheid Gründer 19. Dez.): Einladungs-Link `/freunde/<code>` im Profil, danach sehen Freunde gegenseitig, wer zu welchem Event geht (Event-Seite, Liste, «Für dich»). Fremde sehen nichts; «Ich gehe hin» bleibt sonst privat.
+- Nach dem Merge: Migrationen `0015_social.sql` und `0016_friends.sql` in Supabase einspielen. Vorher bleiben Kommentare, Bewertungen und Freunde unsichtbar, der Rest funktioniert.
+- Noch offen, Entscheid Gründer: Fotos/Videos von Gästen, Instagram verknüpfen, Tickets direkt in der App kaufen.
 
 ## Später
 5. Events ohne Zeiten nachtragen (Tages-Check vom 17. Dez.): PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket). Die Agenten versuchen es weiter.

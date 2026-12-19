@@ -402,3 +402,21 @@ a.pp:hover { border-color: var(--c); }
 .rateMine { display: grid; gap: 2px; }
 .orgRate { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; }
 .orgRate small { color: var(--mut); }
+
+/* Freunde */
+.frGoing .frAvs { display: flex; flex: none; }
+.frAvs .av, .frRow .av, .frWho .av { width: 28px; height: 28px; border-radius: 50%; background: var(--zh); color: var(--on); display: grid; place-items: center; font-weight: 800; font-size: 13px; border: 2px solid var(--bg); }
+.frAvs .av + .av { margin-left: -8px; }
+.frSoc { color: var(--zh); }
+.frCard { display: grid; gap: 10px; }
+.frName { display: flex; gap: 8px; }
+.frName input { flex: 1; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid #2a2a30; background: var(--bg); color: var(--ink); }
+.frName .act { flex: none; height: 46px; }
+.frName .act:disabled { opacity: 0.5; }
+.frList { display: grid; gap: 8px; }
+.frRow { display: flex; align-items: center; gap: 10px; }
+.frRow b { flex: 1; }
+.frNew { justify-self: start; font-size: 13px; }
+.frInv { display: grid; gap: 14px; }
+.frWho { display: flex; align-items: center; gap: 12px; font-size: 18px; }
+.frWho .av.big { width: 52px; height: 52px; font-size: 22px; }

@@ -52,6 +52,13 @@ const de = {
   rateT: "Wie war's?", rateLogin: "Melde dich an, um zu bewerten", rateThanks: "Danke für deine Bewertung!", rateN: "Bewertungen", rate1: "Bewertung", rateNone: "Noch keine Bewertungen",
   rateAfter: "Bewerten geht, sobald das Event begonnen hat.", rateYours: "Deine Bewertung", rateOrg: "Bewertung der Events",
   pastT: "Wie war's?", pastS: "Bewerte die Events, bei denen du warst",
+  frT: "Freunde", frS: "Schick deinen Link an Freunde. Danach seht ihr gegenseitig, zu welchen Events ihr geht. Sonst sieht das niemand.",
+  frName: "Dein Name für Freunde", frSave: "Speichern", frSaved: "Gespeichert", frLink: "Dein Einladungs-Link", frShare: "Link teilen", frCopied: "Link kopiert",
+  frNone: "Noch keine Freunde", frRemove: "Entfernen", frRemoved: "Freund entfernt", frNewLink: "Neuen Link erzeugen (alter Link gilt nicht mehr)",
+  frLogin: "Melde dich an, um Freunde hinzuzufügen und zu sehen, wer wohin geht.", frInvT: "Freundschafts-Einladung", frInvBy: "lädt dich ein",
+  frInvS: "Wenn du annimmst, seht ihr gegenseitig, zu welchen Events ihr geht.", frAccept: "Einladung annehmen", frAdded: "Ihr seid jetzt Freunde!",
+  frAlready: "Ihr seid schon Freunde.", frMe: "Das ist dein eigener Link. Schick ihn an Freunde.", frBad: "Dieser Link ist ungültig oder abgelaufen.",
+  frGo: "Freunde gehen hin", frAnd: "und", frMore: "weitere", frShareTxt: "Komm zu mir auf Place to be, dann sehen wir, wer wohin geht:", frNameFirst: "Gib zuerst deinen Namen ein, damit dich deine Freunde erkennen.",
   cat: { party: "Party", run: "Community Activities", shop: "Neueröffnung", popup: "Pop-ups", concert: "Konzert" } as Record<Category, string>,
 };
 
@@ -107,6 +114,13 @@ const en: typeof de = {
   rateT: "How was it?", rateLogin: "Log in to rate", rateThanks: "Thanks for rating!", rateN: "ratings", rate1: "rating", rateNone: "No ratings yet",
   rateAfter: "You can rate once the event has started.", rateYours: "Your rating", rateOrg: "Event rating",
   pastT: "How was it?", pastS: "Rate the events you went to",
+  frT: "Friends", frS: "Send your link to friends. Then you can see which events each of you is going to. Nobody else sees it.",
+  frName: "Your name for friends", frSave: "Save", frSaved: "Saved", frLink: "Your invite link", frShare: "Share link", frCopied: "Link copied",
+  frNone: "No friends yet", frRemove: "Remove", frRemoved: "Friend removed", frNewLink: "Create a new link (old link stops working)",
+  frLogin: "Log in to add friends and see who’s going where.", frInvT: "Friend invite", frInvBy: "invites you",
+  frInvS: "If you accept, you can see which events each of you is going to.", frAccept: "Accept invite", frAdded: "You’re friends now!",
+  frAlready: "You’re already friends.", frMe: "This is your own link. Send it to friends.", frBad: "This link is invalid or expired.",
+  frGo: "Friends going", frAnd: "and", frMore: "more", frShareTxt: "Join me on Place to be so we can see who’s going where:", frNameFirst: "Enter your name first so your friends recognise you.",
   cat: { party: "Party", run: "Community Activities", shop: "New opening", popup: "Pop-ups", concert: "Concert" },
 };
 

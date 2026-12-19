@@ -5,6 +5,7 @@ import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
 import { HotBlock } from "@/components/Hot";
 import { FlyerHead } from "@/components/Flyer";
 import { Comments, Rating } from "@/components/Social";
+import { FriendsGoing } from "@/components/Friends";
 import { Bus, Chev, Clock, Pin, Ticket } from "@/components/Icons";
 import { getEvent } from "@/lib/data";
 import { CAT_COLOR, dict, tl } from "@/lib/i18n";
@@ -55,6 +56,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
               <Ticket />{e.isFree ? t.infoReg : t.tickets} ↗
             </a>
           )}
+          <FriendsGoing eventId={e.id} />
           <GoingBlock event={e} />
         </div>
         <HotBlock event={e} />

@@ -13,6 +13,7 @@ import { HotLine } from "./Hot";
 import { NAV_EVENT, type NavWish } from "./BottomNav";
 import { Flame, Heart, Search, Star, X } from "./Icons";
 import Onboarding from "./Onboarding";
+import { namesLine } from "./Friends";
 import { useApp } from "./Providers";
 
 const EventMap = dynamic(() => import("./EventMap"), { ssr: false });
@@ -24,7 +25,7 @@ export type Initial = { day?: Day; cat?: Category; hot?: boolean; free?: boolean
 export default function Explorer({ events, demo, initial = {} }: { events: EventItem[]; demo: boolean; initial?: Initial }) {
   const app = useApp();
   const router = useRouter();
-  const { t, lang, prefs, favs, going, follows } = app;
+  const { t, lang, prefs, favs, going, follows, friendsGoing } = app;
   // Mit Kategorie oder Suche von der Startseite: alle Tage zeigen, nicht nur «Für dich»
   const [day, setDay] = useState<Day | null>(initial.day ?? (initial.cat || initial.q || initial.free ? "all" : null));
   const [cats, setCats] = useState<Set<Category>>(new Set(initial.cat ? [initial.cat] : []));
@@ -69,7 +70,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
     return n;
   };
   const forYou = (e: EventItem) => {
-    if (going.has(e.id) || followedIn(e).length) return true;
+    if (going.has(e.id) || followedIn(e).length || friendsGoing.has(e.id)) return true;
     if (!prefs) return true;
     if (ageFit(e, prefs.age) === "no") return false;
     if (prefs.cats.length && !prefs.cats.includes(e.category)) return false;
@@ -110,12 +111,12 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
     }
     if (curDay === "fy" && prefs) {
       // Für dich: pro Tag zuerst, was am besten zu Alter und Geschmack passt
-      const sc = new Map(out.map((e) => [e.id, matchScore(e, prefs.age, prefs.genres) + (going.has(e.id) || followedIn(e).length ? 50 : 0)]));
+      const sc = new Map(out.map((e) => [e.id, matchScore(e, prefs.age, prefs.genres) + (going.has(e.id) || followedIn(e).length || friendsGoing.has(e.id) ? 50 : 0)]));
       return out.sort((a, b) => dayOffset(a.startsAt) - dayOffset(b.startsAt) || sc.get(b.id)! - sc.get(a.id)! || a.startsAt.localeCompare(b.startsAt));
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, prefs]);
+  }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, prefs, friendsGoing]);
 
   const active = free || hot || (curDay !== "all" && curDay !== "fy") || cats.size > 0 || genres.size > 0 || q.trim() !== "";
   const reset = () => {
@@ -228,6 +229,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
                       {e.going + (going.has(e.id) ? 1 : 0)} {t.going}
                       {fol.length > 0 && <> · <b>{t.youFollow} {fol.join(", ")}</b></>}
                       {going.has(e.id) && <> · <b>{t.youGo}</b></>}
+                      {friendsGoing.get(e.id)?.length ? <> · <b className="frSoc">👥 {namesLine(friendsGoing.get(e.id)!, t.frAnd, t.frMore)}</b></> : null}
                     </div>
                     </div>
                     <FlyerThumb src={e.flyerUrl} />
