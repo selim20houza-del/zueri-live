@@ -84,9 +84,6 @@ button:focus-visible, input:focus-visible, a:focus-visible, select:focus-visible
 .peek { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; background: var(--card); border: 0; border-radius: 18px; box-shadow: 0 8px 28px #0003; padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; }
 .peek .t { margin: 0; font-size: 16px; }
 .peek .go { grid-column: 1 / -1; height: 46px; border-radius: 12px; background: var(--zh); color: var(--on); font-weight: 700; display: grid; place-items: center; text-decoration: none; }
-.tabbar { display: flex; border-top: 1px solid var(--line); background: var(--bg); padding-bottom: env(safe-area-inset-bottom, 0px); }
-.tabbar button { flex: 1; height: 58px; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--mut); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.tabbar button[aria-pressed="true"] { color: var(--zh); }
 .app[data-view="map"] .list { display: none; }
 .app[data-view="map"] .side { flex: none; }
 .app[data-view="map"] .mapPane { display: block; }
@@ -154,7 +151,7 @@ a.pp:hover { border-color: var(--c); }
   .mapPane, .app[data-view="map"] .mapPane { display: block; }
   .app[data-view="map"] .list { display: block; }
   .app[data-view="map"] .side { flex: 1; }
-  .tabbar { display: none; }
+
 }
 @media (max-width: 600px) {
   .brand h1 { font-size: 24px; }
@@ -162,7 +159,7 @@ a.pp:hover { border-color: var(--c); }
   .logo { width: 34px; height: 34px; }
   .chip { height: 36px; padding: 0 12px; }
 }
-.toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 80; max-width: calc(100% - 32px); }
+.toast { position: fixed; left: 50%; bottom: calc(var(--nav) + 14px); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 80; max-width: calc(100% - 32px); }
 .toast[data-show="1"] { opacity: 1; }
 @media (min-width: 900px) { .toast { bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
@@ -270,7 +267,6 @@ a.pp:hover { border-color: var(--c); }
 .foot a { color: var(--mut); }
 
 /* Startseite mit Kacheln */
-.tabbar .tabStart { flex: 1; height: 58px; font-size: 13px; font-weight: 600; color: var(--mut); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; }
 .start { min-height: 100%; }
 .homeIn { max-width: 720px; margin: 0 auto; padding: 4px max(16px, 3vw) 28px; display: grid; gap: 14px; }
 .hDate { margin: 6px 0 0; color: var(--mut); font-size: 14px; font-weight: 600; text-transform: capitalize; }
@@ -325,3 +321,42 @@ a.pp:hover { border-color: var(--c); }
 .tixBtn { width: 100%; height: 52px; background: var(--ink); color: var(--bg); border-color: var(--ink); font-size: 16px; gap: 8px; }
 .tixBtn svg { color: var(--bg); }
 .tixBtn:active { transform: scale(.98); }
+
+/* Feste Leiste unten (Handy), wie bei Instagram */
+:root { --nav: calc(60px + env(safe-area-inset-bottom, 0px)); }
+.app { height: calc(100% - var(--nav)); }
+.bnavSpace { height: var(--nav); }
+.bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; height: var(--nav); padding-bottom: env(safe-area-inset-bottom, 0px); background: rgba(0, 0, 0, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+.bnav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: var(--mut); font-size: 11px; font-weight: 600; letter-spacing: .01em; -webkit-tap-highlight-color: transparent; }
+.bnav svg { width: 24px; height: 24px; }
+.bnav a[aria-current="page"] { color: var(--zh); }
+.bnav a[aria-current="page"] svg { stroke-width: 2.4; }
+.bnav a:active { transform: scale(.94); }
+@media (min-width: 900px) {
+  :root { --nav: 0px; }
+  .bnav, .bnavSpace { display: none; }
+}
+
+/* Profil */
+.pf h2 { margin: 0; font-size: 28px; }
+.pfHead { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.pfHead p { margin: 2px 0 0; color: var(--mut); font-size: 14px; overflow-wrap: anywhere; }
+.pfAva { width: 60px; height: 60px; border-radius: 50%; background: var(--zh); color: var(--on); display: grid; place-items: center; flex: none; font: 800 26px/1 var(--display); }
+.pfAva svg { width: 28px; height: 28px; }
+.pfStats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pfStats > * { background: var(--card); border-radius: 14px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 12px; color: var(--mut); text-decoration: none; }
+.pfStats b { font: 800 24px/1.1 var(--display); color: var(--ink); }
+.pfLogin { margin-top: 16px; }
+.pfLogin span { color: var(--mut); font-size: 14px; }
+.pfH { margin: 24px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); }
+.pfList { background: var(--card); border-radius: 16px; overflow: hidden; }
+.pfList > a, .pfList > button, .pfRow { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; min-height: 56px; border: 0; background: none; text-align: left; text-decoration: none; color: var(--ink); }
+.pfList > * + * { border-top: 1px solid var(--line); }
+.pfList span { display: flex; flex-direction: column; }
+.pfList small { color: var(--mut); font-size: 13px; }
+.pfList .chev { color: var(--mut); flex: none; }
+.pfSw { width: 44px; height: 26px; border-radius: 13px; background: var(--card2); position: relative; flex: none; transition: background .15s; }
+.pfSw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--mut); transition: transform .15s; }
+.pfSw[data-on="1"] { background: var(--zh); }
+.pfSw[data-on="1"]::after { transform: translateX(18px); background: var(--on); }
+.pfOut { width: 100%; margin-top: 24px; color: var(--party); }

@@ -1,0 +1,70 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { Heart, HomeI, MapI, Search, UserI } from "./Icons";
+import { useApp } from "./Providers";
+
+type Tab = "start" | "find" | "map" | "fav" | "me";
+
+/** Wunsch an die Liste/Karte, wenn man schon auf /entdecken ist (ohne neu zu laden) */
+export type NavWish = { view: "list" | "map"; day?: "fav" | null };
+export const NAV_EVENT = "ptb:nav";
+
+function Bar({ sp }: { sp: URLSearchParams | null }) {
+  const { t, lang } = useApp();
+  const path = usePathname();
+  const de = lang === "de";
+  const onFind = path === "/entdecken";
+  const fav = onFind && sp?.get("tag") === "fav";
+  const map = onFind && sp?.get("ansicht") === "karte";
+
+  let cur: Tab | null = null;
+  if (path === "/") cur = "start";
+  else if (onFind) cur = map ? "map" : fav ? "fav" : "find";
+  else if (path === "/profil" || path === "/login") cur = "me";
+
+  // Auf /entdecken nur umschalten statt neu laden, damit Filter und Karte bleiben
+  const wish = (w: NavWish) => (ev: React.MouseEvent) => {
+    if (!onFind) return;
+    ev.preventDefault();
+    window.dispatchEvent(new CustomEvent<NavWish>(NAV_EVENT, { detail: w }));
+    window.scrollTo({ top: 0 });
+  };
+
+  const items: { k: Tab; href: string; icon: React.ReactNode; label: string; onClick?: (e: React.MouseEvent) => void }[] = [
+    { k: "start", href: "/", icon: <HomeI />, label: "Start" },
+    { k: "find", href: "/entdecken", icon: <Search />, label: de ? "Entdecken" : "Discover", onClick: wish({ view: "list", day: fav ? null : undefined }) },
+    { k: "map", href: "/entdecken?ansicht=karte", icon: <MapI />, label: t.map, onClick: wish({ view: "map" }) },
+    { k: "fav", href: "/entdecken?tag=fav", icon: <Heart />, label: t.fav, onClick: wish({ view: "list", day: "fav" }) },
+    { k: "me", href: "/profil", icon: <UserI />, label: de ? "Profil" : "Profile" },
+  ];
+
+  return (
+    <nav className="bnav" aria-label={de ? "Hauptnavigation" : "Main navigation"}>
+      {items.map((i) => (
+        <Link key={i.k} href={i.href} onClick={i.onClick} aria-current={cur === i.k ? "page" : undefined}>
+          {i.icon}
+          <span>{i.label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function WithParams() {
+  const sp = useSearchParams();
+  return <Bar sp={new URLSearchParams(sp.toString())} />;
+}
+
+/** Feste Leiste unten (nur auf dem Handy), wie bei Instagram */
+export default function BottomNav() {
+  return (
+    <>
+      <div className="bnavSpace" aria-hidden="true" />
+      <Suspense fallback={<Bar sp={null} />}>
+        <WithParams />
+      </Suspense>
+    </>
+  );
+}
