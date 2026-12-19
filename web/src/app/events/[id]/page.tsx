@@ -44,8 +44,13 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           <div className="fact"><Clock /><div><b>{dateLong(e.startsAt, lang)}</b>{timeOf(e.startsAt)} {t.until} {timeOf(e.endsAt)}{t.uhr}</div></div>
           <div className="fact"><Pin /><div><b>{e.venue.name}</b>{e.venue.address} · {e.venue.district}</div></div>
           <div className="fact"><Ticket /><div><b>{price}</b>
-            {e.ticketUrl ? <a href={e.ticketUrl} target="_blank" rel="noopener">{t.tickets}</a> : e.isFree ? t.noSignup : t.tickets}
+            {e.ticketUrl ? (e.ticketStatus ? t.ticketL[e.ticketStatus] : "") : e.isFree ? t.noSignup : t.tickets}
           </div></div>
+          {e.ticketUrl && (
+            <a className="act tixBtn" href={e.ticketUrl} target="_blank" rel="noopener">
+              <Ticket />{e.isFree ? t.infoReg : t.tickets} ↗
+            </a>
+          )}
           <GoingBlock event={e} />
         </div>
         <HotBlock event={e} />
