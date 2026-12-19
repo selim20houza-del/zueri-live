@@ -91,3 +91,12 @@ export async function pushRemindSync(sb: SupabaseClient, events: string[]) {
   const sub = await reg?.pushManager.getSubscription();
   if (sub) await sb.rpc("push_remind", { p_endpoint: sub.endpoint, p_events: events.slice(0, 300) });
 }
+
+/** Wochen-Tipp am Donnerstag ein- oder ausschalten (Migration 0017) */
+export async function pushTippSet(sb: SupabaseClient, on: boolean) {
+  const reg = await navigator.serviceWorker.getRegistration("/");
+  const sub = await reg?.pushManager.getSubscription();
+  if (!sub) return;
+  const { error } = await sb.rpc("push_tipp_set", { p_endpoint: sub.endpoint, p_on: on });
+  if (error) throw error;
+}

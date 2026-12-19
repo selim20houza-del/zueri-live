@@ -12,7 +12,12 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 - Gebaut: «Jetzt live» (Filter, Abzeichen, Leiste auf der Startseite), Erinnerung am Morgen des Event-Tags (Push, Cron `/api/push/remind` 08:13 UTC), Kommentare unter Events, Bewertungen «Wie war's?» (Event-Seite, Veranstalter-Profil, Profil).
 - Freunde (Entscheid Gründer 19. Dez.): Einladungs-Link `/freunde/<code>` im Profil, danach sehen Freunde gegenseitig, wer zu welchem Event geht (Event-Seite, Liste, «Für dich»). Fremde sehen nichts; «Ich gehe hin» bleibt sonst privat.
 - Nach dem Merge: Migrationen `0015_social.sql` und `0016_friends.sql` in Supabase einspielen. Vorher bleiben Kommentare, Bewertungen und Freunde unsichtbar, der Rest funktioniert.
-- Noch offen, Entscheid Gründer: Fotos/Videos von Gästen, Instagram verknüpfen, Tickets direkt in der App kaufen.
+- Noch offen, Entscheid Gründer: Instagram verknüpfen, Tickets direkt in der App kaufen.
+
+## Gäste-Fotos, Kalender, Veranstalter-Konto, Wochen-Tipp (19. Dez., PR 23)
+- Gebaut auf PR 22 (zuerst PR 22 mergen). Details in [technik.md](technik.md).
+- Nach dem Merge: Migration `0017_fotos_veranstalter_tipp.sql` einspielen (nach `0015` und `0016`). Vorher bleiben Gäste-Fotos, Veranstalter-Konten und der Wochen-Tipp unsichtbar bzw. tun nichts; «In Kalender speichern» geht sofort.
+- Ideen für später: Videos von Gästen, Veranstalter bekommen eine E-Mail bei Freigabe, Wochen-Tipp-Link auf der Startseite.
 
 ## Später
 5. Events ohne Zeiten nachtragen (Tages-Check vom 17. Dez.): PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket). Die Agenten versuchen es weiter.

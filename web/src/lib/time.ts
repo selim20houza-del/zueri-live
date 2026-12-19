@@ -80,3 +80,8 @@ export function zurichDateTime(day: string, hhmm: string): string {
 export function isLiveNow(startsAt: string, endsAt: string, now: number = Date.now()): boolean {
   return new Date(startsAt).getTime() <= now && now < new Date(endsAt).getTime();
 }
+
+/** Ist das Ende schon vorbei? */
+export function isOver(endsAt: string, now: number = Date.now()): boolean {
+  return new Date(endsAt).getTime() <= now;
+}

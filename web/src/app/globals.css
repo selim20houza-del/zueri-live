@@ -420,3 +420,41 @@ a.pp:hover { border-color: var(--c); }
 .frInv { display: grid; gap: 14px; }
 .frWho { display: flex; align-items: center; gap: 12px; font-size: 18px; }
 .frWho .av.big { width: 52px; height: 52px; font-size: 22px; }
+
+/* In Kalender speichern */
+.cal { margin-top: 6px; }
+.cal summary { cursor: pointer; color: var(--zh); font-weight: 700; font-size: 14px; list-style: none; }
+.cal summary::-webkit-details-marker { display: none; }
+.calOpts { display: grid; gap: 6px; margin-top: 8px; }
+.calOpts .act { text-align: center; font-size: 14px; }
+
+/* Gäste-Fotos */
+.gph { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; }
+.gphI { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--card2); }
+.gphI > button:first-child { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
+.gphI img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gphI[data-pending="1"] img { opacity: 0.45; }
+.gphTag { position: absolute; left: 4px; right: 4px; bottom: 4px; font-size: 11px; background: rgba(0,0,0,.75); border-radius: 6px; padding: 2px 4px; text-align: center; }
+.gphDel { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.gphAdd { width: 100%; margin-bottom: 6px; }
+.gphBig { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.94); display: grid; place-items: center; padding: 16px; }
+.gphBig img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+.gphBig button { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--card2); color: #fff; font-size: 24px; }
+.gph.adm { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gphA { display: grid; gap: 6px; align-content: start; }
+.gphA img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; }
+.gphA .act { width: 100%; padding-left: 4px; padding-right: 4px; }
+
+/* Veranstalter-Konto */
+.orgHome { display: grid; gap: 10px; padding-bottom: 24px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.stTag { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; background: var(--card2); }
+.stTag.st-approved { color: var(--run); }
+.stTag.st-rejected { color: var(--party); }
+.stTag.st-pending { color: var(--zh); }
+
+/* Wochen-Tipp */
+.tipp { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tipp a { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; background: var(--card); border-radius: 16px; padding: 14px; text-decoration: none; border-left: 3px solid var(--c); }
+.tippN { font-family: var(--display); font-size: 30px; font-weight: 900; color: var(--zh); line-height: 1; text-align: center; }
+.tippB { display: grid; gap: 3px; min-width: 0; }
+.tippB b { font-size: 17px; line-height: 1.25; }

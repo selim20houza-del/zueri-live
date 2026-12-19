@@ -12,7 +12,7 @@ const T = {
     desc: "Beschreibung", date: "Datum", start: "Beginn", end: "Ende", venue: "Ort", vname: "Name der Location", vaddr: "Adresse",
     price: "Preis", priceHint: "z. B. CHF 20 oder Gratis", lineup: "Line-up", lineupHint: "Ein Act pro Zeile, z. B. „Amara – R&B“", genres: "Musikrichtung (bei Partys)",
     ticket: "Ticket-Link", insta: "Instagram", flyer: "Flyer", flyerHint: "Bild hochladen oder Link einfügen. Mit dem Einreichen erlaubst du uns, den Flyer in der App zu zeigen.", send: "Event einreichen", sending: "Wird gesendet…",
-    ok: "Danke! Wir haben dein Event erhalten und melden uns per E-Mail, sobald es geprüft ist.",
+    ok: "Danke! Wir haben dein Event erhalten und melden uns per E-Mail, sobald es geprüft ist.", okOrg: "Danke! Dein Event ist eingereicht. Den Stand siehst du unter «Für Veranstalter».",
     errors: { demo: "Die App läuft im Demo-Modus ohne Datenbank. Einreichen ist erst nach der Einrichtung von Supabase möglich.", missing: "Bitte fülle alle Pflichtfelder aus.", email: "Bitte gib eine gültige E-Mail-Adresse an.", url: "Der Ticket-Link muss mit https:// beginnen.", flyer: "Der Flyer-Link muss mit https:// beginnen.", db: "Speichern hat nicht geklappt. Bitte versuch es nochmals." },
   },
   en: {
@@ -21,18 +21,18 @@ const T = {
     desc: "Description", date: "Date", start: "Start", end: "End", venue: "Venue", vname: "Venue name", vaddr: "Address",
     price: "Price", priceHint: "e.g. CHF 20 or Free", lineup: "Line-up", lineupHint: "One act per line, e.g. “Amara – R&B”", genres: "Music genre (for parties)",
     ticket: "Ticket link", insta: "Instagram", flyer: "Flyer", flyerHint: "Upload an image or paste a link. By submitting you allow us to show the flyer in the app.", send: "Submit event", sending: "Sending…",
-    ok: "Thanks! We received your event and will email you once it has been reviewed.",
+    ok: "Thanks! We received your event and will email you once it has been reviewed.", okOrg: "Thanks! Your event has been submitted. You can follow its status under “For organisers”.",
     errors: { demo: "The app is running in demo mode without a database. Submitting works once Supabase is set up.", missing: "Please fill in all required fields.", email: "Please enter a valid email address.", url: "The ticket link must start with https://.", flyer: "The flyer link must start with https://.", db: "Saving failed. Please try again." },
   },
 };
 
-export default function SubmitForm() {
+export default function SubmitForm({ account = null }: { account?: { slug: string; name: string; email: string } | null }) {
   const { lang, t: tt } = useApp();
   const t = T[lang];
   const [state, action, pending] = useActionState<SubmitState, FormData>(submitEvent, null);
   const [cat, setCat] = useState("party");
 
-  if (state?.ok) return <div className="note ok">{t.ok}</div>;
+  if (state?.ok) return account ? <div className="note ok">{t.okOrg} <a href="/veranstalter">→</a></div> : <div className="note ok">{t.ok}</div>;
   return (
     <form action={action} className="form">
       <p style={{ margin: 0 }}>{t.intro}</p>
@@ -40,9 +40,17 @@ export default function SubmitForm() {
       <div className="sec">{t.you}</div>
       <div className="two">
         <label>{t.name} *<input name="contact_name" required autoComplete="name" /></label>
-        <label>{t.email} *<input name="contact_email" type="email" required autoComplete="email" /></label>
+        <label>{t.email} *<input name="contact_email" type="email" required autoComplete="email" defaultValue={account?.email ?? ""} /></label>
       </div>
-      <label>{t.org} *<input name="organizer_name" required /></label>
+      {account ? (
+        <>
+          <input type="hidden" name="organizer_slug" value={account.slug} />
+          <input type="hidden" name="organizer_name" value={account.name} />
+          <div className="note ok">{t.org}: <b>{account.name}</b> ✓</div>
+        </>
+      ) : (
+        <label>{t.org} *<input name="organizer_name" required /></label>
+      )}
       <div className="sec">{t.event}</div>
       <div className="two">
         <label>{t.cat} *

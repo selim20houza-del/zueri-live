@@ -38,7 +38,11 @@ Tempo: Die Server-Funktionen laufen in Dublin (`"regions": ["dub1"]` in `web/ver
 | 0013_office_tasks.sql | Büro-«Korb»: Tabelle `office_tasks` (Aufgaben für den Gründer; Admins lesen und haken ab) | ja (17. Dez.) |
 | 0014_flyer_storage.sql | Bildspeicher `flyers` (Supabase Storage, öffentlich lesbar, max. 3 MB, JPG/PNG/WebP) fürs Flyer-Hochladen | ja (19. Dez.) |
 
-Nächste Migration: `0015_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+| 0015_social.sql | Erinnerung am Event-Tag, Kommentare, Bewertungen (PR 22) | nein, nach Merge einspielen |
+| 0016_friends.sql | Freunde (PR 22) | nein, nach Merge einspielen |
+| 0017_fotos_veranstalter_tipp.sql | Gäste-Fotos (`event_photos`, Speicher `guest-photos`), Veranstalter-Konten (`organizer_accounts`, `submissions.user_id`/`organizer_slug`, `organizer_set_flyer`, `organizer_update_profile`), Wochen-Tipp (`push_subscriptions.tipp`, `push_tipp_set`, `push_tipp_targets`) | nein, nach Merge einspielen |
+
+Nächste Migration: `0018_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).
@@ -72,6 +76,12 @@ Nächste Migration: `0015_…sql`. DDL auf der Live-DB nur nach OK des Gründers
 - «Neu» heisst: seit der letzten Nachricht veröffentlicht (`events.published_at`), noch nicht vorbei, nicht abgesagt.
 - iPhone: nur wenn die App auf dem Home-Bildschirm ist (iOS 16.4+). Die App zeigt dafür einen Hinweis.
 - Nötige Umgebungsvariablen in Vercel (nie ins Repository): `SUPABASE_SECRET_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`. Ohne sie bleibt die Funktion unsichtbar und es passiert nichts.
+
+## Gäste-Fotos, Kalender, Veranstalter-Konto, Wochen-Tipp (Migration 0017)
+- **Kalender:** Auf der Event-Seite «In Kalender speichern»: `.ics`-Datei unter `/events/<id>/kalender` (iPhone, Mac, Outlook, mit Erinnerung 2 Std. vorher) oder Google-Kalender-Link. Braucht keine Datenbank.
+- **Gäste-Fotos:** Ab Beginn bis 7 Tage nach dem Event laden eingeloggte Gäste Fotos hoch (max. 10 pro Person und Event, 3 MB, JPG/PNG/WebP, auf dem Handy verkleinert). Hochladen über den Server (`lib/photo-upload.ts`, geheimer Schlüssel). Sichtbar erst nach Freigabe im Admin-Bereich («Gäste-Fotos prüfen»); Ablehnen löscht Eintrag und Datei. Eigene wartende Fotos sieht man mit «Wartet auf Freigabe».
+- **Veranstalter-Konto** (`/veranstalter`, Link im Profil): Anmelden, Konto beantragen (Name, E-Mail, Nachweis wie Instagram). Admin verknüpft die Anfrage im Admin-Bereich mit einem bestehenden Veranstalter oder legt einen neuen an. Danach: «Neues Event eintragen» (`/submit?org=<slug>`, Veranstalter steht fest, Event wird weiterhin vom Admin geprüft), Flyer der eigenen Events direkt ändern, Profiltext und Links bearbeiten, Stand der eigenen Einreichungen sehen. Konto kann im Admin-Bereich entzogen werden.
+- **Wochen-Tipp:** Donnerstag 16:33 UTC (17:33 Zürcher Winterzeit) ruft Vercel `/api/push/tipp` auf: die 5 Partys mit dem höchsten Hot-Score von Freitag bis Sonntag (`lib/tipp.ts`) an alle Geräte mit Benachrichtigungen, höchstens einmal pro Tag. Abschaltbar im Profil. Seite dazu: `/wochen-tipp`.
 
 ## Lokal starten
 ```bash

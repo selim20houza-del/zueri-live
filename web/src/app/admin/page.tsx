@@ -7,7 +7,7 @@ import { dateShort, timeOf } from "@/lib/time";
 import type { Category } from "@/lib/types";
 import FlyerField from "@/components/FlyerField";
 import SetPassword from "./SetPassword";
-import { approveSubmission, rejectSubmission, setCrowdActual, setFlyer, setPull, unpublishEvent } from "./actions";
+import { approveOrganizerAccount, approvePhoto, approveSubmission, rejectOrganizerAccount, rejectPhoto, rejectSubmission, revokeOrganizerAccount, setCrowdActual, setFlyer, setPull, unpublishEvent } from "./actions";
 
 // Admin-Bereich: eingereichte Events prüfen und freischalten (nur auf Deutsch).
 export default async function AdminPage() {
@@ -37,6 +37,16 @@ export default async function AdminPage() {
       .lt("ends_at", now.toISOString()).gte("ends_at", twoWeeksAgo).order("starts_at", { ascending: false }).limit(60),
     sb.from("crowd_patterns").select("*").in("kind", ["artist", "organizer"]).order("avg_crowd", { ascending: false, nullsFirst: false }).limit(40),
   ]);
+  // Neu (Migration 0017): fehlen die Tabellen noch, bleiben die Listen einfach leer
+  const [{ data: photos }, { data: accounts }, { data: orgs }] = await Promise.all([
+    sb.from("event_photos").select("id,path,name,created_at,event:events(id,title_de)").eq("status", "pending").order("created_at").limit(60),
+    sb.from("organizer_accounts").select("*").in("status", ["pending", "approved"]).order("created_at"),
+    sb.from("organizers").select("slug,name").order("name"),
+  ]);
+  const photoUrl = (path: string) => sb.storage.from("guest-photos").getPublicUrl(path).data.publicUrl;
+  const pendingAccounts = (accounts ?? []).filter((a) => a.status === "pending");
+  const activeAccounts = (accounts ?? []).filter((a) => a.status === "approved");
+  const orgName = new Map((orgs ?? []).map((o) => [o.slug, o.name]));
 
   return (
     <>
@@ -53,7 +63,7 @@ export default async function AdminPage() {
               <span className="tag"><i />{t.cat[s.category as Category]}{s.genres?.length ? " · " + s.genres.join(", ") : ""}</span>
               <b style={{ fontSize: 18 }}>{s.title}</b>
               <div className="meta">{s.date}, {s.start_time}–{s.end_time} · {s.venue_name}, {s.venue_address}</div>
-              <div className="meta">{s.organizer_name} · {s.contact_name} ({s.contact_email}) · {s.price || "–"}</div>
+              <div className="meta">{s.organizer_name}{s.organizer_slug ? " ✓ Veranstalter-Konto" : ""} · {s.contact_name} ({s.contact_email}) · {s.price || "–"}</div>
               {s.description && <p style={{ margin: 0 }}>{s.description}</p>}
               {s.lineup && <pre style={{ margin: 0, whiteSpace: "pre-wrap", font: "inherit" }}>{s.lineup}</pre>}
               {s.ticket_url && <a href={s.ticket_url} target="_blank" rel="noopener">{s.ticket_url}</a>}
@@ -105,6 +115,65 @@ export default async function AdminPage() {
             </div>
           ))}
         </div>
+
+        <div className="sec">Gäste-Fotos prüfen ({photos?.length ?? 0})</div>
+        {!photos?.length && <p className="meta">Keine neuen Fotos.</p>}
+        <div className="gph adm">
+          {photos?.map((p) => (
+            <div key={p.id} className="gphA">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <a href={photoUrl(p.path)} target="_blank" rel="noopener"><img src={photoUrl(p.path)} alt="" loading="lazy" /></a>
+              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+              <small className="meta">{(p.event as any)?.title_de ?? "?"}</small>
+              <span className="two">
+                <form action={approvePhoto}><input type="hidden" name="id" value={p.id} /><button className="act pri">Freigeben</button></form>
+                <form action={rejectPhoto}><input type="hidden" name="id" value={p.id} /><button className="act">Löschen</button></form>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className="sec">Veranstalter-Konten: Anfragen ({pendingAccounts.length})</div>
+        {!pendingAccounts.length && <p className="meta">Keine offenen Anfragen.</p>}
+        <div style={{ display: "grid", gap: 16 }}>
+          {pendingAccounts.map((a) => (
+            <div key={a.id} className="card">
+              <b style={{ fontSize: 18 }}>{a.org_name}</b>
+              <div className="meta">{a.contact_name} ({a.contact_email}) · {dateShort(a.created_at, lang)}</div>
+              {a.proof && <div className="meta">Nachweis: {/^https?:\/\//.test(a.proof) ? <a href={a.proof} target="_blank" rel="noopener">{a.proof}</a> : a.proof}</div>}
+              {a.message && <p style={{ margin: 0 }}>{a.message}</p>}
+              <p className="meta" style={{ margin: 0 }}>Vor dem Freigeben kurz prüfen, ob die Person wirklich zum Club / Label gehört (z. B. per Instagram-Nachricht).</p>
+              <form action={approveOrganizerAccount} className="form">
+                <input type="hidden" name="id" value={a.id} />
+                <label>Veranstalter in der App
+                  <select name="organizer_slug" defaultValue={orgs?.find((o) => o.name.toLowerCase() === a.org_name.toLowerCase())?.slug ?? ""}>
+                    <option value="">Neu anlegen (Name unten)</option>
+                    {orgs?.map((o) => <option key={o.slug} value={o.slug}>{o.name}</option>)}
+                  </select>
+                </label>
+                <label>Name, falls neu<input name="new_name" defaultValue={a.org_name} /></label>
+                <button className="act pri">Konto freigeben</button>
+              </form>
+              <form action={rejectOrganizerAccount}>
+                <input type="hidden" name="id" value={a.id} />
+                <button className="act" style={{ width: "100%" }}>Ablehnen</button>
+              </form>
+            </div>
+          ))}
+        </div>
+        {activeAccounts.length > 0 && (
+          <>
+            <div className="sec">Aktive Veranstalter-Konten ({activeAccounts.length})</div>
+            {activeAccounts.map((a) => (
+              <form key={a.id} action={revokeOrganizerAccount} className="pev">
+                <input type="hidden" name="id" value={a.id} />
+                <span className="tag" style={{ fontSize: 12 }}>Konto</span>
+                <span><b>{orgName.get(a.organizer_slug) ?? a.organizer_slug}</b><span className="meta">{a.contact_name} · {a.contact_email}</span></span>
+                <button className="linkbtn">Entziehen</button>
+              </form>
+            ))}
+          </>
+        )}
 
         <div className="sec">Live in der App ({events?.length ?? 0})</div>
         {events?.map((e) => (
