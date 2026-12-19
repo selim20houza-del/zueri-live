@@ -16,9 +16,10 @@ Im Ordner `docs/uebergabe/` steht alles, was bis jetzt gemacht und entschieden w
 Antworte und schreibe Texte in der App auf Deutsch (Schweizer Schreibweise: «ss» statt «ß»).
 
 ## Aktueller Stand
-- Live: https://place-to-be-bay.vercel.app (deployt automatisch von `main`). Alle PRs bis Nr. 11 sind gemergt (Stand 17. Dez. 2026).
+- Live: https://place-to-be-bay.vercel.app (deployt automatisch von `main`). Alle PRs bis Nr. 17 sind gemergt (Stand 19. Dez. 2026).
 - Geplante Such-Agenten im claude.ai-Projekt füllen die Live-Datenbank (siehe `docs/uebergabe/agenten.md`, letzter Stand in `docs/uebergabe/verlauf.md`).
-- Nächste Schritte: mit 5–10 Freunden testen, Push-Benachrichtigungen live schalten (Code fertig, siehe `docs/uebergabe/offene-punkte.md`).
+- Live seit 17./18. Dez.: Push-Benachrichtigungen, digitales Büro mit Korb (`/admin/buero`), Admin-Anmeldung mit Passwort (`/admin/login`), Startseite mit Kacheln.
+- Nächste Schritte: mit 5–10 Freunden testen, Agenten «Community Activities» im claude.ai-Projekt einrichten (siehe `docs/uebergabe/offene-punkte.md`).
 - `web/`: echte Web-App (Next.js 16, Supabase, MapLibre) mit Login, Merken, Folgen, «Ich gehe hin», Einreich-Formular für Veranstalter und Admin-Bereich. Startseite mit Kacheln, Liste und Karte unter `/entdecken`. Deutsch und Englisch. Kategorien: Party, Community Activities (früher Running, Schlüssel `run`), Neueröffnung, Pop-ups (Pop-up-Foodspots, -Stores, -Märkte), Konzert. Flyer-Bilder pro Event. Anleitung in `web/README.md`.
 - `index.html`: Prototyp als einzelne Web-Seite (HTML, CSS, JavaScript, keine Abhängigkeiten).
   - Karte: echte Stadtgrenze und Seeufer (swisstopo-Daten über das npm-Paket `swiss-maps`), Limmat und Sihl von Hand vereinfacht. Zoom und Verschieben per Maus, Touch und Knöpfen.

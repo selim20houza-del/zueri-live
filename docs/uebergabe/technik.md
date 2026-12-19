@@ -58,6 +58,12 @@ Nächste Migration: `0014_…sql`. DDL auf der Live-DB nur nach OK des Gründers
 | 9 | Übergabe-Ordner für Claude Code | gemergt 16. Dez. |
 | 10 | Flyer-Bilder bei Events (Migration 0010) | gemergt 16. Dez., live |
 | 11 | Übergabe auf Stand 17. Dez. | gemergt 17. Dez. |
+| 12 | Push-Benachrichtigungen und digitales Büro (Migrationen 0011, 0012) | gemergt 17. Dez., live |
+| 13 | Büro: Korb mit Aufgaben für den Gründer (Migration 0013) | gemergt 17. Dez., live |
+| 14 | Schneller: Server in Dublin, Zwischenspeicher, weniger Login-Abfragen | gemergt 17. Dez. |
+| 15 | Admin-Anmeldung mit Passwort | gemergt 18. Dez. |
+| 16 | Neue Startseite mit Kacheln; Running heisst Community Activities | gemergt 18. Dez. |
+| 17 | Auftrag für Agenten «Community Activities» | gemergt 18. Dez. |
 
 ## Push-Benachrichtigungen
 - Wer einem DJ oder Veranstalter folgt, wird gefragt, ob er Benachrichtigungen will (geht auch ohne Login). Ein- und Ausschalten auch im Menü.

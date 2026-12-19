@@ -17,9 +17,18 @@ Kurze Chronik, damit eine neue Sitzung weiss, was zuletzt passiert ist. Details 
   - Marisa Joyce zu «restless» (Kauz, Fr) ergänzt.
   - PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket): Zeiten fehlen noch.
 
+## 17. Dezember (App)
+- **Push-Benachrichtigungen** (PR 12) live: neues Event von gefolgten DJs/Labels, täglich 18:07. Vercel-Variablen eingetragen.
+- **Digitales Büro** `/admin/buero` (PR 12, 13): fünf KI-Mitarbeiterinnen (Tatjana, Natascha, Valentina, Jasmina, Svetlana) machen jeden Morgen eine Runde und legen Aufgaben in den **Korb**.
+- **Tempo** (PR 14): Server neben der Datenbank (Dublin), Events 60 Sek. zwischengespeichert.
+
+## 18. Dezember (App)
+- **Admin-Anmeldung mit Passwort** (PR 15): Link «Admin-Anmeldung» ganz unten auf der Startseite, Passwort im Admin-Bereich unter «Passwort fürs Handy» gesetzt.
+- **Neue Startseite mit Kacheln** (PR 16): Heute Nacht, Hot, Party, Community Activities, Neueröffnung, Pop-ups, Konzert. Liste und Karte unter `/entdecken`.
+- Kategorie **«Running» heisst «Community Activities»** (Schlüssel `run` bleibt). Auftrag für einen neuen Dienstags-Agenten in [agent-community.md](agent-community.md) (PR 17), vom Gründer noch einzurichten.
+
 ## Nächste geplante Läufe (Zürcher Zeit)
 - Täglich 14:43 Tages-Check
-- Fr 18. Dez. 16:37 Tickets & Marketing
 - Mo 21. Dez. 05:29 Andrang-Rückblick, 05:59 Partys & Konzerte
 - Mi 23. Dez. 05:47 Läufe, Pop-ups & Neueröffnungen (erstmals mit meetz.ch / Ron Orp), 16:37 Tickets & Marketing
 - Do 24. Dez. 05:43 Labels & DJs
