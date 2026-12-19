@@ -3,7 +3,7 @@ import type { Category, L10n, Lang } from "./types";
 const de = {
   tagline: "Alles, was in der Stadt läuft",
   search: "Suche nach Event, DJ, Club, Quartier…",
-  fy: "Für dich", all: "Alle", night: "Heute Nacht", today: "Heute", tom: "Morgen", we: "Wochenende", fav: "Gemerkt", free: "Gratis",
+  live: "Jetzt live", liveNow: "Läuft gerade", fy: "Für dich", all: "Alle", night: "Heute Nacht", today: "Heute", tom: "Morgen", we: "Wochenende", fav: "Gemerkt", free: "Gratis",
   genre: "Musikrichtung", events: "Events", event1: "1 Event", reset: "Filter zurücksetzen", editPrefs: "Interessen ändern",
   until: "bis", uhr: " Uhr", djs: "DJs: ", going: "gehen hin", youGo: "Du gehst hin", youFollow: "Du folgst",
   emptyT: "Keine Events gefunden", empty: "Versuch einen anderen Tag oder entferne Filter.",
@@ -51,7 +51,7 @@ const de = {
 const en: typeof de = {
   tagline: "Everything happening in the city",
   search: "Search event, DJ, club, district…",
-  fy: "For you", all: "All", night: "Tonight", today: "Today", tom: "Tomorrow", we: "Weekend", fav: "Saved", free: "Free",
+  live: "Live now", liveNow: "On right now", fy: "For you", all: "All", night: "Tonight", today: "Today", tom: "Tomorrow", we: "Weekend", fav: "Saved", free: "Free",
   genre: "Music genre", events: "events", event1: "1 event", reset: "Reset filters", editPrefs: "Edit interests",
   until: "to", uhr: "", djs: "DJs: ", going: "going", youGo: "You’re going", youFollow: "You follow",
   emptyT: "No events found", empty: "Try another day or remove filters.",

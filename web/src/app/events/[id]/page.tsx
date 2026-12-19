@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
+import LiveBadge from "@/components/LiveBadge";
 import { HotBlock } from "@/components/Hot";
 import { FlyerHead } from "@/components/Flyer";
 import { Bus, Chev, Clock, Pin, Ticket } from "@/components/Icons";
@@ -39,6 +40,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
       <div className="dbody">
         {e.cancelled && <div className="banner off"><b>{t.cancelled}</b>{t.cancelledS}</div>}
         {!e.cancelled && e.changeNote && <div className="banner chg"><b>{t.changed}</b>{e.changeNote}</div>}
+        <LiveBadge event={e} />
         <h2>{tl(e.title, lang)}</h2>
         <div className="facts">
           <div className="fact"><Clock /><div><b>{dateLong(e.startsAt, lang)}</b>{timeOf(e.startsAt)} {t.until} {timeOf(e.endsAt)}{t.uhr}</div></div>

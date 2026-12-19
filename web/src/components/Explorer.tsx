@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ageFit, hotScore, isLegend, matchScore } from "@/lib/hot";
+import { isLive, useNow } from "@/lib/live";
 import { CAT_COLOR, tl } from "@/lib/i18n";
 import { dateShort, dayLabel, dayShort, dayOffset, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
@@ -17,7 +18,7 @@ import { useApp } from "./Providers";
 
 const EventMap = dynamic(() => import("./EventMap"), { ssr: false });
 
-export type Day = "fy" | "all" | "night" | "0" | "1" | "we" | "fav";
+export type Day = "live" | "fy" | "all" | "night" | "0" | "1" | "we" | "fav";
 /** Start-Filter aus dem Link der Startseite (z. B. /entdecken?kat=party) */
 export type Initial = { day?: Day; cat?: Category; hot?: boolean; free?: boolean; q?: string; view?: "list" | "map" };
 
@@ -35,6 +36,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
   const [view, setView] = useState<"list" | "map">(initial.view ?? "list");
   const [sel, setSel] = useState<string | null>(null);
   const [onb, setOnb] = useState(false);
+  const now = useNow();
 
   // Leiste unten: Liste, Karte oder Gemerkt umschalten, ohne die Seite neu zu laden
   useEffect(() => {
@@ -83,6 +85,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
       const wd = weekday(e.startsAt);
       const dayOk =
         curDay === "all" ||
+        (curDay === "live" && isLive(e, now)) ||
         (curDay === "fy" && forYou(e)) ||
         (curDay === "night" && o === 0 && timeOf(e.startsAt) >= "18:00") ||
         (curDay === "0" && o === 0) ||
@@ -114,7 +117,8 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, prefs]);
+  }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, prefs, now]);
+  const liveCount = useMemo(() => events.filter((e) => isLive(e, now)).length, [events, now]);
 
   const active = free || hot || (curDay !== "all" && curDay !== "fy") || cats.size > 0 || genres.size > 0 || q.trim() !== "";
   const reset = () => {
@@ -141,6 +145,11 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
         <div className="filters">
           <div className="row" role="group">
             <button className="chip hotc" aria-pressed={hot} onClick={() => setHot(!hot)}><Flame size={16} />{t.hotRank}</button>
+            {(liveCount > 0 || curDay === "live") && (
+              <button className="chip livec" aria-pressed={curDay === "live"} onClick={() => setDay(curDay === "live" ? null : "live")}>
+                <span className="liveDot" aria-hidden="true" />{t.live}{liveCount > 0 && <small>{liveCount}</small>}
+              </button>
+            )}
             {DAYS.map(([k, n]) => (
               <button key={k} className="chip" aria-pressed={curDay === k} onClick={() => setDay(k)}>
                 {k === "fy" && <Star />}
@@ -213,6 +222,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
                   <Link href={`/events/${e.id}`} className="evb">
                     <div>
                     <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
+                    {isLive(e, now) && <b className="liveTag"><span className="liveDot" aria-hidden="true" />{t.liveNow}</b>}
                     {e.cancelled && <b className="flag off">{t.cancelled}</b>}
                     {!e.cancelled && e.changeNote && <b className="flag chg">{t.changed}: {e.changeNote}</b>}
                     <div className="t">{tl(e.title, lang)}</div>

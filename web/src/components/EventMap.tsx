@@ -100,7 +100,8 @@ export default function EventMap({ events, selectedId, onSelect, mini }: Props) 
       if (seen.has(e.venue.id)) continue;
       seen.add(e.venue.id);
       const el = document.createElement("button");
-      el.className = "pin" + (e.id === selectedId ? " on" : "");
+      const live = !e.cancelled && Date.parse(e.startsAt) <= Date.now() && Date.now() < Date.parse(e.endsAt);
+      el.className = "pin" + (e.id === selectedId ? " on" : "") + (live ? " live" : "");
       el.style.setProperty("--c", CAT_COLOR[e.category]);
       el.setAttribute("aria-label", `${e.title.de}, ${e.venue.name}`);
       el.addEventListener("click", (ev) => {
