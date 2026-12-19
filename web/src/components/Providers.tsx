@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { dict, type Dict } from "@/lib/i18n";
 import { pushDisable, pushEnable, pushInit, pushSync, type PushState } from "@/lib/push";
+import { friendsGoing } from "@/lib/social";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Category, Lang } from "@/lib/types";
 
@@ -16,6 +17,8 @@ type Ctx = {
   favs: Set<string>;
   going: Set<string>;
   follows: Set<string>;
+  /** Event-ID → Namen der Freunde, die hingehen */
+  friends: Record<string, string[]>;
   prefs: Prefs | null;
   ready: boolean;
   push: PushState;
@@ -57,6 +60,7 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
   const [going, setGoing] = useState<Set<string>>(new Set());
   const [follows, setFollows] = useState<Set<string>>(new Set());
   const [prefs, setPrefs] = useState<Prefs | null>(null);
+  const [friends, setFriends] = useState<Record<string, string[]>>({});
   const [ready, setReady] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [push, setPushState] = useState<PushState>("unsupported");
@@ -107,6 +111,16 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
     };
   }, [sb, userId]);
 
+  // Freunde, die an Events gehen (nur mit Login)
+  useEffect(() => {
+    if (!sb || !userId) return;
+    let alive = true;
+    friendsGoing().then((f) => alive && setFriends(f)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [sb, userId]);
+
   const toast = useCallback((m: string) => {
     setMsg(m);
     window.setTimeout(() => setMsg((cur) => (cur === m ? null : cur)), 2600);
@@ -152,7 +166,7 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
 
   const value = useMemo<Ctx>(
     () => ({
-      lang, t, userId, isAdmin, favs, going, follows, prefs, ready, toast, push, setPush,
+      lang, t, userId, isAdmin, favs, going, follows, friends, prefs, ready, toast, push, setPush,
       toggleFav: (id) => {
         flip(favs, setFavs, "ze-favs", "favorites", "event_id", id);
       },
@@ -176,7 +190,7 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
         if (sb && userId) sb.from("profiles").update({ prefs: p }).eq("id", userId).then(() => {});
       },
     }),
-    [lang, t, userId, isAdmin, favs, going, follows, prefs, ready, toast, flip, sb, push, setPush],
+    [lang, t, userId, isAdmin, favs, going, follows, friends, prefs, ready, toast, flip, sb, push, setPush],
   );
 
   return (

@@ -68,6 +68,22 @@ export default function ProfileView() {
         </div>
       )}
 
+      {hasSupabase && (
+        <>
+          <h3 className="pfH">{de ? "Freunde & Crews" : "Friends & crews"}</h3>
+          <div className="pfList">
+            <Link href="/freunde">
+              <span><b>{de ? "Freunde" : "Friends"}</b><small>{de ? "Einladen und sehen, wohin sie gehen" : "Invite them and see where they go"}</small></span>
+              <Chev />
+            </Link>
+            <Link href="/crews">
+              <span><b>Crews</b><small>{de ? "Zusammen planen und abstimmen, wer mitkommt" : "Plan together and vote on who’s in"}</small></span>
+              <Chev />
+            </Link>
+          </div>
+        </>
+      )}
+
       <h3 className="pfH">{de ? "Einstellungen" : "Settings"}</h3>
       <div className="pfList">
         <button onClick={() => setOnb(true)}>

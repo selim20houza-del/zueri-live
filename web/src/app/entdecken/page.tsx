@@ -5,7 +5,7 @@ import { CATEGORIES, type Category } from "@/lib/types";
 
 export const metadata = { title: "Entdecken · Place to be" };
 
-const DAYS: Day[] = ["fy", "all", "night", "0", "1", "we", "fav"];
+const DAYS: Day[] = ["live", "fy", "all", "night", "0", "1", "we", "fav"];
 
 // Liste und Karte mit Filtern. Die Startseite verlinkt hierher, z. B. /entdecken?kat=party
 export default async function Discover({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
