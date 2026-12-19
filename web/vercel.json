@@ -3,6 +3,7 @@
   "regions": ["dub1"],
   "crons": [
     { "path": "/api/push/send", "schedule": "7 17 * * *" },
+    { "path": "/api/push/remind", "schedule": "13 8 * * *" },
     { "path": "/api/office/round", "schedule": "41 5 * * *" }
   ]
 }

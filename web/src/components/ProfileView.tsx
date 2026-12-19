@@ -6,6 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { hasSupabase } from "@/lib/supabase/env";
 import { Chev, UserI } from "./Icons";
 import Onboarding from "./Onboarding";
+import { PastToRate } from "./Social";
 import { useApp } from "./Providers";
 
 /** Profil-Seite: Konto, eigene Zahlen, Einstellungen und Links für Veranstalter und Team */
@@ -67,6 +68,8 @@ export default function ProfileView() {
           <Link href="/login" className="act pri">{t.login}</Link>
         </div>
       )}
+
+      <PastToRate />
 
       <h3 className="pfH">{de ? "Einstellungen" : "Settings"}</h3>
       <div className="pfList">

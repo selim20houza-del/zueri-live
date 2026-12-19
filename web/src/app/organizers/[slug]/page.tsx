@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Profile, { igUrl } from "@/components/Profile";
+import { OrganizerRating } from "@/components/Social";
 import { getOrganizer } from "@/lib/data";
 import { dict, tl } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -16,6 +17,7 @@ export default async function OrganizerPage(props: PageProps<"/organizers/[slug]
       lang={lang}
       name={o.name}
       subtitle={t.organizer}
+      extra={<OrganizerRating slug={o.slug} />}
       about={tl(o.about, lang)}
       round={false}
       target={"org:" + o.slug}

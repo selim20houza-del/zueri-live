@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { dict, type Dict } from "@/lib/i18n";
-import { pushDisable, pushEnable, pushInit, pushSync, type PushState } from "@/lib/push";
+import { pushDisable, pushEnable, pushInit, pushRemindSync, pushSync, type PushState } from "@/lib/push";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Category, Lang } from "@/lib/types";
 
@@ -77,6 +77,12 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
     if (!sb || !ready || push !== "on") return;
     pushSync(sb, [...follows], lang).catch(() => {});
   }, [sb, ready, push, follows, lang]);
+
+  // Gemerkte Events und Zusagen melden: am Morgen des Event-Tags kommt eine Erinnerung
+  useEffect(() => {
+    if (!sb || !ready || push !== "on") return;
+    pushRemindSync(sb, [...new Set([...going, ...favs])]).catch(() => {});
+  }, [sb, ready, push, going, favs]);
 
   useEffect(() => {
     let alive = true;
@@ -159,6 +165,12 @@ export function Providers({ lang, userId, isAdmin, children }: { lang: Lang; use
       toggleGoing: (id) => {
         const on = flip(going, setGoing, "ze-going", "attendances", "event_id", id);
         if (on && !favs.has(id)) flip(favs, setFavs, "ze-favs", "favorites", "event_id", id);
+        // Beim ersten «Ich gehe hin» einmal fragen, ob wir am Event-Tag erinnern dürfen
+        if (on && push === "off" && !load<boolean>("ze-remind-asked", false)) {
+          store("ze-remind-asked", true);
+          setPush(true);
+          return;
+        }
         toast(on ? (lang === "de" ? "Super, viel Spass!" : "Great, have fun!") : lang === "de" ? "Nicht mehr dabei" : "No longer going");
       },
       toggleFollow: (target) => {

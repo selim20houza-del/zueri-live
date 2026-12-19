@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ageFit, hotScore, isLegend, matchScore } from "@/lib/hot";
 import { CAT_COLOR, tl } from "@/lib/i18n";
-import { dateShort, dayLabel, dayShort, dayOffset, timeOf, weekday } from "@/lib/time";
+import { dateShort, dayLabel, dayShort, dayOffset, isLiveNow, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
 import { FlyerThumb } from "./Flyer";
@@ -17,7 +17,7 @@ import { useApp } from "./Providers";
 
 const EventMap = dynamic(() => import("./EventMap"), { ssr: false });
 
-export type Day = "fy" | "all" | "night" | "0" | "1" | "we" | "fav";
+export type Day = "fy" | "all" | "live" | "night" | "0" | "1" | "we" | "fav";
 /** Start-Filter aus dem Link der Startseite (z. B. /entdecken?kat=party) */
 export type Initial = { day?: Day; cat?: Category; hot?: boolean; free?: boolean; q?: string; view?: "list" | "map" };
 
@@ -84,6 +84,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
       const dayOk =
         curDay === "all" ||
         (curDay === "fy" && forYou(e)) ||
+        (curDay === "live" && isLiveNow(e.startsAt, e.endsAt)) ||
         (curDay === "night" && o === 0 && timeOf(e.startsAt) >= "18:00") ||
         (curDay === "0" && o === 0) ||
         (curDay === "1" && o === 1) ||
@@ -127,7 +128,9 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
     return n;
   };
 
-  const DAYS: [Day, string][] = [["fy", t.fy], ["all", t.all], ["night", t.night], ["0", t.today], ["1", t.tom], ["we", t.we], ["fav", t.fav]];
+  // «Jetzt live» nur zeigen, wenn gerade etwas läuft (oder der Filter schon gewählt ist)
+  const liveCount = events.filter((e) => !e.cancelled && isLiveNow(e.startsAt, e.endsAt)).length;
+  const DAYS: [Day, string][] = [["fy", t.fy], ["all", t.all], ...(liveCount || curDay === "live" ? [["live", t.liveNow] as [Day, string]] : []), ["night", t.night], ["0", t.today], ["1", t.tom], ["we", t.we], ["fav", t.fav]];
   const selEvent = events.find((e) => e.id === sel);
 
   return (
@@ -145,6 +148,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
               <button key={k} className="chip" aria-pressed={curDay === k} onClick={() => setDay(k)}>
                 {k === "fy" && <Star />}
                 {k === "fav" && <Heart size={16} />}
+                {k === "live" && <span className="liveDot" aria-hidden="true" />}
                 {n}
               </button>
             ))}
@@ -214,6 +218,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
                     <div>
                     <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
                     {e.cancelled && <b className="flag off">{t.cancelled}</b>}
+                    {!e.cancelled && isLiveNow(e.startsAt, e.endsAt) && <b className="flag live"><span className="liveDot" aria-hidden="true" />{t.liveTag}</b>}
                     {!e.cancelled && e.changeNote && <b className="flag chg">{t.changed}: {e.changeNote}</b>}
                     <div className="t">{tl(e.title, lang)}</div>
                     <div className="meta">{e.venue.name} · {e.venue.district}</div>

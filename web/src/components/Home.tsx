@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { hotScore, isLegend } from "@/lib/hot";
 import { CAT_COLOR, tl } from "@/lib/i18n";
-import { dayOffset, dayShort, timeOf, weekday } from "@/lib/time";
+import { dayOffset, dayShort, isLiveNow, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
 import { Heart, MapI, Search, Star } from "./Icons";
@@ -43,6 +43,7 @@ export default function Home({ events, demo }: { events: EventItem[]; demo: bool
     const list = live.filter((e) => e.category === c && dayOffset(e.startsAt) < 7);
     return { count: list.length };
   };
+  const liveNow = live.filter((e) => isLiveNow(e.startsAt, e.endsAt));
   const saved = events.filter((e) => favs.has(e.id) || going.has(e.id)).length;
   const hotCount = live.filter((e) => dayOffset(e.startsAt) < 7).length;
   const free = live.filter((e) => e.isFree).length;
@@ -84,6 +85,17 @@ export default function Home({ events, demo }: { events: EventItem[]; demo: bool
               ))}
             </div>
           </section>
+        )}
+
+        {liveNow.length > 0 && (
+          <Link href="/entdecken?tag=live" className="liveBar">
+            <span className="liveDot" aria-hidden="true" />
+            <b>{t.liveNow}</b>
+            <span className="meta">
+              {liveNow.length === 1 ? tl(liveNow[0].title, lang) : `${liveNow.length} Events`} · {liveNow[0].venue.name}{liveNow.length > 1 ? " …" : ""}
+            </span>
+            <span className="wMore">→</span>
+          </Link>
         )}
 
         <h3 className="hSec">{de ? "Worauf hast du Lust?" : "What are you into?"}</h3>

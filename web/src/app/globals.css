@@ -360,3 +360,45 @@ a.pp:hover { border-color: var(--c); }
 .pfSw[data-on="1"] { background: var(--zh); }
 .pfSw[data-on="1"]::after { transform: translateX(18px); background: var(--on); }
 .pfOut { width: 100%; margin-top: 24px; color: var(--party); }
+
+/* Jetzt live (Idee von Mapin) */
+.liveDot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff2e4d; box-shadow: 0 0 0 0 rgba(255, 46, 77, 0.7); animation: livePulse 1.6s infinite; flex: none; }
+@keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(255, 46, 77, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(255, 46, 77, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 46, 77, 0); } }
+@media (prefers-reduced-motion: reduce) { .liveDot { animation: none; } }
+.chip .liveDot { margin-right: 2px; }
+.flag.live { background: #ff2e4d; color: #fff; display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; vertical-align: 1px; }
+.flag.live .liveDot { background: #fff; width: 6px; height: 6px; }
+.banner.live { background: #ff2e4d; color: #fff; }
+.banner.live b { display: flex; align-items: center; gap: 8px; }
+.banner.live .liveDot { background: #fff; }
+.liveBar { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid #ff2e4d55; border-radius: 16px; padding: 12px 14px; margin: 0 0 18px; text-decoration: none; }
+.liveBar b { flex: none; }
+.liveBar .meta { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Kommentare */
+.cms { display: grid; gap: 12px; margin-bottom: 12px; }
+.cm { display: flex; gap: 10px; align-items: flex-start; }
+.cm .av { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.cm b { font-size: 14px; }
+.cm small { color: var(--mut); font-size: 12px; }
+.cm p { margin: 2px 0 0; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmForm { display: grid; gap: 8px; }
+.cmForm input, .cmForm textarea { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid #2a2a30; background: var(--card); color: var(--ink); width: 100%; resize: vertical; }
+.cmRow { display: flex; gap: 8px; align-items: stretch; }
+.cmRow textarea { flex: 1; min-height: 50px; }
+.cmRow .act { flex: none; }
+.cmRow .act:disabled { opacity: 0.5; }
+.cmLogin { margin-top: 4px; }
+
+/* Bewertungen */
+.stars { display: inline-flex; gap: 2px; line-height: 1; }
+.stars > * { color: #3a3a42; background: none; border: 0; padding: 2px; cursor: default; }
+.stars button { cursor: pointer; min-width: 36px; min-height: 36px; }
+.stars [data-on="1"] { color: var(--zh); }
+.rateBox { background: var(--card); border-radius: 14px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+.rateAvg { display: flex; align-items: center; gap: 8px; }
+.rateAvg b { font-size: 22px; }
+.rateAvg small, .rateMine small { color: var(--mut); font-size: 13px; }
+.rateMine { display: grid; gap: 2px; }
+.orgRate { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; }
+.orgRate small { color: var(--mut); }

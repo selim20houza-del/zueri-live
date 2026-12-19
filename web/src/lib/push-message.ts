@@ -1,4 +1,4 @@
-import { dateShort } from "./time";
+import { dateShort, timeOf } from "./time";
 import type { Lang } from "./types";
 
 export type PushHit = { id: string; title_de: string; title_en: string; starts_at: string; venue: string; who: string };
@@ -21,5 +21,21 @@ export function pushMessage(lang: Lang, total: number, events: PushHit[]) {
     body: total > 3 ? list + (de ? `\n… und ${total - 3} weitere` : `\n… and ${total - 3} more`) : list,
     url: "/",
     tag: "new-events",
+  };
+}
+
+/** Erinnerung am Morgen des Event-Tags (gemerkt oder «Ich gehe hin») */
+export function remindMessage(lang: Lang, total: number, events: PushHit[]) {
+  const de = lang === "de";
+  const title = (e: PushHit) => (de ? e.title_de : e.title_en || e.title_de);
+  const line = (e: PushHit) => `${title(e)} · ${timeOf(e.starts_at)}${de ? " Uhr" : ""} · ${e.venue}`;
+  if (total === 1) {
+    return { title: de ? "Heute steht an" : "Today", body: line(events[0]), url: `/events/${events[0].id}`, tag: `remind-${events[0].id}` };
+  }
+  return {
+    title: de ? `Heute: ${total} Events auf deiner Liste` : `Today: ${total} events on your list`,
+    body: events.slice(0, 3).map(line).join("\n") + (total > 3 ? (de ? `\n… und ${total - 3} weitere` : `\n… and ${total - 3} more`) : ""),
+    url: "/entdecken?tag=fav",
+    tag: "remind-today",
   };
 }

@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
 import { HotBlock } from "@/components/Hot";
 import { FlyerHead } from "@/components/Flyer";
+import { Comments, Rating } from "@/components/Social";
 import { Bus, Chev, Clock, Pin, Ticket } from "@/components/Icons";
 import { getEvent } from "@/lib/data";
 import { CAT_COLOR, dict, tl } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
-import { dateLong, timeOf, weekday } from "@/lib/time";
+import { dateLong, isLiveNow, timeOf, weekday } from "@/lib/time";
 
 export async function generateMetadata(props: PageProps<"/events/[id]">): Promise<Metadata> {
   const { id } = await props.params;
@@ -38,6 +39,9 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
       </FlyerHead>
       <div className="dbody">
         {e.cancelled && <div className="banner off"><b>{t.cancelled}</b>{t.cancelledS}</div>}
+        {!e.cancelled && isLiveNow(e.startsAt, e.endsAt) && (
+          <div className="banner live"><b><span className="liveDot" aria-hidden="true" />{t.liveBan}</b>{t.liveBanS}</div>
+        )}
         {!e.cancelled && e.changeNote && <div className="banner chg"><b>{t.changed}</b>{e.changeNote}</div>}
         <h2>{tl(e.title, lang)}</h2>
         <div className="facts">
@@ -92,6 +96,9 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
             </div>
           </>
         )}
+
+        <Rating eventId={e.id} startsAt={e.startsAt} />
+        <Comments eventId={e.id} />
 
         <EventButtons event={e} />
       </div>
