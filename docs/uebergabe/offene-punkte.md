@@ -14,7 +14,7 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 - Nach dem Merge: Migrationen `0015_social.sql` und `0016_friends.sql` in Supabase einspielen. Vorher bleiben Kommentare, Bewertungen und Freunde unsichtbar, der Rest funktioniert.
 - Noch offen, Entscheid Gründer: Instagram verknüpfen, Tickets direkt in der App kaufen.
 
-## Gäste-Fotos, Kalender, Veranstalter-Konto, Wochen-Tipp (19. Dez., PR 23)
+## Gäste-Fotos, Kalender, Veranstalter-Konto, Wochen-Tipp (19. Dez., PR 24)
 - Gebaut auf PR 22 (zuerst PR 22 mergen). Details in [technik.md](technik.md).
 - Nach dem Merge: Migration `0017_fotos_veranstalter_tipp.sql` einspielen (nach `0015` und `0016`). Vorher bleiben Gäste-Fotos, Veranstalter-Konten und der Wochen-Tipp unsichtbar bzw. tun nichts; «In Kalender speichern» geht sofort.
 - Ideen für später: Videos von Gästen, Veranstalter bekommen eine E-Mail bei Freigabe, Wochen-Tipp-Link auf der Startseite.
