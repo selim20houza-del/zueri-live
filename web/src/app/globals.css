@@ -378,3 +378,39 @@ a.pp:hover { border-color: var(--c); }
 .liveBar .wMore { color: #ff2e4d; font-weight: 700; }
 .pin.live { animation: livePulse 1.6s infinite; border-color: #ff2e4d; }
 @media (prefers-reduced-motion: reduce) { .liveDot, .pin.live { animation: none; } }
+
+/* Freunde und Crews */
+.so h2 { margin-bottom: 4px; }
+.soSub { color: var(--mut); margin: 0 0 18px; }
+.soHint { color: var(--mut); font-size: 14px; margin: 0 0 10px; }
+.soPriv { color: var(--mut); font-size: 13px; margin: 18px 0 0; }
+.soLogin { margin-top: 8px; }
+.soLogin small { color: var(--mut); }
+.soName { margin-bottom: 6px; }
+.soShare { background: var(--card); border-radius: 16px; padding: 14px; display: grid; gap: 12px; }
+.soShare code { font-size: 13px; color: var(--zh); overflow-wrap: anywhere; }
+.soShareBtns { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; }
+.soShareBtns .act { height: 44px; font-size: 14px; padding: 0 8px; }
+.soPerson { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 10px; }
+.soPerson i { width: 32px; height: 32px; border-radius: 50%; background: var(--card2); color: var(--zh); display: grid; place-items: center; font: 800 15px/1 var(--display); font-style: normal; flex: none; }
+.soRemove { color: var(--mut); }
+.soMembers { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 6px 0 4px; font-weight: 600; font-size: 14px; }
+.soPlans { display: grid; gap: 10px; }
+.soPlan { background: var(--card); border-radius: 16px; padding: 14px; display: grid; gap: 10px; border-left: 4px solid var(--c); }
+.soPlanEv { display: grid; gap: 2px; text-decoration: none; color: var(--ink); }
+.soPlanEv .tag { color: var(--c); font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.soPlanEv .tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.soPlanEv small { color: var(--mut); }
+.soCount { font-size: 14px; color: var(--mut); }
+.soCount b { color: var(--ink); }
+.soVote { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.soVote .chip { height: 36px; }
+.soVote .chip[data-v="ja"][aria-pressed="true"] { background: var(--run); border-color: var(--run); color: #000; }
+.soVote .chip[data-v="vielleicht"][aria-pressed="true"] { background: var(--shop); border-color: var(--shop); color: #000; }
+.soVote .soRemove { margin-left: auto; font-size: 16px; padding: 6px 8px; }
+.soFind { margin-top: 12px; }
+.soPlanWith { display: grid; gap: 8px; }
+.soPlanWith > .act { width: 100%; }
+.soPick > button, .soPick > a { cursor: pointer; }
+.soFriends b { color: var(--zh); }
+.frGo { color: var(--zh); }

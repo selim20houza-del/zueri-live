@@ -15,6 +15,9 @@ export default function LoginPage() {
     const sb = supabaseBrowser();
     if (!sb) return setState("error");
     setState("sending");
+    // Von einer Einladung gekommen? Nach dem Login dorthin zurück (siehe auth/callback)
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next && /^\/(f|c)\/[a-z0-9]{6,16}$/.test(next)) document.cookie = `next=${next}; path=/; max-age=3600; samesite=lax`;
     const { error } = await sb.auth.signInWithOtp({
       email,
       options: { emailRedirectTo: `${window.location.origin}/auth/callback` },

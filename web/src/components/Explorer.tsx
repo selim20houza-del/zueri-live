@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ageFit, hotScore, isLegend, matchScore } from "@/lib/hot";
 import { isLive, useNow } from "@/lib/live";
+import { friendLine } from "@/lib/friends";
 import { CAT_COLOR, tl } from "@/lib/i18n";
 import { dateShort, dayLabel, dayShort, dayOffset, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
@@ -25,7 +26,7 @@ export type Initial = { day?: Day; cat?: Category; hot?: boolean; free?: boolean
 export default function Explorer({ events, demo, initial = {} }: { events: EventItem[]; demo: boolean; initial?: Initial }) {
   const app = useApp();
   const router = useRouter();
-  const { t, lang, prefs, favs, going, follows } = app;
+  const { t, lang, prefs, favs, going, follows, friends } = app;
   // Mit Kategorie oder Suche von der Startseite: alle Tage zeigen, nicht nur «Für dich»
   const [day, setDay] = useState<Day | null>(initial.day ?? (initial.cat || initial.q || initial.free ? "all" : null));
   const [cats, setCats] = useState<Set<Category>>(new Set(initial.cat ? [initial.cat] : []));
@@ -71,7 +72,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
     return n;
   };
   const forYou = (e: EventItem) => {
-    if (going.has(e.id) || followedIn(e).length) return true;
+    if (going.has(e.id) || followedIn(e).length || friends[e.id]) return true;
     if (!prefs) return true;
     if (ageFit(e, prefs.age) === "no") return false;
     if (prefs.cats.length && !prefs.cats.includes(e.category)) return false;
@@ -117,7 +118,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, prefs, now]);
+  }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, friends, prefs, now]);
   const liveCount = useMemo(() => events.filter((e) => isLive(e, now)).length, [events, now]);
 
   const active = free || hot || (curDay !== "all" && curDay !== "fy") || cats.size > 0 || genres.size > 0 || q.trim() !== "";
@@ -233,6 +234,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
                       {e.going + (going.has(e.id) ? 1 : 0)} {t.going}
                       {fol.length > 0 && <> · <b>{t.youFollow} {fol.join(", ")}</b></>}
                       {going.has(e.id) && <> · <b>{t.youGo}</b></>}
+                      {friends[e.id]?.length > 0 && <> · <b className="frGo">{friendLine(friends[e.id], lang)}</b></>}
                     </div>
                     </div>
                     <FlyerThumb src={e.flyerUrl} />

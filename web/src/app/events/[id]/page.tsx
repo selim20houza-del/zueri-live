@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
 import LiveBadge from "@/components/LiveBadge";
+import { FriendsAtEvent, PlanWithCrew } from "@/components/Social";
 import { HotBlock } from "@/components/Hot";
 import { FlyerHead } from "@/components/Flyer";
 import { Bus, Chev, Clock, Pin, Ticket } from "@/components/Icons";
@@ -54,6 +55,8 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
             </a>
           )}
           <GoingBlock event={e} />
+          <FriendsAtEvent eventId={e.id} />
+          <PlanWithCrew eventId={e.id} />
         </div>
         <HotBlock event={e} />
         <p style={{ margin: 0 }}>{tl(e.description, lang)}</p>
