@@ -37,7 +37,7 @@ Kategorie `run` heisst in der App seit 18. Dez. «Community Activities»: Runnin
 - `events.flyer_url`: direkter https-Link auf das Flyer-Bild (jpg, png, webp). `events.flyer_source`: Seite, auf der der Flyer steht. Die App zeigt «Flyer: <Seite>» als Quelle.
 - Nur offizielle Flyer nehmen: Website des Veranstalters oder Clubs, offizielle Ticketseite (z. B. Eventfrog, Petzi, Resident Advisor). Am einfachsten das Vorschaubild der Seite (`og:image`).
 - Keine Instagram- oder Facebook-Bildlinks (`cdninstagram.com`, `fbcdn.net`): sie laufen nach kurzer Zeit ab. Keine Bilder aus Google-Bildersuche, von Fotografen oder Fan-Seiten.
-- Bilder werden nicht kopiert, sondern direkt von der Quelle geladen. Lädt ein Bild nicht, zeigt die App einfach den farbigen Kopf wie bisher.
+- Bilder werden nicht kopiert, sondern direkt von der Quelle geladen. Ausnahme: Flyer, die der Gründer oder ein Veranstalter in der App hochlädt, liegen im Supabase-Speicher `flyers` (Links mit `/storage/v1/object/public/flyers/`). Diese nie überschreiben. Lädt ein Bild nicht, zeigt die App einfach den farbigen Kopf wie bisher.
 - Wenn ein Veranstalter das nicht möchte: Flyer im Admin-Bereich entfernen (Feld leer speichern).
 - Einen Flyer, den der Gründer oder ein Veranstalter selbst gesetzt hat, nicht überschreiben.
 

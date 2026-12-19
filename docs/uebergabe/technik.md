@@ -36,8 +36,9 @@ Tempo: Die Server-Funktionen laufen in Dublin (`"regions": ["dub1"]` in `web/ver
 | 0011_push.sql | Push-Benachrichtigungen: `events.published_at`, Tabelle `push_subscriptions`, Funktionen `push_subscribe`, `push_unsubscribe`, `push_batch` | ja (17. Dez.) |
 | 0012_office.sql | Digitales Büro: Tabelle `office_rounds` (Berichte der KI-Mitarbeiterinnen, nur Admins lesen) | ja (17. Dez.) |
 | 0013_office_tasks.sql | Büro-«Korb»: Tabelle `office_tasks` (Aufgaben für den Gründer; Admins lesen und haken ab) | ja (17. Dez.) |
+| 0014_flyer_storage.sql | Bildspeicher `flyers` (Supabase Storage, öffentlich lesbar, max. 3 MB, JPG/PNG/WebP) fürs Flyer-Hochladen | ja (19. Dez.) |
 
-Nächste Migration: `0014_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+Nächste Migration: `0015_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).

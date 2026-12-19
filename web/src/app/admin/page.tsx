@@ -5,6 +5,7 @@ import { getLang } from "@/lib/lang";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
 import { dateShort, timeOf } from "@/lib/time";
 import type { Category } from "@/lib/types";
+import FlyerField from "@/components/FlyerField";
 import SetPassword from "./SetPassword";
 import { approveSubmission, rejectSubmission, setCrowdActual, setFlyer, setPull, unpublishEvent } from "./actions";
 
@@ -79,11 +80,7 @@ export default async function AdminPage() {
                   <label>Beschreibung Deutsch<textarea name="desc_de" defaultValue={s.description} /></label>
                   <label>Beschreibung Englisch<textarea name="desc_en" /></label>
                   <label>Preis Englisch <small>falls anders, z. B. „Free“</small><input name="price_en" /></label>
-                  <label>Flyer-Link <small>leer lassen = kein Flyer</small><input name="flyer_url" type="url" defaultValue={s.flyer_url ?? ""} placeholder="https://" /></label>
-                  {s.flyer_url && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={s.flyer_url} alt="Flyer-Vorschau" referrerPolicy="no-referrer" style={{ maxWidth: 160, borderRadius: 8 }} />
-                  )}
+                  <FlyerField label="Flyer" hint="leer lassen = kein Flyer" defaultValue={s.flyer_url ?? ""} />
                   <div className="two">
                     <label>Andrang (Hot-Ranking)
                       <select name="crowd" defaultValue="">
@@ -122,8 +119,8 @@ export default async function AdminPage() {
                 <summary className="linkbtn" style={{ cursor: "pointer" }}>{e.flyer_url ? "Flyer ändern" : "Flyer hinzufügen"}</summary>
                 <form action={setFlyer} className="form" style={{ marginTop: 6 }}>
                   <input type="hidden" name="id" value={e.id} />
-                  <label>Flyer-Link <small>leer = entfernen</small><input name="flyer_url" type="url" defaultValue={e.flyer_url ?? ""} placeholder="https://" /></label>
-                  <label>Quelle <small>Seite, wo der Flyer steht</small><input name="flyer_source" type="url" defaultValue={e.flyer_source ?? ""} placeholder="https://" /></label>
+                  <FlyerField label="Flyer" hint="leer = entfernen" defaultValue={e.flyer_url ?? ""} />
+                  <label>Quelle <small>Seite, wo der Flyer steht (bei eigenem Bild leer lassen)</small><input name="flyer_source" type="url" defaultValue={e.flyer_source ?? ""} placeholder="https://" /></label>
                   <button className="act">Speichern</button>
                 </form>
               </details>
