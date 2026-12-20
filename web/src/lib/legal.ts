@@ -12,7 +12,7 @@ export const LEGAL = {
   street: "[Strasse Nr.]",
   city: "[PLZ Ort]",
   country: "Schweiz",
-  email: "[kontakt@beispiel.ch]",
+  email: "hallo@placetobezh.ch",
   /** Nur bei Firma im Handelsregister: UID (CHE-xxx.xxx.xxx), sonst leer lassen */
   uid: "",
   /** Mindestalter für ein Konto */

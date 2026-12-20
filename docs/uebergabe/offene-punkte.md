@@ -31,6 +31,6 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 
 ## Rechtliches (PR «Impressum, Datenschutz, Nutzungsbedingungen», 20. Dez.)
 - Seiten `/impressum`, `/datenschutz`, `/nutzungsbedingungen`. Alle Angaben zum Betreiber stehen in `web/src/lib/legal.ts`.
-- **Vor dem Merge** dort Name, Adresse und E-Mail eintragen (E-Mail und Domain werden noch eingerichtet). Mindestalter fürs Konto: 16 (Vorschlag).
+- E-Mail: hallo@placetobezh.ch (Infomaniak). **Vor dem Merge** dort noch Name und Adresse eintragen. Mindestalter fürs Konto: 16 (Vorschlag).
 - Nach dem Merge von PR 22: beim Hochladen von Gäste-Fotos/-Videos einen Haken «Personen auf dem Bild sind einverstanden» ergänzen (Link auf `/nutzungsbedingungen`).
 - Die Texte sind eine Vorlage und keine Rechtsberatung.
