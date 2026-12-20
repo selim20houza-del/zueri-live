@@ -1,7 +1,6 @@
 "use server";
 import { revalidatePath, updateTag } from "next/cache";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
-import { supabaseService } from "@/lib/supabase/service";
 import { addDays, zurichDateTime } from "@/lib/time";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -148,24 +147,6 @@ export async function setFlyer(f: FormData) {
   revalidatePath("/admin");
   revalidatePath("/");
   updateTag("events");
-}
-
-/** Gäste-Foto freigeben: erscheint danach beim Event */
-export async function approvePhoto(f: FormData) {
-  const sb = await adminClient();
-  const { error } = await sb.from("event_photos").update({ status: "approved", reviewed_at: new Date().toISOString() }).eq("id", str(f, "id"));
-  if (error) throw error;
-  revalidatePath("/admin");
-}
-
-/** Gäste-Foto ablehnen: Eintrag und Bilddatei werden gelöscht */
-export async function rejectPhoto(f: FormData) {
-  const sb = await adminClient();
-  const { data, error } = await sb.from("event_photos").delete().eq("id", str(f, "id")).select("path");
-  if (error) throw error;
-  const paths = (data ?? []).map((r: { path: string }) => r.path);
-  if (paths.length) await supabaseService()?.storage.from("guest-photos").remove(paths);
-  revalidatePath("/admin");
 }
 
 /** Veranstalter-Konto freigeben: mit bestehendem Veranstalter verknüpfen oder neuen anlegen */

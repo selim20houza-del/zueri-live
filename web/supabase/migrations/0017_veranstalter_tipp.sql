@@ -1,46 +1,11 @@
 -- Neue Funktionen (19. Dez. 2026):
--- 1. Gäste-Fotos: Wer ein Event besucht hat, lädt Fotos hoch. Sichtbar erst nach Freigabe durch einen Admin.
--- 2. Veranstalter-Konto: Clubs und Labels beantragen ein Konto. Nach Freigabe tragen sie eigene Events ein
+-- (Gäste-Fotos und -Videos kommen aus 0016_gaeste.sql.)
+-- 1. Veranstalter-Konto: Clubs und Labels beantragen ein Konto. Nach Freigabe tragen sie eigene Events ein
 --    (die weiterhin vom Admin geprüft werden), ändern Flyer und Profiltext ihrer eigenen Events.
--- 3. Wochen-Tipp: Am Donnerstag eine Push-Nachricht mit den 5 heissesten Partys fürs Wochenende.
+-- 2. Wochen-Tipp: Am Donnerstag eine Push-Nachricht mit den 5 heissesten Partys fürs Wochenende.
 -- («In Kalender speichern» braucht keine Datenbank.)
 
--- 1. Gäste-Fotos ------------------------------------------------------------------------
-
--- Bildspeicher. Hochladen nur über den Server der App (geheimer Schlüssel, prüft Login, Grösse, Bildtyp
--- und ob das Event schon begonnen hat). Die Dateinamen sind zufällig; in der App gezeigt werden nur freigegebene.
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('guest-photos', 'guest-photos', true, 3145728, array['image/jpeg', 'image/png', 'image/webp'])
-on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
-
-create table if not exists event_photos (
-  id uuid primary key default gen_random_uuid(),
-  event_id text not null references events on delete cascade,
-  user_id uuid not null references auth.users on delete cascade,
-  -- Pfad im Bildspeicher guest-photos
-  path text not null unique check (path ~ '^[a-z0-9/._-]{1,200}$'),
-  name text check (name is null or length(btrim(name)) between 1 and 40),
-  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
-  created_at timestamptz not null default now(),
-  reviewed_at timestamptz
-);
-create index if not exists event_photos_event_idx on event_photos (event_id, status, created_at);
-create index if not exists event_photos_pending_idx on event_photos (created_at) where status = 'pending';
-alter table event_photos enable row level security;
-
--- Alle sehen freigegebene Fotos, man selbst sieht auch die eigenen wartenden, Admins alles.
--- Einfügen nur über den Server (keine insert-Regel).
-drop policy if exists "read photos" on event_photos;
-create policy "read photos" on event_photos for select
-  using (status = 'approved' or user_id = (select auth.uid()) or (select private.is_admin()));
-drop policy if exists "delete own photos" on event_photos;
-create policy "delete own photos" on event_photos for delete to authenticated
-  using (user_id = (select auth.uid()) or (select private.is_admin()));
-drop policy if exists "admin photos" on event_photos;
-create policy "admin photos" on event_photos for update to authenticated
-  using ((select private.is_admin())) with check ((select private.is_admin()));
-
--- 2. Veranstalter-Konto -----------------------------------------------------------------
+-- 1. Veranstalter-Konto -----------------------------------------------------------------
 
 create table if not exists organizer_accounts (
   id uuid primary key default gen_random_uuid(),
@@ -127,7 +92,7 @@ end $$;
 revoke all on function public.organizer_update_profile(text, text, text, text, text) from public, anon;
 grant execute on function public.organizer_update_profile(text, text, text, text, text) to authenticated;
 
--- 3. Wochen-Tipp ------------------------------------------------------------------------
+-- 2. Wochen-Tipp ------------------------------------------------------------------------
 
 -- Wer Benachrichtigungen an hat, bekommt den Wochen-Tipp (abschaltbar im Profil)
 alter table push_subscriptions add column if not exists tipp boolean not null default true;

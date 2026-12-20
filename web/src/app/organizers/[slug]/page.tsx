@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Profile, { igUrl } from "@/components/Profile";
-import { OrganizerRating } from "@/components/Social";
+import { OrganizerRating } from "@/components/Feedback";
 import { getOrganizer } from "@/lib/data";
 import { dict, tl } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";

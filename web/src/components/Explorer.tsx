@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ageFit, hotScore, isLegend, matchScore } from "@/lib/hot";
+import { isLive, useNow } from "@/lib/live";
+import { friendLine } from "@/lib/friends";
 import { CAT_COLOR, tl } from "@/lib/i18n";
-import { dateShort, dayLabel, dayShort, dayOffset, isLiveNow, timeOf, weekday } from "@/lib/time";
+import { dateShort, dayLabel, dayShort, dayOffset, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
 import { FlyerThumb } from "./Flyer";
@@ -13,19 +15,18 @@ import { HotLine } from "./Hot";
 import { NAV_EVENT, type NavWish } from "./BottomNav";
 import { Flame, Heart, Search, Star, X } from "./Icons";
 import Onboarding from "./Onboarding";
-import { namesLine } from "./Friends";
 import { useApp } from "./Providers";
 
 const EventMap = dynamic(() => import("./EventMap"), { ssr: false });
 
-export type Day = "fy" | "all" | "live" | "night" | "0" | "1" | "we" | "fav";
+export type Day = "live" | "fy" | "all" | "night" | "0" | "1" | "we" | "fav";
 /** Start-Filter aus dem Link der Startseite (z. B. /entdecken?kat=party) */
 export type Initial = { day?: Day; cat?: Category; hot?: boolean; free?: boolean; q?: string; view?: "list" | "map" };
 
 export default function Explorer({ events, demo, initial = {} }: { events: EventItem[]; demo: boolean; initial?: Initial }) {
   const app = useApp();
   const router = useRouter();
-  const { t, lang, prefs, favs, going, follows, friendsGoing } = app;
+  const { t, lang, prefs, favs, going, follows, friends } = app;
   // Mit Kategorie oder Suche von der Startseite: alle Tage zeigen, nicht nur «Für dich»
   const [day, setDay] = useState<Day | null>(initial.day ?? (initial.cat || initial.q || initial.free ? "all" : null));
   const [cats, setCats] = useState<Set<Category>>(new Set(initial.cat ? [initial.cat] : []));
@@ -36,6 +37,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
   const [view, setView] = useState<"list" | "map">(initial.view ?? "list");
   const [sel, setSel] = useState<string | null>(null);
   const [onb, setOnb] = useState(false);
+  const now = useNow();
 
   // Leiste unten: Liste, Karte oder Gemerkt umschalten, ohne die Seite neu zu laden
   useEffect(() => {
@@ -70,7 +72,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
     return n;
   };
   const forYou = (e: EventItem) => {
-    if (going.has(e.id) || followedIn(e).length || friendsGoing.has(e.id)) return true;
+    if (going.has(e.id) || followedIn(e).length || friends[e.id]) return true;
     if (!prefs) return true;
     if (ageFit(e, prefs.age) === "no") return false;
     if (prefs.cats.length && !prefs.cats.includes(e.category)) return false;
@@ -84,8 +86,8 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
       const wd = weekday(e.startsAt);
       const dayOk =
         curDay === "all" ||
+        (curDay === "live" && isLive(e, now)) ||
         (curDay === "fy" && forYou(e)) ||
-        (curDay === "live" && isLiveNow(e.startsAt, e.endsAt)) ||
         (curDay === "night" && o === 0 && timeOf(e.startsAt) >= "18:00") ||
         (curDay === "0" && o === 0) ||
         (curDay === "1" && o === 1) ||
@@ -111,12 +113,13 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
     }
     if (curDay === "fy" && prefs) {
       // Für dich: pro Tag zuerst, was am besten zu Alter und Geschmack passt
-      const sc = new Map(out.map((e) => [e.id, matchScore(e, prefs.age, prefs.genres) + (going.has(e.id) || followedIn(e).length || friendsGoing.has(e.id) ? 50 : 0)]));
+      const sc = new Map(out.map((e) => [e.id, matchScore(e, prefs.age, prefs.genres) + (going.has(e.id) || followedIn(e).length ? 50 : 0)]));
       return out.sort((a, b) => dayOffset(a.startsAt) - dayOffset(b.startsAt) || sc.get(b.id)! - sc.get(a.id)! || a.startsAt.localeCompare(b.startsAt));
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, prefs, friendsGoing]);
+  }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, friends, prefs, now]);
+  const liveCount = useMemo(() => events.filter((e) => isLive(e, now)).length, [events, now]);
 
   const active = free || hot || (curDay !== "all" && curDay !== "fy") || cats.size > 0 || genres.size > 0 || q.trim() !== "";
   const reset = () => {
@@ -129,9 +132,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
     return n;
   };
 
-  // «Jetzt live» nur zeigen, wenn gerade etwas läuft (oder der Filter schon gewählt ist)
-  const liveCount = events.filter((e) => !e.cancelled && isLiveNow(e.startsAt, e.endsAt)).length;
-  const DAYS: [Day, string][] = [["fy", t.fy], ["all", t.all], ...(liveCount || curDay === "live" ? [["live", t.liveNow] as [Day, string]] : []), ["night", t.night], ["0", t.today], ["1", t.tom], ["we", t.we], ["fav", t.fav]];
+  const DAYS: [Day, string][] = [["fy", t.fy], ["all", t.all], ["night", t.night], ["0", t.today], ["1", t.tom], ["we", t.we], ["fav", t.fav]];
   const selEvent = events.find((e) => e.id === sel);
 
   return (
@@ -145,11 +146,15 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
         <div className="filters">
           <div className="row" role="group">
             <button className="chip hotc" aria-pressed={hot} onClick={() => setHot(!hot)}><Flame size={16} />{t.hotRank}</button>
+            {(liveCount > 0 || curDay === "live") && (
+              <button className="chip livec" aria-pressed={curDay === "live"} onClick={() => setDay(curDay === "live" ? null : "live")}>
+                <span className="liveDot" aria-hidden="true" />{t.live}{liveCount > 0 && <small>{liveCount}</small>}
+              </button>
+            )}
             {DAYS.map(([k, n]) => (
               <button key={k} className="chip" aria-pressed={curDay === k} onClick={() => setDay(k)}>
                 {k === "fy" && <Star />}
                 {k === "fav" && <Heart size={16} />}
-                {k === "live" && <span className="liveDot" aria-hidden="true" />}
                 {n}
               </button>
             ))}
@@ -218,8 +223,8 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
                   <Link href={`/events/${e.id}`} className="evb">
                     <div>
                     <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
+                    {isLive(e, now) && <b className="liveTag"><span className="liveDot" aria-hidden="true" />{t.liveNow}</b>}
                     {e.cancelled && <b className="flag off">{t.cancelled}</b>}
-                    {!e.cancelled && isLiveNow(e.startsAt, e.endsAt) && <b className="flag live"><span className="liveDot" aria-hidden="true" />{t.liveTag}</b>}
                     {!e.cancelled && e.changeNote && <b className="flag chg">{t.changed}: {e.changeNote}</b>}
                     <div className="t">{tl(e.title, lang)}</div>
                     <div className="meta">{e.venue.name} · {e.venue.district}</div>
@@ -229,7 +234,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
                       {e.going + (going.has(e.id) ? 1 : 0)} {t.going}
                       {fol.length > 0 && <> · <b>{t.youFollow} {fol.join(", ")}</b></>}
                       {going.has(e.id) && <> · <b>{t.youGo}</b></>}
-                      {friendsGoing.get(e.id)?.length ? <> · <b className="frSoc">👥 {namesLine(friendsGoing.get(e.id)!, t.frAnd, t.frMore)}</b></> : null}
+                      {friends[e.id]?.length > 0 && <> · <b className="frGo">{friendLine(friends[e.id], lang)}</b></>}
                     </div>
                     </div>
                     <FlyerThumb src={e.flyerUrl} />

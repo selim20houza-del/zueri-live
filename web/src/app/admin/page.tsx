@@ -7,7 +7,8 @@ import { dateShort, timeOf } from "@/lib/time";
 import type { Category } from "@/lib/types";
 import FlyerField from "@/components/FlyerField";
 import SetPassword from "./SetPassword";
-import { approveOrganizerAccount, approvePhoto, approveSubmission, rejectOrganizerAccount, rejectPhoto, rejectSubmission, revokeOrganizerAccount, setCrowdActual, setFlyer, setPull, unpublishEvent } from "./actions";
+import { pendingMedia, reviewMedia } from "@/lib/media";
+import { approveOrganizerAccount, approveSubmission, rejectOrganizerAccount, rejectSubmission, revokeOrganizerAccount, setCrowdActual, setFlyer, setPull, unpublishEvent } from "./actions";
 
 // Admin-Bereich: eingereichte Events prüfen und freischalten (nur auf Deutsch).
 export default async function AdminPage() {
@@ -38,12 +39,10 @@ export default async function AdminPage() {
     sb.from("crowd_patterns").select("*").in("kind", ["artist", "organizer"]).order("avg_crowd", { ascending: false, nullsFirst: false }).limit(40),
   ]);
   // Neu (Migration 0017): fehlen die Tabellen noch, bleiben die Listen einfach leer
-  const [{ data: photos }, { data: accounts }, { data: orgs }] = await Promise.all([
-    sb.from("event_photos").select("id,path,name,created_at,event:events(id,title_de)").eq("status", "pending").order("created_at").limit(60),
+  const [{ data: accounts }, { data: orgs }] = await Promise.all([
     sb.from("organizer_accounts").select("*").in("status", ["pending", "approved"]).order("created_at"),
     sb.from("organizers").select("slug,name").order("name"),
   ]);
-  const photoUrl = (path: string) => sb.storage.from("guest-photos").getPublicUrl(path).data.publicUrl;
   const pendingAccounts = (accounts ?? []).filter((a) => a.status === "pending");
   const activeAccounts = (accounts ?? []).filter((a) => a.status === "approved");
   const orgName = new Map((orgs ?? []).map((o) => [o.slug, o.name]));
@@ -55,6 +54,7 @@ export default async function AdminPage() {
         <h2>Admin</h2>
         <Link href="/admin/buero" className="act pri" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>Büro: dein KI-Team</Link>
         <SetPassword />
+        <MediaQueue />
         <div className="sec">Zu prüfen ({subs?.length ?? 0})</div>
         {!subs?.length && <p className="meta">Keine offenen Einreichungen.</p>}
         <div style={{ display: "grid", gap: 16 }}>
@@ -112,23 +112,6 @@ export default async function AdminPage() {
                 <input type="hidden" name="id" value={s.id} />
                 <button className="act" style={{ width: "100%" }}>Ablehnen</button>
               </form>
-            </div>
-          ))}
-        </div>
-
-        <div className="sec">Gäste-Fotos prüfen ({photos?.length ?? 0})</div>
-        {!photos?.length && <p className="meta">Keine neuen Fotos.</p>}
-        <div className="gph adm">
-          {photos?.map((p) => (
-            <div key={p.id} className="gphA">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <a href={photoUrl(p.path)} target="_blank" rel="noopener"><img src={photoUrl(p.path)} alt="" loading="lazy" /></a>
-              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-              <small className="meta">{(p.event as any)?.title_de ?? "?"}</small>
-              <span className="two">
-                <form action={approvePhoto}><input type="hidden" name="id" value={p.id} /><button className="act pri">Freigeben</button></form>
-                <form action={rejectPhoto}><input type="hidden" name="id" value={p.id} /><button className="act">Löschen</button></form>
-              </span>
             </div>
           ))}
         </div>
@@ -246,6 +229,36 @@ export default async function AdminPage() {
             </span>
             <button className="linkbtn">Speichern</button>
           </form>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Fotos und Videos von Gästen freigeben (Migration 0016) */
+async function MediaQueue() {
+  const list = await pendingMedia();
+  if (!list.length) return null;
+  return (
+    <>
+      <div className="sec">Fotos & Videos von Gästen ({list.length})</div>
+      <div className="gmAdmin">
+        {list.map((m) => (
+          <div key={m.id} className="card">
+            {m.kind === "photo" ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <a href={m.url} target="_blank" rel="noopener"><img src={m.url} alt="" loading="lazy" /></a>
+            ) : (
+              <video src={m.url} controls playsInline preload="metadata" />
+            )}
+            <Link href={`/events/${m.eventId}`} className="meta">{m.eventTitle}</Link>
+            <small className="meta">{m.credit}</small>
+            <form action={reviewMedia}>
+              <input type="hidden" name="id" value={m.id} />
+              <button className="act pri" name="decision" value="approve">Freigeben</button>
+              <button className="act" name="decision" value="reject">Ablehnen</button>
+            </form>
+          </div>
         ))}
       </div>
     </>

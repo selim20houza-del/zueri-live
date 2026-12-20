@@ -86,3 +86,9 @@ Einrichtung: Migrationen `supabase/migrations/0012_office.sql` und `0013_office_
 - Die Stadtgrenze in `src/lib/geo.ts` ist vereinfacht. Ersetzen durch die offiziellen Geodaten der Stadt Zürich (data.stadt-zuerich.ch).
 - Flyer-Bilder für Events (Supabase Storage).
 - Beispieldaten neu erzeugen: `npx tsx scripts/gen-seed.ts`.
+
+## Freunde, Crews und «Jetzt live»
+- **Jetzt live**: Events, die gerade laufen (Beginn erreicht, Ende nicht), bekommen ein rotes Abzeichen, einen pulsierenden Punkt auf der Karte, einen Filter-Chip und einen Balken auf der Startseite (`/entdecken?tag=live`). Wird im Browser berechnet (`src/lib/live.ts`).
+- **Freunde** (`/freunde`): Jede Person hat einen Einladungs-Link `/f/<code>`. Wer ihn annimmt, ist befreundet (beide Richtungen). Freunde sehen gegenseitig «Ich gehe hin» (nicht die Merkliste): in der Liste («Tim geht hin») und auf der Event-Seite.
+- **Crews** (`/crews`): Gruppen mit Einladungs-Link `/c/<code>`. Auf der Event-Seite «Mit Crew planen», in der Crew abstimmen (Dabei, Vielleicht, Nein).
+- Alles läuft über Server Actions in `src/lib/social.ts` mit dem Secret Key; die Tabellen aus Migration `0015_social.sql` sind über die öffentliche API gesperrt. Nach dem Login per E-Mail-Link führt ein Cookie `next` zurück zur Einladung.

@@ -12,7 +12,7 @@ const TXT = {
 };
 
 /** Bild auf dem Gerät verkleinern (max. 1600 px, JPEG), damit das Hochladen schnell geht */
-export async function shrink(file: File): Promise<Blob> {
+async function shrink(file: File): Promise<Blob> {
   try {
     const bmp = await createImageBitmap(file);
     const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));

@@ -1,267 +1,378 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { tl } from "@/lib/i18n";
-import { supabaseBrowser } from "@/lib/supabase/client";
-import { dateShort } from "@/lib/time";
-import type { Lang } from "@/lib/types";
-import { Chev } from "./Icons";
+import { useRouter } from "next/navigation";
+import { useState, useSyncExternalStore, useTransition } from "react";
+import { friendLine } from "@/lib/friends";
+import { CAT_COLOR, tl } from "@/lib/i18n";
+import {
+  acceptFriend, createCrew, getCrews, joinCrew, leaveCrew, planEvent, removeFriend, removePlan, setName, votePlan,
+  type Crew, type CrewShort, type Me, type Person, type Vote,
+} from "@/lib/social";
+import { dayShort, timeOf } from "@/lib/time";
+import type { EventItem } from "@/lib/types";
+import { Chev, People, Share } from "./Icons";
+import { InstagramField } from "./GuestMedia";
 import { useApp } from "./Providers";
 
-/* Kommentare und Bewertungen (Idee vom Konkurrenten Mapin). Daten: Migration 0015_social.sql.
-   Fehlen die Tabellen noch (Migration nicht eingespielt), bleiben die Blöcke einfach leer. */
+const useDe = () => useApp().lang === "de";
+/** Adresse der Seite erst im Browser lesen (sonst passt das Server-HTML nicht zum Browser) */
+const noop = () => () => {};
+const useOrigin = () => useSyncExternalStore(noop, () => window.location.origin, () => "");
 
-type Comment = { id: string; user_id: string; name: string; body: string; created_at: string };
+/* ---------- Kleinteile ---------- */
 
-const ago = (iso: string, lang: Lang) => {
-  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  const de = lang === "de";
-  if (m < 1) return de ? "gerade eben" : "just now";
-  if (m < 60) return de ? `vor ${m} Min.` : `${m} min ago`;
-  const h = Math.round(m / 60);
-  if (h < 24) return de ? `vor ${h} Std.` : `${h} h ago`;
-  return dateShort(iso, lang);
-};
+/** Bitte zuerst anmelden (mit Rückweg zur Einladung) */
+export function NeedLogin({ text, next }: { text: string; next?: string }) {
+  const de = useDe();
+  return (
+    <div className="card soLogin">
+      <span>{text}</span>
+      <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="act pri">{de ? "Anmelden" : "Log in"}</Link>
+      <small>{de ? "Du bekommst einen Login-Link per E-Mail, ohne Passwort." : "We email you a login link, no password needed."}</small>
+    </div>
+  );
+}
 
-export function Comments({ eventId }: { eventId: string }) {
-  const { t, lang, userId, isAdmin, toast } = useApp();
-  const sb = supabaseBrowser();
-  const [list, setList] = useState<Comment[] | null>(null);
-  const [name, setName] = useState(() => {
+/** Link teilen: Teilen-Menü des Handys, WhatsApp oder kopieren */
+export function ShareLink({ url, text }: { url: string; text: string }) {
+  const de = useDe();
+  const { toast } = useApp();
+  const share = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ text, url });
+      } catch {}
+    } else copy();
+  };
+  const copy = async () => {
     try {
-      return typeof window === "undefined" ? "" : (localStorage.getItem("ze-name") ?? "");
+      await navigator.clipboard.writeText(url);
+      toast(de ? "Link kopiert" : "Link copied");
     } catch {
-      return "";
+      toast(url);
     }
-  });
-  const [body, setBody] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [rev, setRev] = useState(0);
-
-  useEffect(() => {
-    if (!sb) return;
-    let alive = true;
-    sb.from("event_comments").select("id, user_id, name, body, created_at").eq("event_id", eventId).order("created_at").limit(200)
-      .then(({ data, error }: { data: unknown; error: unknown }) => {
-        if (alive) setList(error ? null : (data as Comment[]));
-      });
-    return () => {
-      alive = false;
-    };
-  }, [sb, eventId, rev]);
-
-  if (!sb || list === null) return null;
-
-  const send = async (ev: React.FormEvent) => {
-    ev.preventDefault();
-    const n = name.trim().slice(0, 40);
-    const b = body.trim().slice(0, 500);
-    if (!n || !b || busy) return;
-    setBusy(true);
-    const { error } = await sb.from("event_comments").insert({ event_id: eventId, name: n, body: b });
-    setBusy(false);
-    if (error) return toast(/too many/.test(error.message) ? t.cmMany : t.cmErr);
-    try {
-      localStorage.setItem("ze-name", n);
-    } catch {}
-    setBody("");
-    setRev((r) => r + 1);
   };
-  const del = async (id: string) => {
-    const { error } = await sb.from("event_comments").delete().eq("id", id);
-    if (!error) setList((l) => (l ? l.filter((c) => c.id !== id) : l));
-  };
-
   return (
-    <section aria-label={t.cmT}>
-      <div className="sec">{t.cmT}{list.length ? ` · ${list.length}` : ""}</div>
-      <div className="cms">
-        {list.length === 0 && <p className="meta">{t.cmEmpty}</p>}
-        {list.map((c) => (
-          <div key={c.id} className="cm">
-            <span className="av" aria-hidden="true">{c.name[0]?.toUpperCase()}</span>
-            <div>
-              <b>{c.name}</b> <small>{ago(c.created_at, lang)}</small>
-              <p>{c.body}</p>
-              {(c.user_id === userId || isAdmin) && (
-                <button className="linkbtn" onClick={() => del(c.id)}>{t.cmDel}</button>
-              )}
-            </div>
-          </div>
-        ))}
+    <div className="soShare">
+      <code>{url.replace(/^https?:\/\//, "")}</code>
+      <div className="soShareBtns">
+        <button className="act pri" onClick={share}><Share />{de ? "Teilen" : "Share"}</button>
+        <a className="act" href={`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`} target="_blank" rel="noopener">WhatsApp</a>
+        <button className="act" onClick={copy}>{de ? "Kopieren" : "Copy"}</button>
       </div>
-      {userId ? (
-        <form className="cmForm" onSubmit={send}>
-          {!localName(name) && (
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t.cmName} aria-label={t.cmName} maxLength={40} required autoComplete="nickname" />
-          )}
-          <div className="cmRow">
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder={t.cmPh} aria-label={t.cmPh} maxLength={500} rows={2} required />
-            <button className="act pri" disabled={busy || !body.trim() || !name.trim()}>{t.cmSend}</button>
-          </div>
-          {localName(name) && (
-            <small className="meta">
-              {name} · <button type="button" className="linkbtn" onClick={() => { try { localStorage.removeItem("ze-name"); } catch {} setName(""); }}>{lang === "de" ? "Name ändern" : "Change name"}</button>
-            </small>
-          )}
-        </form>
-      ) : (
-        <Link href="/login" className="act cmLogin">{t.cmLogin}</Link>
-      )}
-    </section>
+    </div>
   );
 }
 
-/** Name schon gespeichert? Dann nicht jedes Mal das Namensfeld zeigen */
-function localName(current: string) {
-  try {
-    const n = localStorage.getItem("ze-name");
-    return Boolean(n && n === current);
-  } catch {
-    return false;
-  }
-}
-
-/** Sterne zum Antippen (oder nur Anzeige) */
-export function Stars({ value, onPick, size = 26, label }: { value: number; onPick?: (n: number) => void; size?: number; label: string }) {
+function NameField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const de = useDe();
   return (
-    <span className="stars" role={onPick ? "radiogroup" : "img"} aria-label={onPick ? label : `${label}: ${value} / 5`}>
-      {[1, 2, 3, 4, 5].map((n) =>
-        onPick ? (
-          <button key={n} type="button" role="radio" aria-checked={Math.round(value) === n} aria-label={`${n}`} onClick={() => onPick(n)}
-            data-on={n <= Math.round(value) ? "1" : "0"} style={{ fontSize: size }}>★</button>
-        ) : (
-          <span key={n} data-on={n <= Math.round(value) ? "1" : "0"} style={{ fontSize: size }} aria-hidden="true">★</span>
-        ),
-      )}
-    </span>
+    <label>
+      {de ? "Dein Name" : "Your name"}
+      <input value={value} onChange={(e) => onChange(e.target.value)} maxLength={30} autoComplete="given-name" placeholder={de ? "z. B. Lena" : "e.g. Lena"} required minLength={2} />
+      <small>{de ? "So sehen dich deine Freunde und Crews." : "This is how friends and crews see you."}</small>
+    </label>
   );
 }
 
-const fmt = (avg: number, lang: Lang) => avg.toLocaleString(lang === "de" ? "de-CH" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/* ---------- Freunde ---------- */
 
-/** Bewertung auf der Event-Seite: Durchschnitt und eigene Sterne, sobald das Event begonnen hat */
-export function Rating({ eventId, startsAt }: { eventId: string; startsAt: string }) {
-  const { t, lang, userId, toast } = useApp();
-  const sb = supabaseBrowser();
-  const [sum, setSum] = useState<{ avg: number; n: number } | null>(null);
-  const [mine, setMine] = useState(0);
-  const [started, setStarted] = useState(false);
-  const [rev, setRev] = useState(0);
+export function FriendsView({ me, friends, instagram }: { me: Me; friends: Person[]; instagram?: string | null }) {
+  const de = useDe();
+  const router = useRouter();
+  const { toast } = useApp();
+  const [name, setN] = useState(me.name ?? "");
+  const [busy, start] = useTransition();
+  const url = `${useOrigin()}/f/${me.code}`;
 
-  useEffect(() => {
-    if (!sb || new Date(startsAt).getTime() > Date.now()) return;
-    let alive = true;
-    (async () => {
-      const r = await sb.rpc("event_rating", { p_event: eventId });
-      const row = (r.data as { avg: number | null; n: number }[] | null)?.[0];
-      const m = userId ? await sb.from("event_ratings").select("stars").eq("event_id", eventId).maybeSingle() : null;
-      if (!alive) return;
-      setStarted(true);
-      setSum(r.error ? null : { avg: Number(row?.avg ?? 0), n: row?.n ?? 0 });
-      setMine(m?.data?.stars ?? 0);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [sb, eventId, userId, startsAt, rev]);
-
-  if (!sb || !started || sum === null) return null;
-
-  const pick = async (n: number) => {
-    setMine(n);
-    const { error } = await sb.from("event_ratings").upsert({ event_id: eventId, user_id: userId, stars: n });
-    if (error) return toast(t.cmErr);
-    toast(t.rateThanks);
-    setRev((r) => r + 1);
-  };
-
-  return (
-    <section className="rate" aria-label={t.rateT}>
-      <div className="sec">{t.rateT}</div>
-      <div className="rateBox">
-        <div className="rateAvg">
-          {sum.n ? (
-            <><b>{fmt(sum.avg, lang)}</b><Stars value={sum.avg} size={16} label={t.rateT} /><small>{sum.n} {sum.n === 1 ? t.rate1 : t.rateN}</small></>
-          ) : (
-            <small>{t.rateNone}</small>
-          )}
-        </div>
-        {userId ? (
-          <div className="rateMine">
-            <small>{t.rateYours}</small>
-            <Stars value={mine} onPick={pick} label={t.rateYours} />
-          </div>
-        ) : (
-          <Link href="/login" className="linkbtn">{t.rateLogin}</Link>
-        )}
-      </div>
-    </section>
-  );
-}
-
-/** Durchschnitt über alle Events eines Veranstalters (z. B. auf dessen Profil) */
-export function OrganizerRating({ slug }: { slug: string }) {
-  const { t, lang } = useApp();
-  const sb = supabaseBrowser();
-  const [sum, setSum] = useState<{ avg: number; n: number } | null>(null);
-  useEffect(() => {
-    if (!sb) return;
-    sb.rpc("organizer_rating", { p_slug: slug }).then((r: { data: unknown; error: unknown }) => {
-      const row = (r.data as { avg: number | null; n: number }[] | null)?.[0];
-      if (!r.error && row?.n) setSum({ avg: Number(row.avg), n: row.n });
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    start(async () => {
+      const r = await setName(name);
+      toast(r.ok ? (de ? "Gespeichert" : "Saved") : de ? "Mindestens 2 Zeichen" : "At least 2 characters");
+      router.refresh();
     });
-  }, [sb, slug]);
-  if (!sum) return null;
-  return (
-    <p className="orgRate">
-      <Stars value={sum.avg} size={16} label={t.rateOrg} />
-      <b>{fmt(sum.avg, lang)}</b> <small>{t.rateOrg} · {sum.n} {sum.n === 1 ? t.rate1 : t.rateN}</small>
-    </p>
-  );
-}
+  };
+  const remove = (p: Person) => {
+    if (!confirm(de ? `${p.name} als Freund entfernen?` : `Remove ${p.name} as a friend?`)) return;
+    start(async () => {
+      await removeFriend(p.id);
+      router.refresh();
+    });
+  };
 
-type Past = { id: string; title_de: string; title_en: string; starts_at: string };
-
-/** Im Profil: Events der letzten 14 Tage, zu denen man hinging, zum Bewerten */
-export function PastToRate() {
-  const { t, lang, userId, going } = useApp();
-  const sb = supabaseBrowser();
-  const [list, setList] = useState<(Past & { mine: number })[]>([]);
-  useEffect(() => {
-    if (!sb || !userId || going.size === 0) return;
-    const now = new Date();
-    (async () => {
-      const { data, error } = await sb
-        .from("events")
-        .select("id, title_de, title_en, starts_at")
-        .in("id", [...going])
-        .lte("starts_at", now.toISOString())
-        .gte("starts_at", new Date(now.getTime() - 14 * 86400000).toISOString())
-        .order("starts_at", { ascending: false });
-      if (error || !data?.length) return;
-      const r = await sb.from("event_ratings").select("event_id, stars").in("event_id", data.map((e: Past) => e.id));
-      if (r.error) return;
-      const m = new Map((r.data ?? []).map((x: { event_id: string; stars: number }) => [x.event_id, x.stars]));
-      setList((data as Past[]).map((e) => ({ ...e, mine: Number(m.get(e.id) ?? 0) })));
-    })();
-  }, [sb, userId, going]);
-  if (!list.length) return null;
   return (
     <>
-      <h3 className="pfH">{t.pastT}</h3>
-      <p className="meta" style={{ margin: "-4px 0 8px" }}>{t.pastS}</p>
-      <div className="pfList">
-        {list.map((e) => (
-          <Link key={e.id} href={`/events/${e.id}`}>
-            <span>
-              <b>{tl({ de: e.title_de, en: e.title_en }, lang)}</b>
-              <small>{dateShort(e.starts_at, lang)} · {e.mine ? `${"★".repeat(e.mine)}` : t.rateT}</small>
-            </span>
-            <Chev />
-          </Link>
+      <form className="form soName" onSubmit={save}>
+        <NameField value={name} onChange={setN} />
+        {name.trim() !== (me.name ?? "") && <button className="act pri" disabled={busy}>{de ? "Speichern" : "Save"}</button>}
+      </form>
+
+      <InstagramField value={instagram ?? null} />
+
+      <h3 className="pfH">{de ? "Freunde einladen" : "Invite friends"}</h3>
+      {me.name ? (
+        <>
+          <p className="soHint">{de
+            ? "Schick deinen Link an Freunde. Wer ihn öffnet und annimmt, ist mit dir befreundet."
+            : "Send your link to friends. Whoever opens and accepts it becomes your friend."}</p>
+          <ShareLink url={url} text={de ? `${me.name} lädt dich zu Place to be ein: Schau, wo wir hingehen.` : `${me.name} invites you to Place to be.`} />
+        </>
+      ) : (
+        <p className="soHint">{de ? "Gib zuerst deinen Namen ein, dann bekommst du deinen Einladungs-Link." : "Enter your name first to get your invite link."}</p>
+      )}
+
+      <h3 className="pfH">{de ? `Deine Freunde (${friends.length})` : `Your friends (${friends.length})`}</h3>
+      {friends.length ? (
+        <div className="pfList">
+          {friends.map((p) => (
+            <div key={p.id} className="pfRow">
+              <span className="soPerson"><i aria-hidden="true">{p.name[0]?.toUpperCase()}</i><b>{p.name}</b>
+                {p.instagram && <a className="igLink" href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noopener">@{p.instagram}</a>}
+              </span>
+              <button className="linkbtn soRemove" disabled={busy} onClick={() => remove(p)}>{de ? "Entfernen" : "Remove"}</button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="soHint">{de ? "Noch keine Freunde. Teil deinen Link!" : "No friends yet. Share your link!"}</p>
+      )}
+      <p className="soPriv">{de
+        ? "🔒 Deine Freunde sehen, bei welchen Events du «Ich gehe hin» gedrückt hast. Deine Merkliste bleibt privat."
+        : "🔒 Friends see the events you’re going to. Your saved list stays private."}</p>
+    </>
+  );
+}
+
+export function InviteAccept({ code, inviter, myName }: { code: string; inviter: Person; myName: string | null }) {
+  const de = useDe();
+  const router = useRouter();
+  const [name, setN] = useState(myName ?? "");
+  const [err, setErr] = useState(false);
+  const [busy, start] = useTransition();
+  const go = (e: React.FormEvent) => {
+    e.preventDefault();
+    start(async () => {
+      const r = await acceptFriend(code, myName ? undefined : name);
+      if (r.ok) router.push("/freunde");
+      else setErr(true);
+    });
+  };
+  return (
+    <form className="form" onSubmit={go}>
+      {err && <div className="note err" role="alert">{de ? "Das hat nicht geklappt. Bitte versuch es nochmals." : "That didn’t work. Please try again."}</div>}
+      {!myName && <NameField value={name} onChange={setN} />}
+      <button className="act pri" disabled={busy}>{de ? `Mit ${inviter.name} befreunden` : `Add ${inviter.name} as a friend`}</button>
+    </form>
+  );
+}
+
+/** Auf der Event-Seite: welche Freunde hingehen */
+export function FriendsAtEvent({ eventId }: { eventId: string }) {
+  const { friends, lang } = useApp();
+  const names = friends[eventId];
+  if (!names?.length) return null;
+  return (
+    <div className="fact soFriends">
+      <People />
+      <div><b>{friendLine(names, lang)}</b>{names.length > 2 ? names.join(", ") : lang === "de" ? "Aus deiner Freundesliste" : "From your friends"}</div>
+    </div>
+  );
+}
+
+/* ---------- Crews ---------- */
+
+export function CrewList({ crews }: { crews: CrewShort[] }) {
+  const de = useDe();
+  const router = useRouter();
+  const [name, setN] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, start] = useTransition();
+  const create = (e: React.FormEvent) => {
+    e.preventDefault();
+    start(async () => {
+      const r = await createCrew(name);
+      if (r.id) router.push(`/crews/${r.id}`);
+      else setErr(r.error === "max" ? (de ? "Du bist schon in sehr vielen Crews." : "You’re in too many crews.") : de ? "Das hat nicht geklappt." : "That didn’t work.");
+    });
+  };
+  return (
+    <>
+      {crews.length > 0 && (
+        <div className="pfList">
+          {crews.map((c) => (
+            <Link key={c.id} href={`/crews/${c.id}`}>
+              <span><b>{c.name}</b><small>
+                {c.members} {de ? (c.members === 1 ? "Person" : "Personen") : c.members === 1 ? "person" : "people"}
+                {c.planned.length > 0 && ` · ${c.planned.length} ${de ? "geplant" : "planned"}`}
+              </small></span>
+              <Chev />
+            </Link>
+          ))}
+        </div>
+      )}
+      <h3 className="pfH">{de ? "Neue Crew" : "New crew"}</h3>
+      <form className="form" onSubmit={create}>
+        {err && <div className="note err" role="alert">{err}</div>}
+        <label>
+          {de ? "Name der Crew" : "Crew name"}
+          <input value={name} onChange={(e) => setN(e.target.value)} maxLength={40} required placeholder={de ? "z. B. Techno-Gang, Laufgruppe" : "e.g. Techno gang"} />
+        </label>
+        <button className="act pri" disabled={busy}>{de ? "Crew erstellen" : "Create crew"}</button>
+      </form>
+    </>
+  );
+}
+
+const VOTES: [Vote, string, string][] = [
+  ["ja", "Dabei", "I’m in"],
+  ["vielleicht", "Vielleicht", "Maybe"],
+  ["nein", "Nein", "No"],
+];
+
+export function CrewView({ crew, me, events }: { crew: Crew; me: string; events: Record<string, EventItem> }) {
+  const de = useDe();
+  const { lang } = useApp();
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  const url = `${useOrigin()}/c/${crew.code}`;
+  const nameOf = (id: string) => crew.members.find((m) => m.id === id)?.name ?? (de ? "Ehemalig" : "Former member");
+  const plans = crew.plans
+    .filter((p) => events[p.eventId])
+    .sort((a, b) => events[a.eventId].startsAt.localeCompare(events[b.eventId].startsAt));
+
+  const vote = (planId: string, v: Vote) => start(async () => { await votePlan(planId, v); router.refresh(); });
+  const drop = (planId: string) => {
+    if (!confirm(de ? "Event aus der Crew entfernen?" : "Remove this event from the crew?")) return;
+    start(async () => { await removePlan(planId); router.refresh(); });
+  };
+  const leave = () => {
+    if (!confirm(de ? `Crew «${crew.name}» verlassen?` : `Leave crew “${crew.name}”?`)) return;
+    start(async () => { await leaveCrew(crew.id); router.push("/crews"); });
+  };
+
+  return (
+    <>
+      <div className="soMembers">
+        {crew.members.map((m) => (
+          <span key={m.id} className="soPerson"><i aria-hidden="true">{m.name[0]?.toUpperCase()}</i>{m.id === me ? (de ? "Du" : "You") : m.name}</span>
         ))}
       </div>
+
+      <h3 className="pfH">{de ? "Geplant" : "Planned"}</h3>
+      {plans.length ? (
+        <div className="soPlans">
+          {plans.map((p) => {
+            const e = events[p.eventId];
+            const mine = p.votes.find((v) => v.userId === me)?.vote;
+            const by = (v: Vote) => p.votes.filter((x) => x.vote === v).map((x) => (x.userId === me ? (de ? "du" : "you") : nameOf(x.userId)));
+            const yes = by("ja");
+            const maybe = by("vielleicht");
+            return (
+              <div key={p.id} className="soPlan" style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}>
+                <Link href={`/events/${e.id}`} className="soPlanEv">
+                  <span className="tag"><i />{dayShort(e.startsAt, lang)} · {timeOf(e.startsAt)}</span>
+                  <b>{tl(e.title, lang)}</b>
+                  <small>{e.venue.name}</small>
+                </Link>
+                <div className="soCount">
+                  <b>{yes.length} {de ? "dabei" : "in"}</b>{yes.length > 0 && `: ${yes.join(", ")}`}
+                  {maybe.length > 0 && <><br />{maybe.length} {de ? "vielleicht" : "maybe"}: {maybe.join(", ")}</>}
+                </div>
+                <div className="soVote" role="group" aria-label={de ? "Kommst du mit?" : "Are you in?"}>
+                  {VOTES.map(([v, d, en]) => (
+                    <button key={v} className="chip" data-v={v} aria-pressed={mine === v} disabled={busy} onClick={() => vote(p.id, v)}>{de ? d : en}</button>
+                  ))}
+                  <button className="linkbtn soRemove" disabled={busy} onClick={() => drop(p.id)} aria-label={de ? "Entfernen" : "Remove"}>✕</button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="soHint">{de
+          ? "Noch nichts geplant. Öffne ein Event und tippe auf «Mit Crew planen»."
+          : "Nothing planned yet. Open an event and tap “Plan with crew”."}</p>
+      )}
+      <Link href="/entdecken" className="act soFind">{de ? "Events durchstöbern" : "Browse events"}</Link>
+
+      <h3 className="pfH">{de ? "Leute einladen" : "Invite people"}</h3>
+      <ShareLink url={url} text={de ? `Komm in unsere Crew «${crew.name}» auf Place to be:` : `Join our crew “${crew.name}” on Place to be:`} />
+
+      <button className="act pfOut" disabled={busy} onClick={leave}>{de ? "Crew verlassen" : "Leave crew"}</button>
+      <p className="soPriv">{de
+        ? "🔒 Nur Mitglieder sehen die Crew und wer wohin mitkommt."
+        : "🔒 Only members can see the crew and who’s coming."}</p>
     </>
+  );
+}
+
+export function CrewJoin({ code, crewName, myName }: { code: string; crewName: string; myName: string | null }) {
+  const de = useDe();
+  const router = useRouter();
+  const [name, setN] = useState(myName ?? "");
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, start] = useTransition();
+  const go = (e: React.FormEvent) => {
+    e.preventDefault();
+    start(async () => {
+      const r = await joinCrew(code, myName ? undefined : name);
+      if (r.id) router.push(`/crews/${r.id}`);
+      else setErr(r.error === "full" ? (de ? "Diese Crew ist voll." : "This crew is full.") : de ? "Das hat nicht geklappt." : "That didn’t work.");
+    });
+  };
+  return (
+    <form className="form" onSubmit={go}>
+      {err && <div className="note err" role="alert">{err}</div>}
+      {!myName && <NameField value={name} onChange={setN} />}
+      <button className="act pri" disabled={busy}>{de ? `«${crewName}» beitreten` : `Join “${crewName}”`}</button>
+    </form>
+  );
+}
+
+/** Knopf auf der Event-Seite: Event in einer Crew vorschlagen */
+export function PlanWithCrew({ eventId }: { eventId: string }) {
+  const de = useDe();
+  const { userId, toast } = useApp();
+  const [crews, setCrews] = useState<CrewShort[] | null>(null);
+  const [open, setOpen] = useState(false);
+  const [busy, start] = useTransition();
+  if (!userId) return null;
+
+  const openIt = () => {
+    setOpen(!open);
+    if (!crews) start(async () => setCrews(await getCrews()));
+  };
+  const plan = (c: CrewShort) =>
+    start(async () => {
+      const r = await planEvent(c.id, eventId);
+      if (r.ok) {
+        toast(de ? `In «${c.name}» vorgeschlagen` : `Suggested in “${c.name}”`);
+        setCrews((cs) => cs?.map((x) => (x.id === c.id ? { ...x, planned: [...x.planned, eventId] } : x)) ?? null);
+        setOpen(false);
+      } else toast(de ? "Das hat nicht geklappt" : "That didn’t work");
+    });
+
+  return (
+    <div className="soPlanWith">
+      <button className="act" aria-expanded={open} onClick={openIt}><People />{de ? "Mit Crew planen" : "Plan with crew"}</button>
+      {open && (
+        <div className="pfList soPick">
+          {crews === null ? (
+            <div className="pfRow"><small>{de ? "Lädt …" : "Loading …"}</small></div>
+          ) : crews.length === 0 ? (
+            <Link href="/crews"><span><b>{de ? "Erste Crew erstellen" : "Create your first crew"}</b><small>{de ? "Gruppe mit Freunden, die zusammen ausgehen" : "A group of friends who go out together"}</small></span><Chev /></Link>
+          ) : (
+            crews.map((c) =>
+              c.planned.includes(eventId) ? (
+                <Link key={c.id} href={`/crews/${c.id}`}><span><b>{c.name}</b><small>{de ? "✓ Schon geplant, zur Abstimmung" : "✓ Already planned, see votes"}</small></span><Chev /></Link>
+              ) : (
+                <button key={c.id} disabled={busy} onClick={() => plan(c)}><span><b>{c.name}</b><small>{de ? "Hier vorschlagen" : "Suggest here"}</small></span><Chev /></button>
+              ),
+            )
+          )}
+        </div>
+      )}
+    </div>
   );
 }

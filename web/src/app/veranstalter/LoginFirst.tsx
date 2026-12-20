@@ -8,7 +8,7 @@ export default function LoginFirst({ label }: { label: string }) {
       href="/login"
       className="act pri"
       onClick={() => {
-        document.cookie = `next=${encodeURIComponent("/veranstalter")}; path=/; max-age=3600; samesite=lax`;
+        document.cookie = `next=/veranstalter; path=/; max-age=3600; samesite=lax`;
       }}
     >
       {label}
