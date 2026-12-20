@@ -6,11 +6,11 @@
  */
 export const LEGAL = {
   /** Wer die App betreibt (Privatperson) */
-  operator: "Selim [Nachname]",
+  operator: "Selim Houza",
   /** Nur bei Firma: Firmenname, sonst leer lassen */
   company: "",
   street: "Wright-Strasse 59",
-  city: "[PLZ Ort]",
+  city: "8152 Opfikon",
   country: "Schweiz",
   email: "hallo@placetobezh.ch",
   /** Adresse der Web-App */
