@@ -5,6 +5,8 @@ import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
 import LiveBadge from "@/components/LiveBadge";
 import { FriendsAtEvent, PlanWithCrew } from "@/components/Social";
 import { HotBlock } from "@/components/Hot";
+import { Comments, Rating } from "@/components/Feedback";
+import { GuestMedia } from "@/components/GuestMedia";
 import { FlyerHead } from "@/components/Flyer";
 import { Bus, Chev, Clock, Pin, Ticket } from "@/components/Icons";
 import { getEvent } from "@/lib/data";
@@ -98,6 +100,10 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
             </div>
           </>
         )}
+
+        <GuestMedia eventId={e.id} startsAt={e.startsAt} endsAt={e.endsAt} />
+        <Rating eventId={e.id} startsAt={e.startsAt} />
+        <Comments eventId={e.id} />
 
         <EventButtons event={e} />
         <Link className="reportLink" href={reportLink(e.flyerUrl ? "flyer" : "event", e.id, `/events/${e.id}`)}>

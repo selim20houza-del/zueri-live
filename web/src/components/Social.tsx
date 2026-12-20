@@ -11,6 +11,7 @@ import {
 import { dayShort, timeOf } from "@/lib/time";
 import type { EventItem } from "@/lib/types";
 import { Chev, People, Share } from "./Icons";
+import { InstagramField } from "./GuestMedia";
 import { useApp } from "./Providers";
 
 const useDe = () => useApp().lang === "de";
@@ -76,7 +77,7 @@ function NameField({ value, onChange }: { value: string; onChange: (v: string) =
 
 /* ---------- Freunde ---------- */
 
-export function FriendsView({ me, friends }: { me: Me; friends: Person[] }) {
+export function FriendsView({ me, friends, instagram }: { me: Me; friends: Person[]; instagram?: string | null }) {
   const de = useDe();
   const router = useRouter();
   const { toast } = useApp();
@@ -107,6 +108,8 @@ export function FriendsView({ me, friends }: { me: Me; friends: Person[] }) {
         {name.trim() !== (me.name ?? "") && <button className="act pri" disabled={busy}>{de ? "Speichern" : "Save"}</button>}
       </form>
 
+      <InstagramField value={instagram ?? null} />
+
       <h3 className="pfH">{de ? "Freunde einladen" : "Invite friends"}</h3>
       {me.name ? (
         <>
@@ -124,7 +127,9 @@ export function FriendsView({ me, friends }: { me: Me; friends: Person[] }) {
         <div className="pfList">
           {friends.map((p) => (
             <div key={p.id} className="pfRow">
-              <span className="soPerson"><i aria-hidden="true">{p.name[0]?.toUpperCase()}</i><b>{p.name}</b></span>
+              <span className="soPerson"><i aria-hidden="true">{p.name[0]?.toUpperCase()}</i><b>{p.name}</b>
+                {p.instagram && <a className="igLink" href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noopener">@{p.instagram}</a>}
+              </span>
               <button className="linkbtn soRemove" disabled={busy} onClick={() => remove(p)}>{de ? "Entfernen" : "Remove"}</button>
             </div>
           ))}

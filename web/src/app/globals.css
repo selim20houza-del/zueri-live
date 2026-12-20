@@ -416,6 +416,62 @@ a.pp:hover { border-color: var(--c); }
 .soFriends b { color: var(--zh); }
 .frGo { color: var(--zh); }
 
+/* Kommentare */
+.cms { display: grid; gap: 12px; margin-bottom: 12px; }
+.cm { display: flex; gap: 10px; align-items: flex-start; }
+.cm .av { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.cm b { font-size: 14px; }
+.cm small { color: var(--mut); font-size: 12px; }
+.cm p { margin: 2px 0 0; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmForm { display: grid; gap: 8px; }
+.cmForm input, .cmForm textarea { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid #2a2a30; background: var(--card); color: var(--ink); width: 100%; resize: vertical; }
+.cmRow { display: flex; gap: 8px; align-items: stretch; }
+.cmRow textarea { flex: 1; min-height: 50px; }
+.cmRow .act { flex: none; }
+.cmRow .act:disabled { opacity: 0.5; }
+.cmLogin { margin-top: 4px; }
+
+/* Bewertungen */
+.stars { display: inline-flex; gap: 2px; line-height: 1; }
+.stars > * { color: #3a3a42; background: none; border: 0; padding: 2px; cursor: default; }
+.stars button { cursor: pointer; min-width: 36px; min-height: 36px; }
+.stars [data-on="1"] { color: var(--zh); }
+.rateBox { background: var(--card); border-radius: 14px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; }
+.rateAvg { display: flex; align-items: center; gap: 8px; }
+.rateAvg b { font-size: 22px; }
+.rateAvg small, .rateMine small { color: var(--mut); font-size: 13px; }
+.rateMine { display: grid; gap: 2px; }
+.orgRate { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; }
+.orgRate small { color: var(--mut); }
+
+/* Instagram */
+.igLink { color: var(--zh); font-size: 13px; font-weight: 600; text-decoration: none; margin-left: 4px; }
+.igIn { display: flex; align-items: center; gap: 6px; }
+.igIn b { color: var(--mut); }
+
+/* Fotos und Videos von Gästen */
+.gm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 10px; }
+.gmItem { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--card); cursor: pointer; }
+.gmItem img, .gmItem video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gmPlay { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 22px; text-shadow: 0 1px 6px #000; }
+.gmUp { cursor: pointer; }
+.gmUp[aria-busy="true"] { opacity: 0.6; }
+.gmNote { font-size: 12px; margin: 6px 0 0; }
+.gmBig { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.92); display: grid; place-items: center; padding: 16px; }
+.gmBig > div { max-width: 100%; max-height: 100%; display: grid; gap: 10px; }
+.gmBig img, .gmBig video { max-width: 100%; max-height: calc(100dvh - 100px); border-radius: 12px; display: block; margin: 0 auto; }
+.gmBar { display: flex; gap: 14px; align-items: center; justify-content: space-between; font-size: 14px; }
+.gmBar span { flex: 1; }
+.gmAdmin { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.gmAdmin .card img, .gmAdmin .card video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+.gmAdmin form { display: flex; gap: 6px; }
+.gmAdmin .act { flex: 1; height: 40px; font-size: 14px; }
+.cmActs { display: flex; gap: 12px; }
+.cm .report { color: var(--mut); font-size: 12px; text-decoration: none; }
+.gmOk { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--mut); margin: 4px 0 10px; }
+.gmOk input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--zh); }
+.gmOk a { color: var(--zh); }
+.gmUp[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
 /* Rechtliches */
 .legal h3 { font: 800 19px/1.2 var(--display); margin: 26px 0 8px; }
 .legal p, .legal li { color: #d6d6dc; font-size: 15px; }

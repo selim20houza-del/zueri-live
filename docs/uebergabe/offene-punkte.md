@@ -11,6 +11,7 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 ## Später
 5. Events ohne Zeiten nachtragen (Tages-Check vom 17. Dez.): PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket). Die Agenten versuchen es weiter.
 6. Freunde, Crews und «Jetzt live» (Ideen von der Konkurrenz-App Mapin): gebaut, Migration `0015_social.sql` muss vor dem Merge live eingespielt werden. Nicht übernommen (bewusst): Live-Standort/Kompass, Ticketverkauf, Community-Fotos (Datenschutz, Haftung, Moderation). Rechtliches (Impressum, Datenschutzerklärung, Konto löschen) steht noch aus.
+   - Weitere Mapin-Ideen (PR 22, 20. Dez.): Erinnerung am Morgen des Event-Tags (Push, Cron `/api/push/remind` 08:13 UTC), Kommentare, Bewertungen «Wie war's?», Instagram im Profil (Seite Freunde), Fotos und Videos von Gästen (ab Beginn bis 3 Tage nach dem Event, erst nach Freigabe im Admin-Bereich sichtbar, Speicher «gaeste»). Migration `0017_gaeste.sql` ist live eingespielt (20. Dez.). Tickets: bleibt beim Link zum Veranstalter (Entscheid Gründer 20. Dez.).
 7. Flyer-Hochladen ist gebaut (PR 19, Migration 0014). Ältere hochgeladene Bilder werden nicht automatisch gelöscht; bei Bedarf im Supabase-Speicher `flyers` aufräumen.
 7. Stadtgrenze in `web/src/lib/geo.ts` ist vereinfacht: durch offizielle Daten von data.stadt-zuerich.ch ersetzen.
 8. «Lobby 6» als Club: genauen Namen und Adresse prüfen.

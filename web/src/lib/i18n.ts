@@ -37,7 +37,7 @@ const de = {
   buzzL: ["", "Kaum beworben", "Normal beworben", "Stark beworben, viel Hype", "Riesiger Hype, überall beworben"],
   pushOn: "Benachrichtigungen an", pushOff: "Benachrichtigungen aus",
   pushAsk: "🔔 Benachrichtigen bei neuen Events",
-  pushOnT: "Du bekommst eine Nachricht, wenn es neue Events gibt",
+  pushOnT: "Du bekommst eine Nachricht bei neuen Events und am Morgen deiner Event-Tage",
   pushOffT: "Benachrichtigungen ausgeschaltet",
   pushDenied: "Benachrichtigungen sind blockiert. Erlaube sie in den Einstellungen deines Browsers.",
   pushIos: "Für Benachrichtigungen auf dem iPhone: unten auf «Teilen» tippen, dann «Zum Home-Bildschirm». Danach die App von dort öffnen.",
@@ -45,6 +45,12 @@ const de = {
   login: "Anmelden", logout: "Abmelden", submit: "Event einreichen", admin: "Admin",
   sample: "Beispieldaten: Events, DJs und Veranstalter sind erfunden, die Orte sind echte Zürcher Locations.",
   boundary: "Stadtgrenze",
+  remindAsk: "Am Event-Tag erinnern?", remindOn: "Wir erinnern dich am Morgen des Event-Tags",
+  cmT: "Kommentare", cmEmpty: "Noch keine Kommentare. Frag etwas oder gib einen Tipp.", cmPh: "Frage oder Tipp zum Event…", cmName: "Dein Name",
+  cmSend: "Senden", cmLogin: "Melde dich an, um zu kommentieren", cmDel: "Löschen", cmErr: "Kommentar konnte nicht gespeichert werden", cmMany: "Zu viele Kommentare, versuch es in ein paar Minuten nochmals",
+  rateT: "Wie war's?", rateLogin: "Melde dich an, um zu bewerten", rateThanks: "Danke für deine Bewertung!", rateN: "Bewertungen", rate1: "Bewertung", rateNone: "Noch keine Bewertungen",
+  rateAfter: "Bewerten geht, sobald das Event begonnen hat.", rateYours: "Deine Bewertung", rateOrg: "Bewertung der Events",
+  pastT: "Wie war's?", pastS: "Bewerte die Events, bei denen du warst",
   cat: { party: "Party", run: "Community Activities", shop: "Neueröffnung", popup: "Pop-ups", concert: "Konzert" } as Record<Category, string>,
 };
 
@@ -85,7 +91,7 @@ const en: typeof de = {
   buzzL: ["", "Barely promoted", "Normal promotion", "Heavily promoted, lots of hype", "Huge hype, promoted everywhere"],
   pushOn: "Notifications on", pushOff: "Notifications off",
   pushAsk: "🔔 Notify me about new events",
-  pushOnT: "You’ll get a notification when there are new events",
+  pushOnT: "You’ll get a notification about new events and on the morning of your events",
   pushOffT: "Notifications turned off",
   pushDenied: "Notifications are blocked. Allow them in your browser settings.",
   pushIos: "For notifications on iPhone: tap «Share» at the bottom, then «Add to Home Screen». Then open the app from there.",
@@ -93,6 +99,12 @@ const en: typeof de = {
   login: "Log in", logout: "Log out", submit: "Submit event", admin: "Admin",
   sample: "Sample data: events, DJs and organizers are made up, the venues are real places in Zürich.",
   boundary: "City boundary",
+  remindAsk: "Remind me on the day?", remindOn: "We’ll remind you on the morning of the event",
+  cmT: "Comments", cmEmpty: "No comments yet. Ask something or share a tip.", cmPh: "Question or tip about the event…", cmName: "Your name",
+  cmSend: "Send", cmLogin: "Log in to comment", cmDel: "Delete", cmErr: "Couldn’t save the comment", cmMany: "Too many comments, try again in a few minutes",
+  rateT: "How was it?", rateLogin: "Log in to rate", rateThanks: "Thanks for rating!", rateN: "ratings", rate1: "rating", rateNone: "No ratings yet",
+  rateAfter: "You can rate once the event has started.", rateYours: "Your rating", rateOrg: "Event rating",
+  pastT: "How was it?", pastS: "Rate the events you went to",
   cat: { party: "Party", run: "Community Activities", shop: "New opening", popup: "Pop-ups", concert: "Concert" },
 };
 

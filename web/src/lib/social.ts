@@ -9,7 +9,7 @@ import { supabaseService } from "@/lib/supabase/service";
  * ist und ob die Person zur Crew gehört.
  */
 
-export type Person = { id: string; name: string };
+export type Person = { id: string; name: string; instagram?: string | null };
 export type Vote = "ja" | "vielleicht" | "nein";
 export type CrewPlan = { id: string; eventId: string; createdBy: string | null; votes: { userId: string; vote: Vote }[] };
 export type Crew = { id: string; name: string; code: string; members: Person[]; plans: CrewPlan[] };
@@ -75,7 +75,13 @@ export async function getFriends(): Promise<Person[]> {
   const { data } = await c.db.from("friendships").select("friend_id").eq("user_id", c.uid).limit(MAX_FRIENDS);
   const ids = (data ?? []).map((r: { friend_id: string }) => r.friend_id);
   const n = await names(c.db, ids);
-  return ids.map((id) => ({ id, name: n.get(id) ?? "?" })).sort((a, b) => a.name.localeCompare(b.name));
+  // Instagram separat laden (Spalte kommt mit Migration 0017; fehlt sie, bleibt es leer)
+  const ig = new Map<string, string>();
+  if (ids.length) {
+    const { data: rows, error } = await c.db.from("profiles").select("id, instagram").in("id", ids);
+    if (!error) for (const r of (rows ?? []) as { id: string; instagram: string | null }[]) if (r.instagram) ig.set(r.id, r.instagram);
+  }
+  return ids.map((id) => ({ id, name: n.get(id) ?? "?", instagram: ig.get(id) ?? null })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** Wer hat mich eingeladen? (für die Seite /f/[code]) */
