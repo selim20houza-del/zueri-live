@@ -42,6 +42,7 @@ export default function Header() {
           {hasSupabase && !userId && <Link href="/login">{t.login}</Link>}
           {isAdmin && <Link href="/admin">{t.admin}</Link>}
           {isAdmin && <Link href="/admin/buero">Büro</Link>}
+          {isAdmin && <Link href="/admin/marketing">Marketing-Plan</Link>}
           {(push === "on" || push === "off") && (
             <button onClick={() => setPush(push !== "on")} aria-pressed={push === "on"}>
               {push === "on" ? "🔔 " + t.pushOn : "🔕 " + t.pushOff}
