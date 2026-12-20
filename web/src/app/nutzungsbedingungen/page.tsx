@@ -73,11 +73,22 @@ export default function NutzungsbedingungenPage() {
         Ein Veranstalter-Konto gilt nur für den eigenen Club oder die eigene Reihe. Wir prüfen jede Einreichung und
         entscheiden frei, was veröffentlicht wird. Ein Veranstalter-Konto können wir jederzeit entziehen.
       </p>
+      <p>
+        Flyer, die wir selbst von öffentlichen Seiten der Veranstalter übernehmen, zeigen wir mit Quelle, um auf das Event
+        hinzuweisen. Wer Rechte an einem gezeigten Bild hat und es nicht in der App will, meldet das über{" "}
+        <Link href="/melden?typ=flyer">Melden</Link>. Wir entfernen es dann.
+      </p>
 
       <h3>6. Was wir tun dürfen</h3>
       <p>
         Wir dürfen Inhalte, die gegen diese Regeln oder gegen das Gesetz verstossen, ohne Vorwarnung entfernen und Konten
-        sperren oder löschen. Wenn dir ein Inhalt auffällt, der nicht in Ordnung ist, melde ihn an {mail}.
+        sperren oder löschen. Wenn dir ein Inhalt auffällt, der nicht in Ordnung ist, melde ihn über{" "}
+        <Link href="/melden">Melden</Link> (unter jedem Event, Kommentar und Gäste-Foto) oder an {mail}.
+      </p>
+      <p>
+        Wir prüfen Meldungen so schnell wie möglich, in der Regel innert 48 Stunden. Gäste-Fotos und -Videos, auf denen
+        sich jemand erkennt und das nicht will, nehmen wir sofort offline. Flyer und Bilder entfernen wir, sobald die
+        Rechteinhaberin oder der Rechteinhaber es verlangt.
       </p>
 
       <h3>7. Haftung</h3>

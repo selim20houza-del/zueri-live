@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import LegalPage, { Operator } from "@/components/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
@@ -37,8 +38,9 @@ export default function ImpressumPage() {
       <h3>Urheberrechte</h3>
       <p>
         Texte, Design und Logo von Place to be gehören dem Betreiber. Flyer, Fotos und Logos von Events gehören den
-        jeweiligen Veranstaltern oder Fotografen. Wer ein Bild entfernt haben möchte, schreibt uns an{" "}
-        <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. Wir reagieren schnell.
+        jeweiligen Veranstaltern oder Fotografen. Wer ein Bild entfernt haben möchte, meldet es über{" "}
+        <Link href="/melden?typ=flyer">Melden</Link> oder an <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>. Wir
+        entfernen es nach der Meldung.
       </p>
       <p>
         Kartendaten: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>-Mitwirkende,

@@ -33,4 +33,5 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 - Seiten `/impressum`, `/datenschutz`, `/nutzungsbedingungen`. Alle Angaben zum Betreiber stehen in `web/src/lib/legal.ts`.
 - E-Mail: hallo@placetobezh.ch (Infomaniak). **Vor dem Merge** dort noch Name und Adresse eintragen. Mindestalter fürs Konto: 16 (Vorschlag).
 - Nach dem Merge von PR 22: beim Hochladen von Gäste-Fotos/-Videos einen Haken «Personen auf dem Bild sind einverstanden» ergänzen (Link auf `/nutzungsbedingungen`).
+- Melde-Seite `/melden` (vorausgefüllte E-Mail an hallo@placetobezh.ch). Link unter jedem Event. Nach PR 22: «Melden» bei Kommentaren und Gäste-Medien mit `reportLink("kommentar" | "medien", id, "/events/<id>")` aus `web/src/lib/report.ts`.
 - Die Texte sind eine Vorlage und keine Rechtsberatung.

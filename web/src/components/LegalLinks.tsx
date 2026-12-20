@@ -7,6 +7,7 @@ export default function LegalLinks() {
       <Link href="/impressum">Impressum</Link>
       <Link href="/datenschutz">Datenschutz</Link>
       <Link href="/nutzungsbedingungen">Nutzungsbedingungen</Link>
+      <Link href="/melden">Melden</Link>
     </nav>
   );
 }
