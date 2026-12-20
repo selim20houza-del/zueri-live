@@ -465,3 +465,9 @@ a.pp:hover { border-color: var(--c); }
 .gmAdmin .card img, .gmAdmin .card video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
 .gmAdmin form { display: flex; gap: 6px; }
 .gmAdmin .act { flex: 1; height: 40px; font-size: 14px; }
+.cmActs { display: flex; gap: 12px; }
+.cm .report { color: var(--mut); font-size: 12px; text-decoration: none; }
+.gmOk { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--mut); margin: 4px 0 10px; }
+.gmOk input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--zh); }
+.gmOk a { color: var(--zh); }
+.gmUp[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }

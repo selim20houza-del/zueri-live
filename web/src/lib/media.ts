@@ -26,11 +26,13 @@ const PER_DAY = 10;
 /** Hochladen geht ab Beginn des Events bis 3 Tage nach dem Ende */
 const AFTER_MS = 3 * 86400000;
 
-export type StartResult = { id?: string; path?: string; token?: string; error?: "login" | "type" | "size" | "time" | "many" | "fail" };
+export type StartResult = { id?: string; path?: string; token?: string; error?: "login" | "consent" | "type" | "size" | "time" | "many" | "fail" };
 
-export async function startUpload(eventId: string, mime: string, size: number): Promise<StartResult> {
+export async function startUpload(eventId: string, mime: string, size: number, consent: boolean): Promise<StartResult> {
   const [user, db] = [await currentUser(), supabaseService()];
   if (!user || !db) return { error: "login" };
+  // Pflicht-Haken: Rechte an der Aufnahme und Einverständnis erkennbarer Personen (Nutzungsbedingungen Abschnitt 4)
+  if (consent !== true) return { error: "consent" };
   const t = TYPES[mime];
   if (!t) return { error: "type" };
   if (!(size > 0) || size > t.max) return { error: "size" };

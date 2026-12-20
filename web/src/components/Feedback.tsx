@@ -85,9 +85,16 @@ export function Comments({ eventId }: { eventId: string }) {
               {c.instagram && <> <a className="igLink" href={`https://instagram.com/${c.instagram}`} target="_blank" rel="noopener">@{c.instagram}</a></>}
               {" "}<small>{ago(c.created_at, lang)}</small>
               <p>{c.body}</p>
-              {(c.user_id === userId || isAdmin) && (
-                <button className="linkbtn" onClick={() => del(c.id)}>{t.cmDel}</button>
-              )}
+              <span className="cmActs">
+                {(c.user_id === userId || isAdmin) && (
+                  <button className="linkbtn" onClick={() => del(c.id)}>{t.cmDel}</button>
+                )}
+                {c.user_id !== userId && (
+                  <Link className="linkbtn report" href={`/melden?typ=kommentar&id=${c.id}&seite=${encodeURIComponent(`/events/${eventId}`)}`}>
+                    {lang === "de" ? "Melden" : "Report"}
+                  </Link>
+                )}
+              </span>
             </div>
           </div>
         ))}
