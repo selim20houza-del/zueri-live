@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import FlyerField from "@/components/FlyerField";
 import { useActionState, useState } from "react";
 import { useApp } from "@/components/Providers";
@@ -84,6 +85,12 @@ export default function SubmitForm() {
       )}
       <label>{t.insta}<input name="instagram" placeholder="@" /></label>
       <FlyerField label={t.flyer} hint={t.flyerHint} />
+      <label className="consent">
+        <input type="checkbox" name="consent" value="1" required />
+        <span>{lang === "en"
+          ? <>I confirm the details are correct and that we may show the flyer and images. I accept the <Link href="/nutzungsbedingungen">terms of use</Link> and the <Link href="/datenschutz">privacy policy</Link>. *</>
+          : <>Ich bestätige, dass die Angaben stimmen und Place to be Flyer und Bilder zeigen darf. Ich akzeptiere die <Link href="/nutzungsbedingungen">Nutzungsbedingungen</Link> und die <Link href="/datenschutz">Datenschutzerklärung</Link>. *</>}</span>
+      </label>
       <button className="act pri" type="submit" disabled={pending}>{pending ? t.sending : t.send}</button>
     </form>
   );
