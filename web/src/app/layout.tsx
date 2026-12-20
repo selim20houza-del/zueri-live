@@ -1,9 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { Archivo, Inter } from "next/font/google";
 import BottomNav from "@/components/BottomNav";
 import { Providers } from "@/components/Providers";
 import { getLang } from "@/lib/lang";
 import { currentUser, isAdmin } from "@/lib/supabase/server";
 import "./globals.css";
+
+// Schriften werden beim Build heruntergeladen und vom eigenen Server ausgeliefert (keine Anfragen an Google)
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Place to be",
@@ -18,13 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getLang();
   const [user, admin] = await Promise.all([currentUser(), isAdmin()]);
   return (
-    <html lang={lang}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
+    <html lang={lang} className={`${archivo.variable} ${inter.variable}`}>
       <body>
         <Providers lang={lang} userId={user?.id ?? null} isAdmin={admin}>
           {children}

@@ -28,3 +28,9 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 - Schneller: Server in Dublin, Events 60 Sek. zwischengespeichert (PR 14).
 - Admin-Anmeldung mit Passwort, auch auf dem Handy; Passwort ist gesetzt (PR 15).
 - Neue Startseite mit Kacheln; «Running» heisst «Community Activities» (PR 16).
+
+## Rechtliches (PR «Impressum, Datenschutz, Nutzungsbedingungen», 20. Dez.)
+- Seiten `/impressum`, `/datenschutz`, `/nutzungsbedingungen`. Alle Angaben zum Betreiber stehen in `web/src/lib/legal.ts`.
+- Betreiber: Selim Houza (Privatperson), Wright-Strasse 59, 8152 Opfikon, hallo@placetobezh.ch (Infomaniak). Mindestalter fürs Konto: 16 (Vorschlag).
+- Melde-Seite `/melden` (vorausgefüllte E-Mail an hallo@placetobezh.ch). Link unter jedem Event. PR 22 bringt «Melden» bei Kommentaren und Gäste-Medien sowie den Pflicht-Haken beim Hochladen.
+- Die Texte sind eine Vorlage und keine Rechtsberatung.
