@@ -6,8 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { hasSupabase } from "@/lib/supabase/env";
 import { Chev, UserI } from "./Icons";
 import Onboarding from "./Onboarding";
-import { PastToRate } from "./Social";
-import { FriendsCard } from "./Friends";
+import { PastToRate } from "./Feedback";
 import { useApp } from "./Providers";
 
 /** Profil-Seite: Konto, eigene Zahlen, Einstellungen und Links für Veranstalter und Team */
@@ -70,7 +69,22 @@ export default function ProfileView() {
         </div>
       )}
 
-      <FriendsCard />
+      {hasSupabase && (
+        <>
+          <h3 className="pfH">{de ? "Freunde & Crews" : "Friends & crews"}</h3>
+          <div className="pfList">
+            <Link href="/freunde">
+              <span><b>{de ? "Freunde" : "Friends"}</b><small>{de ? "Einladen und sehen, wohin sie gehen" : "Invite them and see where they go"}</small></span>
+              <Chev />
+            </Link>
+            <Link href="/crews">
+              <span><b>Crews</b><small>{de ? "Zusammen planen und abstimmen, wer mitkommt" : "Plan together and vote on who’s in"}</small></span>
+              <Chev />
+            </Link>
+          </div>
+        </>
+      )}
+
       <PastToRate />
 
       <h3 className="pfH">{de ? "Einstellungen" : "Settings"}</h3>

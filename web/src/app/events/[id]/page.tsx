@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
+import LiveBadge from "@/components/LiveBadge";
+import { FriendsAtEvent, PlanWithCrew } from "@/components/Social";
 import { HotBlock } from "@/components/Hot";
+import { Comments, Rating } from "@/components/Feedback";
+import { GuestMedia } from "@/components/GuestMedia";
 import { FlyerHead } from "@/components/Flyer";
-import { Comments, Rating } from "@/components/Social";
-import { FriendsGoing } from "@/components/Friends";
 import { Bus, Chev, Clock, Pin, Ticket } from "@/components/Icons";
 import { getEvent } from "@/lib/data";
 import { CAT_COLOR, dict, tl } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
-import { dateLong, isLiveNow, timeOf, weekday } from "@/lib/time";
+import { dateLong, timeOf, weekday } from "@/lib/time";
 
 export async function generateMetadata(props: PageProps<"/events/[id]">): Promise<Metadata> {
   const { id } = await props.params;
@@ -40,10 +42,8 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
       </FlyerHead>
       <div className="dbody">
         {e.cancelled && <div className="banner off"><b>{t.cancelled}</b>{t.cancelledS}</div>}
-        {!e.cancelled && isLiveNow(e.startsAt, e.endsAt) && (
-          <div className="banner live"><b><span className="liveDot" aria-hidden="true" />{t.liveBan}</b>{t.liveBanS}</div>
-        )}
         {!e.cancelled && e.changeNote && <div className="banner chg"><b>{t.changed}</b>{e.changeNote}</div>}
+        <LiveBadge event={e} />
         <h2>{tl(e.title, lang)}</h2>
         <div className="facts">
           <div className="fact"><Clock /><div><b>{dateLong(e.startsAt, lang)}</b>{timeOf(e.startsAt)} {t.until} {timeOf(e.endsAt)}{t.uhr}</div></div>
@@ -56,8 +56,9 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
               <Ticket />{e.isFree ? t.infoReg : t.tickets} ↗
             </a>
           )}
-          <FriendsGoing eventId={e.id} />
           <GoingBlock event={e} />
+          <FriendsAtEvent eventId={e.id} />
+          <PlanWithCrew eventId={e.id} />
         </div>
         <HotBlock event={e} />
         <p style={{ margin: 0 }}>{tl(e.description, lang)}</p>
@@ -99,6 +100,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           </>
         )}
 
+        <GuestMedia eventId={e.id} startsAt={e.startsAt} endsAt={e.endsAt} />
         <Rating eventId={e.id} startsAt={e.startsAt} />
         <Comments eventId={e.id} />
 

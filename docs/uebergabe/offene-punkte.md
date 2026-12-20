@@ -8,15 +8,11 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 3. **Korb im Büro abarbeiten** (`/admin/buero`): Stand 19. Dez. 12 offene Aufgaben (4 von Natascha, z. B. fehlende Line-ups; 8 Partner-Kandidaten von Valentina).
 4. **Push selbst testen:** Auf dem iPhone die App zum Home-Bildschirm hinzufügen, Benachrichtigungen einschalten, einem DJ oder Label folgen. Stand 19. Dez.: 0 Geräte angemeldet.
 
-## Ideen vom Konkurrenten Mapin (19. Dez., PR «Mapin-Funktionen»)
-- Gebaut: «Jetzt live» (Filter, Abzeichen, Leiste auf der Startseite), Erinnerung am Morgen des Event-Tags (Push, Cron `/api/push/remind` 08:13 UTC), Kommentare unter Events, Bewertungen «Wie war's?» (Event-Seite, Veranstalter-Profil, Profil).
-- Freunde (Entscheid Gründer 19. Dez.): Einladungs-Link `/freunde/<code>` im Profil, danach sehen Freunde gegenseitig, wer zu welchem Event geht (Event-Seite, Liste, «Für dich»). Fremde sehen nichts; «Ich gehe hin» bleibt sonst privat.
-- Nach dem Merge: Migrationen `0015_social.sql` und `0016_friends.sql` in Supabase einspielen. Vorher bleiben Kommentare, Bewertungen und Freunde unsichtbar, der Rest funktioniert.
-- Noch offen, Entscheid Gründer: Fotos/Videos von Gästen, Instagram verknüpfen, Tickets direkt in der App kaufen.
-
 ## Später
 5. Events ohne Zeiten nachtragen (Tages-Check vom 17. Dez.): PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket). Die Agenten versuchen es weiter.
-6. Flyer-Hochladen ist gebaut (PR 19, Migration 0014). Ältere hochgeladene Bilder werden nicht automatisch gelöscht; bei Bedarf im Supabase-Speicher `flyers` aufräumen.
+6. Freunde, Crews und «Jetzt live» (Ideen von der Konkurrenz-App Mapin): gebaut, Migration `0015_social.sql` muss vor dem Merge live eingespielt werden. Nicht übernommen (bewusst): Live-Standort/Kompass, Ticketverkauf, Community-Fotos (Datenschutz, Haftung, Moderation). Rechtliches (Impressum, Datenschutzerklärung, Konto löschen) steht noch aus.
+   - Weitere Mapin-Ideen (PR 22, 20. Dez.): Erinnerung am Morgen des Event-Tags (Push, Cron `/api/push/remind` 08:13 UTC), Kommentare, Bewertungen «Wie war's?», Instagram im Profil (Seite Freunde), Fotos und Videos von Gästen (ab Beginn bis 3 Tage nach dem Event, erst nach Freigabe im Admin-Bereich sichtbar, Speicher «gaeste»). Nach dem Merge Migration `0016_gaeste.sql` einspielen. Tickets: bleibt beim Link zum Veranstalter (Entscheid Gründer 20. Dez.).
+7. Flyer-Hochladen ist gebaut (PR 19, Migration 0014). Ältere hochgeladene Bilder werden nicht automatisch gelöscht; bei Bedarf im Supabase-Speicher `flyers` aufräumen.
 7. Stadtgrenze in `web/src/lib/geo.ts` ist vereinfacht: durch offizielle Daten von data.stadt-zuerich.ch ersetzen.
 8. «Lobby 6» als Club: genauen Namen und Adresse prüfen.
 9. Mobile App (iPhone/Android, z. B. Expo). Veranstalter tragen selbst ein (Formular `/submit` mit Freigabe gibt es schon).

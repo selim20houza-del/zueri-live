@@ -7,6 +7,7 @@ import { dateShort, timeOf } from "@/lib/time";
 import type { Category } from "@/lib/types";
 import FlyerField from "@/components/FlyerField";
 import SetPassword from "./SetPassword";
+import { pendingMedia, reviewMedia } from "@/lib/media";
 import { approveSubmission, rejectSubmission, setCrowdActual, setFlyer, setPull, unpublishEvent } from "./actions";
 
 // Admin-Bereich: eingereichte Events prüfen und freischalten (nur auf Deutsch).
@@ -45,6 +46,7 @@ export default async function AdminPage() {
         <h2>Admin</h2>
         <Link href="/admin/buero" className="act pri" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>Büro: dein KI-Team</Link>
         <SetPassword />
+        <MediaQueue />
         <div className="sec">Zu prüfen ({subs?.length ?? 0})</div>
         {!subs?.length && <p className="meta">Keine offenen Einreichungen.</p>}
         <div style={{ display: "grid", gap: 16 }}>
@@ -177,6 +179,36 @@ export default async function AdminPage() {
             </span>
             <button className="linkbtn">Speichern</button>
           </form>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Fotos und Videos von Gästen freigeben (Migration 0016) */
+async function MediaQueue() {
+  const list = await pendingMedia();
+  if (!list.length) return null;
+  return (
+    <>
+      <div className="sec">Fotos & Videos von Gästen ({list.length})</div>
+      <div className="gmAdmin">
+        {list.map((m) => (
+          <div key={m.id} className="card">
+            {m.kind === "photo" ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <a href={m.url} target="_blank" rel="noopener"><img src={m.url} alt="" loading="lazy" /></a>
+            ) : (
+              <video src={m.url} controls playsInline preload="metadata" />
+            )}
+            <Link href={`/events/${m.eventId}`} className="meta">{m.eventTitle}</Link>
+            <small className="meta">{m.credit}</small>
+            <form action={reviewMedia}>
+              <input type="hidden" name="id" value={m.id} />
+              <button className="act pri" name="decision" value="approve">Freigeben</button>
+              <button className="act" name="decision" value="reject">Ablehnen</button>
+            </form>
+          </div>
         ))}
       </div>
     </>

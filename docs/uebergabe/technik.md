@@ -38,7 +38,9 @@ Tempo: Die Server-Funktionen laufen in Dublin (`"regions": ["dub1"]` in `web/ver
 | 0013_office_tasks.sql | Büro-«Korb»: Tabelle `office_tasks` (Aufgaben für den Gründer; Admins lesen und haken ab) | ja (17. Dez.) |
 | 0014_flyer_storage.sql | Bildspeicher `flyers` (Supabase Storage, öffentlich lesbar, max. 3 MB, JPG/PNG/WebP) fürs Flyer-Hochladen | ja (19. Dez.) |
 
-Nächste Migration: `0015_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+| 0015_social.sql | Freunde und Crews: `profiles.name`, `profiles.invite_code`, Tabellen `friendships`, `crews`, `crew_members`, `crew_plans`, `crew_votes`. RLS an, keine Regeln: Zugriff nur über Server Actions in `web/src/lib/social.ts` (Secret Key, prüfen Login und Mitgliedschaft) | noch nicht |
+
+Nächste Migration: `0016_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).

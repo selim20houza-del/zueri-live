@@ -3,8 +3,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { hotScore, isLegend } from "@/lib/hot";
+import { isLive, useNow } from "@/lib/live";
 import { CAT_COLOR, tl } from "@/lib/i18n";
-import { dayOffset, dayShort, isLiveNow, timeOf, weekday } from "@/lib/time";
+import { dayOffset, dayShort, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
 import { Heart, MapI, Search, Star } from "./Icons";
@@ -25,6 +26,7 @@ export default function Home({ events, demo }: { events: EventItem[]; demo: bool
   const [onb, setOnb] = useState(false);
   const showOnb = onb || (app.ready && (!prefs || prefs.age === undefined));
   const de = lang === "de";
+  const now = useNow();
 
   const live = useMemo(() => events.filter((e) => !e.cancelled), [events]);
   const tonight = useMemo(() => live.filter((e) => dayOffset(e.startsAt) === 0 && timeOf(e.startsAt) >= "18:00"), [live]);
@@ -39,11 +41,12 @@ export default function Home({ events, demo }: { events: EventItem[]; demo: bool
     .sort((a, b) => hotScore(b, going.has(b.id) ? 1 : 0) + (isLegend(b) ? 10 : 0) - (hotScore(a, going.has(a.id) ? 1 : 0) + (isLegend(a) ? 10 : 0)))
     .slice(0, 6);
 
+  const liveNow = events.filter((e) => isLive(e, now));
+
   const perCat = (c: Category) => {
     const list = live.filter((e) => e.category === c && dayOffset(e.startsAt) < 7);
     return { count: list.length };
   };
-  const liveNow = live.filter((e) => isLiveNow(e.startsAt, e.endsAt));
   const saved = events.filter((e) => favs.has(e.id) || going.has(e.id)).length;
   const hotCount = live.filter((e) => dayOffset(e.startsAt) < 7).length;
   const free = live.filter((e) => e.isFree).length;
@@ -66,6 +69,17 @@ export default function Home({ events, demo }: { events: EventItem[]; demo: bool
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} enterKeyHint="search" />
         </form>
 
+        {liveNow.length > 0 && (
+          <Link href="/entdecken?tag=live" className="liveBar">
+            <span className="liveDot" aria-hidden="true" />
+            <span>
+              <b>{t.live}</b>
+              <small>{liveNow.slice(0, 2).map((e) => tl(e.title, lang)).join(" · ")}{liveNow.length > 2 ? ` +${liveNow.length - 2}` : ""}</small>
+            </span>
+            <span className="wMore">{liveNow.length} →</span>
+          </Link>
+        )}
+
         {heroTop.length > 0 && (
           <section className="w wHero" aria-label={hero.title}>
             <Link href={hero.href} className="wHead">
@@ -85,17 +99,6 @@ export default function Home({ events, demo }: { events: EventItem[]; demo: bool
               ))}
             </div>
           </section>
-        )}
-
-        {liveNow.length > 0 && (
-          <Link href="/entdecken?tag=live" className="liveBar">
-            <span className="liveDot" aria-hidden="true" />
-            <b>{t.liveNow}</b>
-            <span className="meta">
-              {liveNow.length === 1 ? tl(liveNow[0].title, lang) : `${liveNow.length} Events`} · {liveNow[0].venue.name}{liveNow.length > 1 ? " …" : ""}
-            </span>
-            <span className="wMore">→</span>
-          </Link>
         )}
 
         <h3 className="hSec">{de ? "Worauf hast du Lust?" : "What are you into?"}</h3>
