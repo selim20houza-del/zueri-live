@@ -9,6 +9,7 @@ import { dayOffset, dayShort, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
 import { Heart, MapI, Search, Star } from "./Icons";
+import LegalLinks from "./LegalLinks";
 import Onboarding from "./Onboarding";
 import { useApp } from "./Providers";
 
@@ -131,6 +132,7 @@ export default function Home({ events, demo }: { events: EventItem[]; demo: bool
 
         <Link href="/entdecken" className="act pri hAll">{de ? `Alle ${live.length} Events ansehen` : `See all ${live.length} events`}</Link>
         {demo && <p className="sample">{t.sample}</p>}
+        <LegalLinks />
         <footer className="foot">
           {app.isAdmin ? <Link href="/admin">Admin-Bereich</Link> : <Link href="/admin/login">Admin-Anmeldung</Link>}
         </footer>

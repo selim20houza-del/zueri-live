@@ -6,7 +6,7 @@ import { finishUpload, removeMedia, startUpload } from "@/lib/media";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { useApp } from "./Providers";
 
-/* Fotos und Videos von Gästen und Instagram im Profil (Ideen von Mapin). Daten: Migration 0016_gaeste.sql. */
+/* Fotos und Videos von Gästen und Instagram im Profil (Ideen von Mapin). Daten: Migration 0017_gaeste.sql. */
 
 type Media = { id: string; kind: "photo" | "video"; url: string; credit_name: string | null; credit_instagram: string | null };
 
@@ -21,6 +21,7 @@ export function GuestMedia({ eventId, startsAt, endsAt }: { eventId: string; sta
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [big, setBig] = useState<Media | null>(null);
+  const [ok, setOk] = useState(false);
   const file = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -44,11 +45,12 @@ export function GuestMedia({ eventId, startsAt, endsAt }: { eventId: string; sta
     if (!files?.length) return;
     for (const f of Array.from(files).slice(0, 5)) {
       setBusy(f.name);
-      const r = await startUpload(eventId, f.type, f.size);
+      const r = await startUpload(eventId, f.type, f.size, ok);
       if (r.error || !r.path || !r.token || !r.id) {
         setBusy(null);
         const msg: Record<string, [string, string]> = {
           login: ["Bitte zuerst anmelden", "Please log in first"],
+          consent: ["Bitte zuerst den Haken setzen", "Please tick the box first"],
           type: ["Nur Fotos (JPG, PNG, WebP) oder Videos (MP4, MOV)", "Only photos (JPG, PNG, WebP) or videos (MP4, MOV)"],
           size: ["Zu gross: Fotos bis 10 MB, Videos bis 50 MB", "Too big: photos up to 10 MB, videos up to 50 MB"],
           time: ["Hochladen geht ab Beginn bis 3 Tage nach dem Event", "Uploads open from the start until 3 days after"],
@@ -103,11 +105,18 @@ export function GuestMedia({ eventId, startsAt, endsAt }: { eventId: string; sta
       )}
       {open && (
         userId ? (
-          <label className="act gmUp" aria-busy={Boolean(busy)}>
+          <>
+          <label className="gmOk">
+            <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+            <span>{de ? "Ich darf die Aufnahme verwenden und erkennbare Personen sind einverstanden (" : "I’m allowed to use this and recognisable people agree ("}
+              <Link href="/nutzungsbedingungen" target="_blank">{de ? "Nutzungsbedingungen" : "terms of use"}</Link>).</span>
+          </label>
+          <label className="act gmUp" aria-busy={Boolean(busy)} aria-disabled={!ok}>
             {busy ? (de ? "Lädt hoch…" : "Uploading…") : (de ? "📸 Foto oder Video teilen" : "📸 Share a photo or video")}
-            <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple hidden disabled={Boolean(busy)}
+            <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple hidden disabled={Boolean(busy) || !ok}
               onChange={(e) => upload(e.target.files)} />
           </label>
+          </>
         ) : (
           <Link href="/login" className="act gmUp">{de ? "Anmelden, um Fotos zu teilen" : "Log in to share photos"}</Link>
         )
@@ -126,6 +135,7 @@ export function GuestMedia({ eventId, startsAt, endsAt }: { eventId: string; sta
             <div className="gmBar">
               <span>{credit(big)}</span>
               {isAdmin && <button className="linkbtn" onClick={() => remove(big)}>{de ? "Entfernen" : "Remove"}</button>}
+              <Link className="linkbtn" href={`/melden?typ=medien&id=${big.id}&seite=${encodeURIComponent(`/events/${eventId}`)}`}>{de ? "Melden" : "Report"}</Link>
               <button className="linkbtn" onClick={() => setBig(null)}>{de ? "Schliessen" : "Close"}</button>
             </div>
           </div>

@@ -10,7 +10,7 @@ import type { Lang } from "@/lib/types";
 
 /**
  * Wochen-Tipp: Donnerstagabend eine Nachricht mit den 5 heissesten Partys fürs Wochenende an alle,
- * die Benachrichtigungen an und den Tipp nicht abgeschaltet haben (push_tipp_targets() in Migration 0017).
+ * die Benachrichtigungen an und den Tipp nicht abgeschaltet haben (push_tipp_targets() in Migration 0018).
  * Wird von Vercel Cron aufgerufen (vercel.json), gleiche Umgebungsvariablen wie /api/push/send.
  */
 export const runtime = "nodejs";

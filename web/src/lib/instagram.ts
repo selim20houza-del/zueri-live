@@ -11,7 +11,7 @@ function clean(v: string): string | null | false {
   return /^[A-Za-z0-9._]{1,30}$/.test(s) ? s : false;
 }
 
-/** Eigenen Instagram-Namen speichern (Migration 0016_gaeste.sql) */
+/** Eigenen Instagram-Namen speichern (Migration 0017_gaeste.sql) */
 export async function setInstagram(v: string): Promise<{ ok: boolean; value?: string | null }> {
   const [user, db] = [await currentUser(), supabaseService()];
   if (!user || !db) return { ok: false };

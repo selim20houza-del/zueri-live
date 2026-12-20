@@ -1,5 +1,5 @@
 -- Neue Funktionen (19. Dez. 2026):
--- (Gäste-Fotos und -Videos kommen aus 0016_gaeste.sql.)
+-- (Gäste-Fotos und -Videos kommen aus 0017_gaeste.sql.)
 -- 1. Veranstalter-Konto: Clubs und Labels beantragen ein Konto. Nach Freigabe tragen sie eigene Events ein
 --    (die weiterhin vom Admin geprüft werden), ändern Flyer und Profiltext ihrer eigenen Events.
 -- 2. Wochen-Tipp: Am Donnerstag eine Push-Nachricht mit den 5 heissesten Partys fürs Wochenende.

@@ -14,6 +14,7 @@ import { Bus, Chev, Clock, Pin, Ticket } from "@/components/Icons";
 import { getEvent } from "@/lib/data";
 import { CAT_COLOR, dict, tl } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { reportLink } from "@/lib/report";
 import { dateLong, isOver, timeOf, weekday } from "@/lib/time";
 
 export async function generateMetadata(props: PageProps<"/events/[id]">): Promise<Metadata> {
@@ -119,6 +120,9 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         <Comments eventId={e.id} />
 
         <EventButtons event={e} />
+        <Link className="reportLink" href={reportLink(e.flyerUrl ? "flyer" : "event", e.id, `/events/${e.id}`)}>
+          {lang === "de" ? "Fehler, Flyer oder Inhalt melden" : "Report a mistake, flyer or content"}
+        </Link>
       </div>
     </div>
   );

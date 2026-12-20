@@ -9,14 +9,14 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 4. **Push selbst testen:** Auf dem iPhone die App zum Home-Bildschirm hinzufügen, Benachrichtigungen einschalten, einem DJ oder Label folgen. Stand 19. Dez.: 0 Geräte angemeldet.
 
 ## Kalender, Veranstalter-Konto, Wochen-Tipp (19./20. Dez., PR 24)
-- Baut auf PR 22 auf (zuerst PR 22 mergen). Details in [technik.md](technik.md). Gäste-Fotos und -Videos kommen aus PR 22.
-- Nach dem Merge: Migration `0017_veranstalter_tipp.sql` einspielen (nach `0016_gaeste.sql`). Vorher bleiben Veranstalter-Konten und der Wochen-Tipp unsichtbar bzw. tun nichts; «In Kalender speichern» geht sofort.
+- Details in [technik.md](technik.md). Gäste-Fotos und -Videos kommen aus PR 22.
+- Nach dem Merge: Migration `0018_veranstalter_tipp.sql` einspielen. Vorher bleiben Veranstalter-Konten und der Wochen-Tipp unsichtbar bzw. tun nichts; «In Kalender speichern» geht sofort.
 - Ideen für später: Veranstalter bekommen eine E-Mail bei Freigabe, Wochen-Tipp-Link auf der Startseite.
 
 ## Später
 5. Events ohne Zeiten nachtragen (Tages-Check vom 17. Dez.): PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket). Die Agenten versuchen es weiter.
 6. Freunde, Crews und «Jetzt live» (Ideen von der Konkurrenz-App Mapin): gebaut, Migration `0015_social.sql` muss vor dem Merge live eingespielt werden. Nicht übernommen (bewusst): Live-Standort/Kompass, Ticketverkauf, Community-Fotos (Datenschutz, Haftung, Moderation). Rechtliches (Impressum, Datenschutzerklärung, Konto löschen) steht noch aus.
-   - Weitere Mapin-Ideen (PR 22, 20. Dez.): Erinnerung am Morgen des Event-Tags (Push, Cron `/api/push/remind` 08:13 UTC), Kommentare, Bewertungen «Wie war's?», Instagram im Profil (Seite Freunde), Fotos und Videos von Gästen (ab Beginn bis 3 Tage nach dem Event, erst nach Freigabe im Admin-Bereich sichtbar, Speicher «gaeste»). Nach dem Merge Migration `0016_gaeste.sql` einspielen. Tickets: bleibt beim Link zum Veranstalter (Entscheid Gründer 20. Dez.).
+   - Weitere Mapin-Ideen (PR 22, 20. Dez.): Erinnerung am Morgen des Event-Tags (Push, Cron `/api/push/remind` 08:13 UTC), Kommentare, Bewertungen «Wie war's?», Instagram im Profil (Seite Freunde), Fotos und Videos von Gästen (ab Beginn bis 3 Tage nach dem Event, erst nach Freigabe im Admin-Bereich sichtbar, Speicher «gaeste»). Migration `0017_gaeste.sql` ist live eingespielt (20. Dez.). Tickets: bleibt beim Link zum Veranstalter (Entscheid Gründer 20. Dez.).
 7. Flyer-Hochladen ist gebaut (PR 19, Migration 0014). Ältere hochgeladene Bilder werden nicht automatisch gelöscht; bei Bedarf im Supabase-Speicher `flyers` aufräumen.
 7. Stadtgrenze in `web/src/lib/geo.ts` ist vereinfacht: durch offizielle Daten von data.stadt-zuerich.ch ersetzen.
 8. «Lobby 6» als Club: genauen Namen und Adresse prüfen.
@@ -34,3 +34,9 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 - Schneller: Server in Dublin, Events 60 Sek. zwischengespeichert (PR 14).
 - Admin-Anmeldung mit Passwort, auch auf dem Handy; Passwort ist gesetzt (PR 15).
 - Neue Startseite mit Kacheln; «Running» heisst «Community Activities» (PR 16).
+
+## Rechtliches (PR «Impressum, Datenschutz, Nutzungsbedingungen», 20. Dez.)
+- Seiten `/impressum`, `/datenschutz`, `/nutzungsbedingungen`. Alle Angaben zum Betreiber stehen in `web/src/lib/legal.ts`.
+- Betreiber: Selim Houza (Privatperson), Wright-Strasse 59, 8152 Opfikon, hallo@placetobezh.ch (Infomaniak). Mindestalter fürs Konto: 16 (Vorschlag).
+- Melde-Seite `/melden` (vorausgefüllte E-Mail an hallo@placetobezh.ch). Link unter jedem Event. PR 22 bringt «Melden» bei Kommentaren und Gäste-Medien sowie den Pflicht-Haken beim Hochladen.
+- Die Texte sind eine Vorlage und keine Rechtsberatung.

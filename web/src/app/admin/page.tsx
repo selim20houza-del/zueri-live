@@ -38,7 +38,7 @@ export default async function AdminPage() {
       .lt("ends_at", now.toISOString()).gte("ends_at", twoWeeksAgo).order("starts_at", { ascending: false }).limit(60),
     sb.from("crowd_patterns").select("*").in("kind", ["artist", "organizer"]).order("avg_crowd", { ascending: false, nullsFirst: false }).limit(40),
   ]);
-  // Neu (Migration 0017): fehlen die Tabellen noch, bleiben die Listen einfach leer
+  // Veranstalter-Konten (Migration 0018): fehlen die Tabellen noch, bleiben die Listen einfach leer
   const [{ data: accounts }, { data: orgs }] = await Promise.all([
     sb.from("organizer_accounts").select("*").in("status", ["pending", "approved"]).order("created_at"),
     sb.from("organizers").select("slug,name").order("name"),
@@ -235,7 +235,7 @@ export default async function AdminPage() {
   );
 }
 
-/** Fotos und Videos von Gästen freigeben (Migration 0016) */
+/** Fotos und Videos von Gästen freigeben (Migration 0017) */
 async function MediaQueue() {
   const list = await pendingMedia();
   if (!list.length) return null;
