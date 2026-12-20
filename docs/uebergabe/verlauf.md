@@ -27,6 +27,9 @@ Kurze Chronik, damit eine neue Sitzung weiss, was zuletzt passiert ist. Details 
 - **Neue Startseite mit Kacheln** (PR 16): Heute Nacht, Hot, Party, Community Activities, Neueröffnung, Pop-ups, Konzert. Liste und Karte unter `/entdecken`.
 - Kategorie **«Running» heisst «Community Activities»** (Schlüssel `run` bleibt). Auftrag für einen neuen Dienstags-Agenten in [agent-community.md](agent-community.md) (PR 17), vom Gründer noch einzurichten.
 
+## 20. Dezember (App)
+- **Büro:** zwei neue KI-Mitarbeiterinnen, **Mila** (Marketing & Social Media: Wochen-Post, Flyer, Co-Posts, Wachstum) und **Zora** (Viral & Trends: Events mit Viral-Potenzial samt Aufhänger, angesagte Musikrichtungen). Migration 0016 live.
+
 ## Nächste geplante Läufe (Zürcher Zeit)
 - Täglich 14:43 Tages-Check
 - Mo 21. Dez. 05:29 Andrang-Rückblick, 05:59 Partys & Konzerte
