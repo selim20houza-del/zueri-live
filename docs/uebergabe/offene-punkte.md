@@ -31,6 +31,6 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 
 ## Rechtliches (PR «Impressum, Datenschutz, Nutzungsbedingungen», 20. Dez.)
 - Seiten `/impressum`, `/datenschutz`, `/nutzungsbedingungen`. Alle Angaben zum Betreiber stehen in `web/src/lib/legal.ts`.
-- E-Mail: hallo@placetobezh.ch (Infomaniak). **Vor dem Merge** dort noch Name und Adresse eintragen. Mindestalter fürs Konto: 16 (Vorschlag).
+- Betreiber: Selim Houza (Privatperson), Wright-Strasse 59, 8152 Opfikon, hallo@placetobezh.ch (Infomaniak). Mindestalter fürs Konto: 16 (Vorschlag).
 - Melde-Seite `/melden` (vorausgefüllte E-Mail an hallo@placetobezh.ch). Link unter jedem Event. PR 22 bringt «Melden» bei Kommentaren und Gäste-Medien sowie den Pflicht-Haken beim Hochladen.
 - Die Texte sind eine Vorlage und keine Rechtsberatung.
