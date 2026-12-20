@@ -5,11 +5,11 @@
  * Hier stehen nur Angaben, die ohnehin öffentlich im Impressum stehen müssen.
  */
 export const LEGAL = {
-  /** Wer die App betreibt (Privatperson, Einzelfirma oder GmbH) */
-  operator: "[Vorname Nachname]",
+  /** Wer die App betreibt (Privatperson) */
+  operator: "Selim [Nachname]",
   /** Nur bei Firma: Firmenname, sonst leer lassen */
   company: "",
-  street: "[Strasse Nr.]",
+  street: "Wright-Strasse 59",
   city: "[PLZ Ort]",
   country: "Schweiz",
   email: "hallo@placetobezh.ch",
