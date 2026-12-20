@@ -10,7 +10,7 @@ import { supabaseService } from "@/lib/supabase/service";
  *    (Videos sind zu gross für den Umweg über den Server).
  * 2. finishUpload markiert den Eintrag als hochgeladen.
  * 3. Im Admin-Bereich wird freigegeben oder abgelehnt. Öffentlich sichtbar ist nur «approved».
- * Tabelle und Speicher: Migration 0016_gaeste.sql.
+ * Tabelle und Speicher: Migration 0017_gaeste.sql.
  */
 
 const BUCKET = "gaeste";

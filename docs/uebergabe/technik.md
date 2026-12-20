@@ -39,8 +39,9 @@ Tempo: Die Server-Funktionen laufen in Dublin (`"regions": ["dub1"]` in `web/ver
 | 0014_flyer_storage.sql | Bildspeicher `flyers` (Supabase Storage, öffentlich lesbar, max. 3 MB, JPG/PNG/WebP) fürs Flyer-Hochladen | ja (19. Dez.) |
 
 | 0015_social.sql | Freunde und Crews: `profiles.name`, `profiles.invite_code`, Tabellen `friendships`, `crews`, `crew_members`, `crew_plans`, `crew_votes`. RLS an, keine Regeln: Zugriff nur über Server Actions in `web/src/lib/social.ts` (Secret Key, prüfen Login und Mitgliedschaft) | noch nicht |
+| 0016_office_marketing.sql | Büro: Mitarbeiterinnen `mila` und `zora` in `office_rounds`/`office_tasks` erlaubt | ja (20. Dez.) |
 
-Nächste Migration: `0016_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+Nächste Migration: `0017_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).
@@ -84,12 +85,14 @@ npm run dev   # http://localhost:3000, ohne .env.local im Demo-Modus
 Für die echte Datenbank `web/.env.example` nach `web/.env.local` kopieren und URL + Publishable Key aus Supabase (Settings > API) eintragen.
 
 ## Digitales Büro (`/admin/buero`)
-- Fünf KI-Mitarbeiterinnen (erfundene Figuren) mit festen Prüfregeln in `web/src/lib/office/`:
+- Sieben KI-Mitarbeiterinnen (erfundene Figuren) mit festen Prüfregeln in `web/src/lib/office/`:
   - **Tatjana** (Empfang): offene Einreichungen vorprüfen (Datum, neuer Ort, Doppelte, fehlende Angaben), Alarm ab 48 Std. Wartezeit.
   - **Natascha** (Qualität & Redaktion): Events der nächsten 14 Tage: kein Line-up, falsche Zeiten, in 24 Std. ohne Tages-Check, ohne Flyer/Ticketlink/englischen Titel.
   - **Valentina** (Verkauf & Partner): Veranstalter ohne Konto mit vielen Events oder hoher Zugkraft als Partner-Kandidaten.
   - **Jasmina** (Community & Abos): Konten, Push-Abos, meistgefolgte DJs/Veranstalter, beliebte Events.
   - **Svetlana** (Technik & Support): Laufen die Such-Agenten (neue Events, Tages-Check, Tickets & Marketing)? Kategorien ohne Events in 7 Tagen? Push eingerichtet?
+  - **Mila** (Marketing & Social Media, seit 20. Dez.): Top 5 fürs nächste Wochenende als Instagram-Karussell (Aufgabe im Korb, ab Mittwoch «zu tun»), Top-Events ohne Flyer, Labels mit Instagram für Co-Posts, neue Konten diese Woche gegenüber der Vorwoche.
+  - **Zora** (Viral & Trends, seit 20. Dez.): Events der nächsten 10 Tage mit Viral-Potenzial (ausverkauft/wenige Tickets, gratis und voll, Kult-Label, Hype 4, Eröffnung mit Gratis-Aktion/Drop, viel Interesse in der App) mit Aufhänger für Reel oder Story; die zwei besten als Aufgabe im Korb; angesagte Musikrichtungen. Braucht die Felder vom Agenten «Tickets & Marketing».
 - Runde: täglich 05:41 UTC (06:41 Zürcher Winterzeit) per Vercel Cron `/api/office/round`, oder Knopf «Runde jetzt starten». Berichte in `office_rounds`, älter als 30 Tage werden gelöscht.
 - Braucht in Vercel `SUPABASE_SECRET_KEY` und `CRON_SECRET` (die gleichen wie für Push).
 - **Korb** (`office_tasks`): Jede Runde legt Aufgaben für den Gründer hinein (Einreichung prüfen, Zeiten korrigieren, Line-up nachtragen, kurz prüfen ob ein Event stattfindet, Partner anfragen, Agenten/Tages-Check nachschauen, Kategorie ohne Events, Push-Schlüssel). Fester Schlüssel pro Aufgabe (`mitarbeiterin:art:id`), damit nichts doppelt kommt. Ist das Problem weg, hakt die Runde die Aufgabe von selbst ab (`done_by = 'auto'`); kommt es wieder, liegt sie wieder im Korb. Von Hand abgehakt (`'du'`) bleibt abgehakt, ausser bei Zustands-Aufgaben von Svetlana (kommen nach 1 bzw. 3 Tagen zurück, wenn das Problem noch besteht). Erledigte älter als 30 Tage werden gelöscht. Logik: `syncTasks` in `rounds.ts`.

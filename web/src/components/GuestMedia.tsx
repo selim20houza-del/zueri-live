@@ -6,7 +6,7 @@ import { finishUpload, removeMedia, startUpload } from "@/lib/media";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { useApp } from "./Providers";
 
-/* Fotos und Videos von Gästen und Instagram im Profil (Ideen von Mapin). Daten: Migration 0016_gaeste.sql. */
+/* Fotos und Videos von Gästen und Instagram im Profil (Ideen von Mapin). Daten: Migration 0017_gaeste.sql. */
 
 type Media = { id: string; kind: "photo" | "video"; url: string; credit_name: string | null; credit_instagram: string | null };
 

@@ -1,7 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import Header from "@/components/Header";
 import { useApp } from "@/components/Providers";
+import { LEGAL } from "@/lib/legal";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -40,6 +42,9 @@ export default function LoginPage() {
             {state === "error" && <div className="note err" role="alert">{de ? "Das hat nicht geklappt. Bitte versuch es nochmals." : "That didn’t work. Please try again."}</div>}
             <label>E-Mail<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
             <button className="act pri" disabled={state === "sending"}>{de ? "Login-Link senden" : "Send login link"}</button>
+            <p className="legalHint">{de
+              ? <>Mit dem Login akzeptierst du die <Link href="/nutzungsbedingungen">Nutzungsbedingungen</Link> und bestätigst, dass du mindestens {LEGAL.minAge} bist. Wie wir mit deinen Daten umgehen, steht in der <Link href="/datenschutz">Datenschutzerklärung</Link>.</>
+              : <>By logging in you accept the <Link href="/nutzungsbedingungen">terms of use</Link> and confirm you are at least {LEGAL.minAge}. See our <Link href="/datenschutz">privacy policy</Link> for how we handle your data.</>}</p>
           </form>
         )}
       </div>

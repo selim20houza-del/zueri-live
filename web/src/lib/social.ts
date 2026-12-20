@@ -75,7 +75,7 @@ export async function getFriends(): Promise<Person[]> {
   const { data } = await c.db.from("friendships").select("friend_id").eq("user_id", c.uid).limit(MAX_FRIENDS);
   const ids = (data ?? []).map((r: { friend_id: string }) => r.friend_id);
   const n = await names(c.db, ids);
-  // Instagram separat laden (Spalte kommt mit Migration 0016; fehlt sie, bleibt es leer)
+  // Instagram separat laden (Spalte kommt mit Migration 0017; fehlt sie, bleibt es leer)
   const ig = new Map<string, string>();
   if (ids.length) {
     const { data: rows, error } = await c.db.from("profiles").select("id, instagram").in("id", ids);

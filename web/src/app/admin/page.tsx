@@ -185,7 +185,7 @@ export default async function AdminPage() {
   );
 }
 
-/** Fotos und Videos von Gästen freigeben (Migration 0016) */
+/** Fotos und Videos von Gästen freigeben (Migration 0017) */
 async function MediaQueue() {
   const list = await pendingMedia();
   if (!list.length) return null;

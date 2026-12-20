@@ -3,7 +3,7 @@
  * Jede macht automatisch Runden (siehe rounds.ts) und meldet, was zu tun ist.
  * Die Namen sind erfunden, keine echten Personen.
  */
-export type MemberId = "tatjana" | "natascha" | "valentina" | "jasmina" | "svetlana";
+export type MemberId = "tatjana" | "natascha" | "valentina" | "jasmina" | "svetlana" | "mila" | "zora";
 
 export type Member = {
   id: MemberId;
@@ -49,6 +49,20 @@ export const TEAM: Member[] = [
     role: "Technik & Support",
     color: "#2ee6a6",
     job: "Prüft, ob die Such-Agenten laufen, ob jede Kategorie genug Events hat und ob Push-Benachrichtigungen eingerichtet sind.",
+  },
+  {
+    id: "mila",
+    name: "Mila",
+    role: "Marketing & Social Media",
+    color: "#d4ff3a",
+    job: "Plant die Posts für Instagram und TikTok: stellt jede Woche die Top 5 fürs Wochenende zusammen, meldet starke Events ohne Flyer (schlecht zu posten), schlägt Labels für gemeinsame Posts vor und schaut, ob diese Woche neue Konten dazukommen.",
+  },
+  {
+    id: "zora",
+    name: "Zora",
+    role: "Viral & Trends",
+    color: "#ff5cf0",
+    job: "Sucht Events mit Viral-Potenzial: fast ausverkauft, gratis und trotzdem voll, Kult-Labels, Eröffnungen mit Gratis-Aktionen oder Drops, riesiger Hype, viel Interesse in der App. Schlägt pro Event einen Aufhänger für Reel oder Story vor und zeigt, welche Musikrichtungen gerade angesagt sind.",
   },
 ];
 

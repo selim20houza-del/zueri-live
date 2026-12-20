@@ -8,7 +8,7 @@ import type { Lang } from "@/lib/types";
 import { Chev } from "./Icons";
 import { useApp } from "./Providers";
 
-/* Kommentare und Bewertungen (Idee vom Konkurrenten Mapin). Daten: Migration 0016_gaeste.sql.
+/* Kommentare und Bewertungen (Idee vom Konkurrenten Mapin). Daten: Migration 0017_gaeste.sql.
    Fehlen die Tabellen noch (Migration nicht eingespielt), bleiben die Blöcke einfach leer. */
 
 type Comment = { id: string; user_id: string; name: string; body: string; created_at: string; instagram: string | null };
