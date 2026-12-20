@@ -9,6 +9,7 @@ export default function ImpressumPage() {
     <LegalPage title="Impressum">
       <h3>Betreiber der Web-App «Place to be»</h3>
       <Operator />
+      <p>Web-App: <a href={`https://${LEGAL.website}`}>{LEGAL.website}</a></p>
       {LEGAL.uid && <p>Unternehmens-Identifikationsnummer (UID): {LEGAL.uid}</p>}
 
       <h3>Verantwortlich für den Inhalt</h3>
