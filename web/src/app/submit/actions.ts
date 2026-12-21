@@ -1,6 +1,7 @@
 "use server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { CATEGORIES, GENRES, type Category } from "@/lib/types";
+import { cleanInstagram } from "@/lib/instagram-handle";
 
 export type SubmitState = { ok: boolean; error?: string } | null;
 
@@ -27,7 +28,7 @@ export async function submitEvent(_prev: SubmitState, f: FormData): Promise<Subm
     lineup: str(f, "lineup", 1000),
     genres: f.getAll("genres").map(String).filter((g) => GENRES.includes(g)),
     ticket_url: str(f, "ticket_url", 300) || null,
-    instagram: str(f, "instagram", 120) || null,
+    instagram: cleanInstagram(str(f, "instagram", 120)) || null,
     flyer_url: str(f, "flyer_url", 500) || null,
   };
 
