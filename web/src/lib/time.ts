@@ -80,3 +80,9 @@ export function zurichDateTime(day: string, hhmm: string): string {
 export function isOver(endsAt: string, now: number = Date.now()): boolean {
   return new Date(endsAt).getTime() <= now;
 }
+
+/** Ende eines Events: nur Uhrzeit, bei mehrtägigen Events (über 24 h) mit Datum, z. B. «So., 3. Jan., 23:00» */
+export function untilOf(startIso: string, endIso: string, lang: Lang): string {
+  const long = new Date(endIso).getTime() - new Date(startIso).getTime() > 24 * 3600 * 1000;
+  return long ? `${dateShort(endIso, lang)}, ${timeOf(endIso)}` : timeOf(endIso);
+}

@@ -7,7 +7,7 @@ import { ageFit, hotScore, isLegend, matchScore } from "@/lib/hot";
 import { isLive, useNow } from "@/lib/live";
 import { friendLine } from "@/lib/friends";
 import { CAT_COLOR, tl } from "@/lib/i18n";
-import { dateShort, dayLabel, dayShort, dayOffset, timeOf, weekday } from "@/lib/time";
+import { dateShort, dayLabel, dayShort, dayOffset, timeOf, untilOf, weekday } from "@/lib/time";
 import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
 import Header from "./Header";
 import { FlyerThumb } from "./Flyer";
@@ -217,7 +217,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
                     {hot ? (
                       <><span className="rank">#{i + 1}</span><small>{dayShort(e.startsAt, lang)}<br />{timeOf(e.startsAt)}</small></>
                     ) : (
-                      <>{timeOf(e.startsAt)}<small>{t.until} {timeOf(e.endsAt)}</small></>
+                      <>{timeOf(e.startsAt)}<small>{t.until} {untilOf(e.startsAt, e.endsAt, lang)}</small></>
                     )}
                   </Link>
                   <Link href={`/events/${e.id}`} className="evb">
