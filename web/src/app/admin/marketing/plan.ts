@@ -25,6 +25,13 @@ export type Post = {
   freigabe?: Freigabe | null;
   freigabe_at?: string | null;
   freigabe_note?: string | null;
+  // Automatisch posten (Migration 0027)
+  ki_label?: boolean | null;
+  ig_container_id?: string | null;
+  auto_claimed_at?: string | null;
+  auto_publish_at?: string | null;
+  auto_tries?: number | null;
+  auto_error?: string | null;
 };
 
 export const PLATFORM_LABEL: Record<Platform, string> = { instagram: "Instagram", tiktok: "TikTok", whatsapp: "WhatsApp", andere: "Andere" };

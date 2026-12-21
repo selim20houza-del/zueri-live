@@ -6,5 +6,13 @@
     { "path": "/api/push/remind", "schedule": "13 8 * * *" },
     { "path": "/api/push/tipp", "schedule": "33 16 * * 4" },
     { "path": "/api/office/round", "schedule": "41 5 * * *" }
-  ]
+  ],
+  "schedules": {
+    "instagram-reels": {
+      "schedule": "*/15 * * * *",
+      "timezone": "Europe/Zurich",
+      "path": "/api/marketing/post",
+      "requestMethod": "GET"
+    }
+  }
 }
