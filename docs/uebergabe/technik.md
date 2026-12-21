@@ -40,8 +40,12 @@ Tempo: Die Server-Funktionen laufen in Dublin (`"regions": ["dub1"]` in `web/ver
 
 | 0015_social.sql | Freunde und Crews: `profiles.name`, `profiles.invite_code`, Tabellen `friendships`, `crews`, `crew_members`, `crew_plans`, `crew_votes`. RLS an, keine Regeln: Zugriff nur über Server Actions in `web/src/lib/social.ts` (Secret Key, prüfen Login und Mitgliedschaft) | noch nicht |
 | 0016_office_marketing.sql | Büro: Mitarbeiterinnen `mila` und `zora` in `office_rounds`/`office_tasks` erlaubt | ja (20. Dez.) |
+| 0018, 0019 | belegt von offenen PRs (Veranstalter-Tipp, Marketing-Plan) | siehe PR |
+| 0020_profile_columns.sql | Öffentliche API darf im Profil nur `prefs` ändern (Sicherheits-Check, siehe [sicherheit.md](sicherheit.md)) | ja (21. Dez.) |
+| 0021_push_endpoint.sql | `push_subscribe` nimmt nur Adressen bekannter Push-Dienste an | ja (21. Dez.) |
+| 0022_submission_checks.sql | Einreichungen: Länge, Links und Instagram als Regeln in der Datenbank | ja (21. Dez.) |
 
-Nächste Migration: `0017_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+Nächste Migration: `0023_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).
