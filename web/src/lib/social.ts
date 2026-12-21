@@ -116,6 +116,12 @@ export async function acceptFriend(code: string, myName?: string): Promise<{ ok:
     [{ user_id: c.uid, friend_id: inv.id }, { user_id: inv.id, friend_id: c.uid }],
     { onConflict: "user_id,friend_id", ignoreDuplicates: true },
   );
+  // Freunde folgen sich gegenseitig (Migration 0026; fehlt die Tabelle noch, passiert nichts)
+  if (!error)
+    await c.db.from("user_follows").upsert(
+      [{ follower_id: c.uid, followee_id: inv.id }, { follower_id: inv.id, followee_id: c.uid }],
+      { onConflict: "follower_id,followee_id", ignoreDuplicates: true },
+    );
   revalidatePath("/freunde");
   return { ok: !error };
 }
@@ -125,6 +131,8 @@ export async function removeFriend(friendId: string): Promise<{ ok: boolean }> {
   if (!c || !isUuid(friendId)) return { ok: false };
   await c.db.from("friendships").delete().eq("user_id", c.uid).eq("friend_id", friendId);
   await c.db.from("friendships").delete().eq("user_id", friendId).eq("friend_id", c.uid);
+  await c.db.from("user_follows").delete().eq("follower_id", c.uid).eq("followee_id", friendId);
+  await c.db.from("user_follows").delete().eq("follower_id", friendId).eq("followee_id", c.uid);
   revalidatePath("/freunde");
   return { ok: true };
 }

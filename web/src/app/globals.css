@@ -646,3 +646,19 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .kindPick button[aria-checked="true"] { background: var(--zh); color: var(--on); }
 .kindPick button { min-height: 44px; padding: 8px 10px; line-height: 1.2; }
 .genrePick { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Konto erstellen / Anmelden und Folgen (Migration 0026) */
+.authTabs { margin: 0 0 16px; width: fit-content; }
+.authMore { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 14px; }
+.pfLogin .act + .act { margin-top: 8px; }
+.fuBtn { flex: none; min-width: 112px; padding: 8px 14px; font-size: 14px; }
+.fuLink { display: flex; min-width: 0; color: inherit; text-decoration: none; }
+.fuName { display: flex; flex-direction: column; min-width: 0; }
+.fuName b, .fuName small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fuName small { color: var(--mut); font-size: 12px; font-weight: 500; }
+.fuSearch input { width: 100%; }
+.fuTabs { width: fit-content; margin: 18px 0 10px; }
+.fuHead { display: flex; gap: 14px; align-items: center; margin: 4px 0 14px; }
+.fuCounts { display: flex; gap: 14px; margin: 4px 0; font-size: 14px; color: var(--mut); }
+.fuCounts b { color: var(--ink); }
+.fuAct { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }

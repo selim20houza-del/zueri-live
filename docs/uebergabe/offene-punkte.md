@@ -25,6 +25,11 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 10. Repository eventuell in «place-to-be» umbenennen (entscheidet der Gründer; Vercel und Claude-Zugänge danach prüfen).
 11. Zugriff von Cloud-Sitzungen auf den Laptop (Remote Control, Ordner `~/Desktop/place-to-be`): klappte am 18. Dez. trotz richtiger Einstellungen nicht («not_available»). Ausweg: Sitzung direkt in der Claude-App auf dem Laptop starten.
 
+## Konten und Folgen (21. Dez.)
+- Eigener SMTP-Absender in Supabase eintragen, sonst kommen Bestätigungs-Mails nur bei Team-Mitgliedern an (siehe [technik.md](technik.md)).
+- E-Mail-Vorlagen aus `web/supabase/email/` in Supabase einfügen (Confirm signup, Magic Link, Reset Password).
+- Später: Benachrichtigung «X folgt dir jetzt», Konto selbst löschen.
+
 ## Erledigt seit der ersten Übergabe (16. Dez.)
 - PR 2 (Datenbank-Sicherheit) gemergt und live.
 - Flyer-Bilder: PR 10 gemergt, Felder live, die Such-Agenten speichern offizielle Flyer.
