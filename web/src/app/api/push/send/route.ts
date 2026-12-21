@@ -3,6 +3,7 @@ import webpush from "web-push";
 import { supabaseService } from "@/lib/supabase/service";
 import { pushMessage, type PushHit } from "@/lib/push-message";
 import type { Lang } from "@/lib/types";
+import { PUSH_TIMEOUT_MS, isPushEndpoint } from "@/lib/push-endpoint";
 
 /**
  * Schickt einmal am Tag die Benachrichtigungen «Neues Event von jemandem, dem du folgst».
@@ -39,9 +40,13 @@ export async function GET(request: NextRequest) {
   let gone = 0;
   let failed = 0;
   for (const r of (data ?? []) as Row[]) {
+    if (!isPushEndpoint(r.endpoint)) {
+      failed++;
+      continue;
+    }
     const payload = JSON.stringify(pushMessage(r.lang, r.total, r.events));
     try {
-      await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload, { TTL: 12 * 3600 });
+      await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload, { TTL: 12 * 3600, timeout: PUSH_TIMEOUT_MS });
       sent++;
     } catch (e) {
       const status = (e as { statusCode?: number }).statusCode;

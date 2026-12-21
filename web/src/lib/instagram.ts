@@ -2,14 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/supabase/server";
 import { supabaseService } from "@/lib/supabase/service";
-
-/** «@lena.zh», «instagram.com/lena.zh/» oder «lena.zh» → «lena.zh» (leer = entfernen) */
-function clean(v: string): string | null | false {
-  let s = String(v ?? "").trim();
-  if (!s) return null;
-  s = s.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?#].*$/, "");
-  return /^[A-Za-z0-9._]{1,30}$/.test(s) ? s : false;
-}
+import { cleanInstagram as clean } from "@/lib/instagram-handle";
 
 /** Eigenen Instagram-Namen speichern (Migration 0017_gaeste.sql) */
 export async function setInstagram(v: string): Promise<{ ok: boolean; value?: string | null }> {
