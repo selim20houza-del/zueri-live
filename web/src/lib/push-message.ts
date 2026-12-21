@@ -39,3 +39,15 @@ export function remindMessage(lang: Lang, total: number, events: PushHit[]) {
     tag: "remind-today",
   };
 }
+
+export type TippHit = { id: string; title: string; day: string; venue: string };
+/** Wochen-Tipp am Donnerstag: die heissesten Partys fürs Wochenende */
+export function tippMessage(lang: Lang, hits: TippHit[]) {
+  const de = lang === "de";
+  return {
+    title: de ? `🔥 Wochen-Tipp: die ${hits.length} heissesten Partys` : `🔥 Weekly tip: the ${hits.length} hottest parties`,
+    body: hits.slice(0, 3).map((h, i) => `${i + 1}. ${h.title} · ${h.day} · ${h.venue}`).join("\n") + (hits.length > 3 ? (de ? `\n… und ${hits.length - 3} weitere` : `\n… and ${hits.length - 3} more`) : ""),
+    url: "/wochen-tipp",
+    tag: "wochen-tipp",
+  };
+}

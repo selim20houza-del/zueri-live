@@ -127,6 +127,7 @@ export default function Home({ events, demo }: { events: EventItem[]; demo: bool
           <Link href="/entdecken?tag=fy" className="q"><Star /><b>{t.fy}</b><small>{de ? "nach Geschmack" : "your taste"}</small></Link>
           <Link href="/entdecken?ansicht=karte" className="q"><MapI /><b>{t.map}</b><small>{de ? "alles in der Nähe" : "what’s near"}</small></Link>
           <Link href="/entdecken?tag=fav" className="q"><Heart /><b>{t.fav}</b><small>{saved}</small></Link>
+          <Link href="/kalender" className="q"><span className="qEmoji" aria-hidden>📅</span><b>{de ? "Kalender" : "Calendar"}</b><small>{de ? "Wochen voraus" : "plan ahead"}</small></Link>
           {free > 0 && <Link href="/entdecken?gratis=1" className="q"><span className="qEmoji" aria-hidden>🆓</span><b>{t.free}</b><small>{free}</small></Link>}
         </div>
 

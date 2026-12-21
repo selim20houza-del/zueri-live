@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
 import LiveBadge from "@/components/LiveBadge";
@@ -8,12 +9,13 @@ import { HotBlock } from "@/components/Hot";
 import { Comments, Rating } from "@/components/Feedback";
 import { GuestMedia } from "@/components/GuestMedia";
 import { FlyerHead } from "@/components/Flyer";
+import { googleCalUrl } from "@/lib/calendar";
 import { Bus, Chev, Clock, Pin, Ticket } from "@/components/Icons";
 import { getEvent } from "@/lib/data";
 import { CAT_COLOR, dict, tl } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { reportLink } from "@/lib/report";
-import { dateLong, timeOf, weekday } from "@/lib/time";
+import { dateLong, isOver, timeOf, weekday } from "@/lib/time";
 
 export async function generateMetadata(props: PageProps<"/events/[id]">): Promise<Metadata> {
   const { id } = await props.params;
@@ -35,6 +37,8 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
   const price = tl(e.price, lang);
   const wd = weekday(e.startsAt);
   const weekendNight = wd === 5 || wd === 6;
+  const host = (await headers()).get("host") ?? "place-to-be-bay.vercel.app";
+  const pageUrl = `${host.startsWith("localhost") ? "http" : "https"}://${host}/events/${encodeURIComponent(e.id)}`;
 
   return (
     <div className="page" style={{ "--c": c } as React.CSSProperties}>
@@ -47,7 +51,17 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         <LiveBadge event={e} />
         <h2>{tl(e.title, lang)}</h2>
         <div className="facts">
-          <div className="fact"><Clock /><div><b>{dateLong(e.startsAt, lang)}</b>{timeOf(e.startsAt)} {t.until} {timeOf(e.endsAt)}{t.uhr}</div></div>
+          <div className="fact"><Clock /><div><b>{dateLong(e.startsAt, lang)}</b>{timeOf(e.startsAt)} {t.until} {timeOf(e.endsAt)}{t.uhr}
+            {!e.cancelled && !isOver(e.endsAt) && (
+              <details className="cal">
+                <summary>📅 {t.calT}</summary>
+                <span className="calOpts">
+                  <a className="act" href={`/events/${encodeURIComponent(e.id)}/kalender`}>{t.calApple}</a>
+                  <a className="act" href={googleCalUrl(e, lang, pageUrl)} target="_blank" rel="noopener">{t.calGoogle} ↗</a>
+                </span>
+              </details>
+            )}
+          </div></div>
           <div className="fact"><Pin /><div><b>{e.venue.name}</b>{e.venue.address} · {e.venue.district}</div></div>
           <div className="fact"><Ticket /><div><b>{price}</b>
             {e.ticketUrl ? (e.ticketStatus ? t.ticketL[e.ticketStatus] : "") : e.isFree ? t.noSignup : t.tickets}

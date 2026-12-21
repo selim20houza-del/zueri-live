@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { pushTippSet } from "@/lib/push";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { hasSupabase } from "@/lib/supabase/env";
 import { Chev, UserI } from "./Icons";
@@ -12,11 +13,31 @@ import { useApp } from "./Providers";
 
 /** Profil-Seite: Konto, eigene Zahlen, Einstellungen und Links für Veranstalter und Team */
 export default function ProfileView() {
-  const { t, lang, userId, isAdmin, favs, going, follows, prefs, push, setPush } = useApp();
+  const { t, lang, userId, isAdmin, favs, going, follows, prefs, push, setPush, toast } = useApp();
   const router = useRouter();
   const de = lang === "de";
   const [email, setEmail] = useState<string | null>(null);
   const [onb, setOnb] = useState(false);
+  // Wochen-Tipp (Donnerstag): standardmässig an, sobald Benachrichtigungen an sind
+  const [tipp, setTipp] = useState(() => {
+    try {
+      return typeof window === "undefined" || localStorage.getItem("ze-tipp") !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const flipTipp = async () => {
+    const sb = supabaseBrowser();
+    if (!sb) return;
+    const next = !tipp;
+    try {
+      await pushTippSet(sb, next);
+      setTipp(next);
+      localStorage.setItem("ze-tipp", next ? "1" : "0");
+    } catch {
+      toast(t.pushErr);
+    }
+  };
 
   useEffect(() => {
     if (!userId) return;
@@ -107,12 +128,26 @@ export default function ProfileView() {
             <span className="pfSw" data-on={push === "on" ? "1" : "0"} aria-hidden="true" />
           </button>
         )}
+        {push === "on" && (
+          <button onClick={flipTipp} aria-pressed={tipp}>
+            <span><b>{t.tipPush}</b><small>{t.tipPushS}</small></span>
+            <span className="pfSw" data-on={tipp ? "1" : "0"} aria-hidden="true" />
+          </button>
+        )}
+        <Link href="/wochen-tipp">
+          <span><b>🔥 {t.tipT}</b><small>{t.tipS}</small></span>
+          <Chev />
+        </Link>
       </div>
 
       <h3 className="pfH">{de ? "Für Veranstalter" : "For organisers"}</h3>
       <div className="pfList">
         <Link href="/submit">
           <span><b>{t.submit}</b><small>{de ? "Dein Event kommt nach kurzer Prüfung auf die Karte" : "Your event goes on the map after a quick check"}</small></span>
+          <Chev />
+        </Link>
+        <Link href="/veranstalter">
+          <span><b>{de ? "Veranstalter-Konto" : "Organiser account"}</b><small>{de ? "Events selbst eintragen und Flyer hochladen" : "Add your own events and upload flyers"}</small></span>
           <Chev />
         </Link>
       </div>

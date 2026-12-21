@@ -1,0 +1,27 @@
+import Header from "@/components/Header";
+import TippList from "@/components/TippList";
+import { getEvents } from "@/lib/data";
+import { dict } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
+import { hasSupabase } from "@/lib/supabase/env";
+import { weekendTop } from "@/lib/tipp";
+
+export const metadata = { title: "Wochen-Tipp · Place to be" };
+
+// Die 5 heissesten Partys fürs Wochenende. Hierhin führt die Push-Nachricht vom Donnerstag.
+export default async function TippPage() {
+  const lang = await getLang();
+  const t = dict(lang);
+  const top = weekendTop(await getEvents());
+  return (
+    <>
+      <Header />
+      <div className="page dbody">
+        <h2>🔥 {t.tipT}</h2>
+        <p className="meta" style={{ marginTop: -6 }}>{t.tipS}</p>
+        {top.length ? <TippList events={top} /> : <p>{t.tipNone}</p>}
+        {!hasSupabase && <p className="sample">{t.sample}</p>}
+      </div>
+    </>
+  );
+}

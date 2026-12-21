@@ -107,6 +107,29 @@ const loadEvent = unstable_cache(
   { revalidate: REVALIDATE, tags: ["events"] },
 );
 
+/** Für den Kalender: veröffentlichte Events der nächsten 3 Monate (ohne abgesagte nicht gefiltert) */
+const loadAhead = unstable_cache(
+  async (): Promise<EventItem[]> => {
+    const sb = supabasePublic()!;
+    const now = new Date();
+    const until = new Date(now.getTime() + 92 * 86400000);
+    const { data, error } = await sb
+      .from("events")
+      .select(SELECT)
+      .eq("status", "published")
+      .gte("ends_at", now.toISOString())
+      .lte("starts_at", until.toISOString())
+      .order("starts_at");
+    if (error) throw error;
+    const going = await goingMap(sb, (data ?? []).map((e) => e.id));
+    return (data ?? []).map((e) => mapEvent(e, going));
+  },
+  ["events-92d"],
+  { revalidate: REVALIDATE, tags: ["events"] },
+);
+
+export const getEventsAhead = cache(async (): Promise<EventItem[]> => (hasSupabase ? loadAhead() : seedEvents()));
+
 /** Alle veröffentlichten Events der nächsten 30 Tage */
 export const getEvents = cache(async (): Promise<EventItem[]> => (hasSupabase ? loadEvents() : seedEvents()));
 

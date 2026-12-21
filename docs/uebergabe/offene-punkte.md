@@ -8,6 +8,11 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 3. **Korb im Büro abarbeiten** (`/admin/buero`): Stand 19. Dez. 12 offene Aufgaben (4 von Natascha, z. B. fehlende Line-ups; 8 Partner-Kandidaten von Valentina).
 4. **Push selbst testen:** Auf dem iPhone die App zum Home-Bildschirm hinzufügen, Benachrichtigungen einschalten, einem DJ oder Label folgen. Stand 19. Dez.: 0 Geräte angemeldet.
 
+## Kalender, Veranstalter-Konto, Wochen-Tipp (19./20. Dez., PR 24)
+- Details in [technik.md](technik.md). Gäste-Fotos und -Videos kommen aus PR 22.
+- Nach dem Merge: Migration `0023_veranstalter_tipp.sql` einspielen. Vorher bleiben Veranstalter-Konten und der Wochen-Tipp unsichtbar bzw. tun nichts; «In Kalender speichern» geht sofort.
+- Ideen für später: Veranstalter bekommen eine E-Mail bei Freigabe, Wochen-Tipp-Link auf der Startseite.
+
 ## Später
 5. Events ohne Zeiten nachtragen (Tages-Check vom 17. Dez.): PURA (Exil), Claudia Masika (Moods), ARCHIVE 404 (Supermarket). Die Agenten versuchen es weiter.
 6. Freunde, Crews und «Jetzt live» (Ideen von der Konkurrenz-App Mapin): gebaut, Migration `0015_social.sql` muss vor dem Merge live eingespielt werden. Nicht übernommen (bewusst): Live-Standort/Kompass, Ticketverkauf, Community-Fotos (Datenschutz, Haftung, Moderation). Rechtliches (Impressum, Datenschutzerklärung, Konto löschen) steht noch aus.
