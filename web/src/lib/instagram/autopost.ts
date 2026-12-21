@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { containerStatus, createReel, findByCaption, getMe, IG_USERNAME, permalink, publish, refreshToken } from "./api";
+import { containerStatus, createReel, findByCaption, getMe, IG_USERNAME, isInstagramLogin, permalink, publish, refreshToken } from "./api";
 import { isDue, type AutoPost } from "./due";
 
 const LEASE_MS = 6 * 60_000; // länger als maxDuration der Route
@@ -30,7 +30,8 @@ export async function connectInstagram(sb: SupabaseClient, token: string) {
     id: true,
     username: me.username,
     ig_user_id: me.userId,
-    expires_at: new Date(now + 60 * DAY).toISOString(),
+    // Schlüssel aus dem Business-Portfolio laufen nicht ab
+    expires_at: isInstagramLogin(token) ? new Date(now + 60 * DAY).toISOString() : "2099-12-31T00:00:00Z",
     refreshed_at: new Date(now).toISOString(),
     last_error: null,
   });
@@ -53,7 +54,7 @@ async function loadToken(sb: SupabaseClient): Promise<{ conn: Conn; token: strin
   if (!conn || !tok.data || conn.username.toLowerCase() !== IG_USERNAME) return null;
   let token = String(tok.data);
   // Wöchentlich verlängern, damit der Schlüssel nie abläuft
-  if (Date.now() - Date.parse(conn.refreshed_at) > 7 * DAY) {
+  if (isInstagramLogin(token) && Date.now() - Date.parse(conn.refreshed_at) > 7 * DAY) {
     try {
       const r = await refreshToken(token);
       const saved = await sb.rpc("instagram_token_set", { p_token: r.token });
