@@ -564,3 +564,32 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .tippN { font-family: var(--display); font-size: 30px; font-weight: 900; color: var(--zh); line-height: 1; text-align: center; }
 .tippB { display: grid; gap: 3px; min-width: 0; }
 .tippB b { font-size: 17px; line-height: 1.25; }
+
+/* Kalender (/kalender) */
+.kalCats { display: flex; gap: 8px; overflow-x: auto; margin: 4px -16px 12px; padding: 0 16px; scrollbar-width: none; }
+.kalBox { background: var(--card); border: 1px solid var(--glass-line, var(--line)); border-radius: 20px; padding: 12px; }
+.kalHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.kalHead span { display: grid; text-align: center; }
+.kalHead b { font-family: var(--display); font-size: 19px; text-transform: capitalize; }
+.kalHead small { color: var(--mut); font-size: 13px; }
+.kalNav { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--glass-line, var(--line)); background: var(--card2); color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
+.kalNav:disabled { opacity: .3; cursor: default; }
+.kalGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.kalWd { text-align: center; font-size: 12px; color: var(--mut); padding-bottom: 2px; text-transform: capitalize; }
+.kalDay { position: relative; aspect-ratio: 1 / 1.15; border: 1px solid transparent; border-radius: 12px; color: var(--ink); cursor: pointer; padding: 4px 2px;
+  background: color-mix(in srgb, var(--zh) calc(var(--heat) * 100%), rgba(255, 255, 255, .04));
+  display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: start; font: inherit; }
+.kalDay:disabled { opacity: .28; cursor: default; background: transparent; }
+.kalDay[data-today="1"] { border-color: var(--ink); }
+.kalDay[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
+.kalN { font-size: 13px; font-weight: 600; }
+.kalC { font-family: var(--display); font-size: 18px; font-weight: 800; line-height: 1; align-self: center; }
+.kalDay:not(:disabled) .kalC { text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.kalDots { display: flex; gap: 2px; }
+.kalDots i { width: 5px; height: 5px; border-radius: 50%; }
+.kalMine { position: absolute; top: 2px; right: 4px; font-size: 9px; color: var(--party); }
+.kalList { display: grid; gap: 8px; }
+.kalEv { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; background: var(--card); border: 1px solid var(--glass-line, var(--line)); border-left: 3px solid var(--c); border-radius: 16px; padding: 12px; text-decoration: none; }
+.kalT { font-family: var(--display); font-weight: 800; font-size: 17px; }
+.kalB { display: grid; gap: 2px; min-width: 0; }
+.kalB b { font-size: 16px; line-height: 1.25; }

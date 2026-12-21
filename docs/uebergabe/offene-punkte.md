@@ -10,7 +10,7 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 
 ## Kalender, Veranstalter-Konto, Wochen-Tipp (19./20. Dez., PR 24)
 - Details in [technik.md](technik.md). Gäste-Fotos und -Videos kommen aus PR 22.
-- Nach dem Merge: Migration `0018_veranstalter_tipp.sql` einspielen. Vorher bleiben Veranstalter-Konten und der Wochen-Tipp unsichtbar bzw. tun nichts; «In Kalender speichern» geht sofort.
+- Nach dem Merge: Migration `0023_veranstalter_tipp.sql` einspielen. Vorher bleiben Veranstalter-Konten und der Wochen-Tipp unsichtbar bzw. tun nichts; «In Kalender speichern» geht sofort.
 - Ideen für später: Veranstalter bekommen eine E-Mail bei Freigabe, Wochen-Tipp-Link auf der Startseite.
 
 ## Später

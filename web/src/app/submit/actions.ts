@@ -31,7 +31,7 @@ export async function submitEvent(_prev: SubmitState, f: FormData): Promise<Subm
     instagram: cleanInstagram(str(f, "instagram", 120)) || null,
     flyer_url: str(f, "flyer_url", 500) || null,
     // Mit Login: wer eingereicht hat (sieht dann den Stand). Mit Veranstalter-Konto: für welchen Veranstalter
-    // (die Datenbank lässt nur eigene Veranstalter zu, siehe Migration 0018).
+    // (die Datenbank lässt nur eigene Veranstalter zu, siehe Migration 0023).
     user_id: (await currentUser())?.id ?? null,
     organizer_slug: str(f, "organizer_slug", 100) || null,
   };
@@ -43,7 +43,7 @@ export async function submitEvent(_prev: SubmitState, f: FormData): Promise<Subm
   if (row.flyer_url && !/^https:\/\//.test(row.flyer_url)) return { ok: false, error: "flyer" };
 
   let { error } = await sb.from("submissions").insert(row);
-  // Migration 0018 noch nicht eingespielt (Spalten fehlen): ohne die neuen Angaben speichern
+  // Migration 0023 noch nicht eingespielt (Spalten fehlen): ohne die neuen Angaben speichern
   if (error?.code === "PGRST204" && !row.organizer_slug) {
     const { user_id: _u, organizer_slug: _o, ...old } = row;
     void _u; void _o;
