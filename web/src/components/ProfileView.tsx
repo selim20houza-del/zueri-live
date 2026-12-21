@@ -158,6 +158,7 @@ export default function ProfileView() {
           <div className="pfList">
             <Link href="/admin"><span><b>{de ? "Admin-Bereich" : "Admin area"}</b></span><Chev /></Link>
             <Link href="/admin/buero"><span><b>Büro</b></span><Chev /></Link>
+            <Link href="/admin/marketing"><span><b>Marketing-Plan</b></span><Chev /></Link>
           </div>
         </>
       )}
