@@ -593,6 +593,15 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .mpNo > summary::-webkit-details-marker { display: none; }
 .mpNo[open] form { display: grid; gap: 8px; margin-top: 8px; }
 .mpDel .linkbtn { color: #ff6b6b; cursor: pointer; }
+.mpAuto { margin: 0 0 14px; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--glass-line); background: var(--card); }
+.mpAuto > summary { display: flex; align-items: center; gap: 9px; font-weight: 700; cursor: pointer; list-style: none; }
+.mpAuto > summary::-webkit-details-marker { display: none; }
+.mpAuto > summary i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #9a9bb8; }
+.mpAuto > summary i.on { background: #2ee6a6; box-shadow: 0 0 8px #2ee6a6; }
+.mpAuto .form { margin-top: 10px; }
+.mpErr { color: #ff8f8f; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.mpForm .mpCheck { display: flex; align-items: center; gap: 10px; }
+.mpForm .mpCheck input { width: 20px; height: 20px; flex: none; }
 /* In Kalender speichern */
 .cal { margin-top: 6px; }
 .cal summary { cursor: pointer; color: var(--zh); font-weight: 700; font-size: 14px; list-style: none; }

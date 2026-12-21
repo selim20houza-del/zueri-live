@@ -46,7 +46,9 @@ Tempo: Die Server-Funktionen laufen in Dublin (`"regions": ["dub1"]` in `web/ver
 
 | 0024_artist_accounts.sql | Eigene Profile für DJs/Artists: `organizer_accounts.kind` (`organizer`/`artist`), `artist_slug`, `private.my_artists()`, `artist_update_profile` | nein, nach Merge einspielen |
 
-Nächste Migration: `0025_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+| 0027_marketing_autopost.sql | Reels automatisch posten: Felder `ki_label`, `ig_*`, `auto_*` in `marketing_posts`, Tabelle `instagram_connection`, Schlüssel im Supabase Vault (`instagram_token_*`, nur Server) | ja (21. Dez.) |
+
+Nächste Migration: `0028_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).
@@ -117,3 +119,11 @@ Für die echte Datenbank `web/.env.example` nach `web/.env.local` kopieren und U
 - Folgen: Tabelle `user_follows` (nur über den Server, `src/lib/follow.ts`). Gegenseitig folgen = Freunde (`friendships`), dann sieht man die Zusagen. Entfolgen beendet die Freundschaft. Freundes-Einladung `/f/<code>` setzt beide Richtungen.
 - Profilseite `/u/<benutzername>`, Suche und Listen Follower/Folge ich unter `/freunde`.
 - **Wichtig:** Ohne eigenen SMTP-Server schickt Supabase Mails nur an Mitglieder des Supabase-Teams (sonst «Email address not authorized») und nur wenige pro Stunde. Für echte Nutzer muss unter Supabase → Authentication → Emails → SMTP ein eigener Absender eingetragen sein (z. B. hallo@placetobezh.ch über Infomaniak `mail.infomaniak.com`, Port 465, oder Resend).
+
+## Reels automatisch auf Instagram posten (21. Dez., Migration 0027)
+- Vercel Schedule `instagram-reels` (`web/vercel.json`, alle 15 Minuten, Zürcher Zeit) ruft `/api/marketing/post` auf (`CRON_SECRET`). Nur die Live-App postet, Vorschau-Versionen nie.
+- Gepostet wird höchstens ein Reel pro Lauf, und nur mit: Kanal Instagram, Format Reel, `freigabe = 'ok'`, Status `fertig`, Bildtext, Uhrzeit und öffentlichem MP4-Link. Die Freigabe wird direkt vor dem Veröffentlichen nochmals geprüft.
+- Zeitfenster: bis 3 Stunden nach der geplanten Zeit. Danach bleibt der Post liegen, neues Datum setzen. Durch die Streuung bei Vercel (Hobby) kommt ein Reel bis etwa 30 Minuten nach der geplanten Zeit.
+- Danach setzt die App Status `gepostet` und `posted_url`. Nach 3 Fehlversuchen stoppt sie; der Fehler steht im Marketing-Plan.
+- Offizielle «Instagram API with Instagram Login», keine Facebook-Seite nötig, Konto muss Creator oder Business sein. `ki_label` setzt das KI-Label (`is_ai_generated`).
+- Schlüssel: im Marketing-Plan unter «Automatisch posten» einfügen. Die App nimmt nur @placetobezh an, speichert ihn im Supabase Vault und verlängert ihn jede Woche (gilt 60 Tage). Karussells gehen noch nicht automatisch.
