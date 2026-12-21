@@ -8,7 +8,8 @@ export async function GET(request: NextRequest) {
   const sb = await supabaseServer();
   if (code && sb) await sb.auth.exchangeCodeForSession(code);
   const next = request.cookies.get("next")?.value ?? "";
-  const safe = /^\/(f|c)\/[a-z0-9]{6,16}$/.test(next) ? next : "/";
+  // Auch zurück zum Veranstalter-Bereich, wenn man von dort zum Login kam
+  const safe = /^\/(f|c)\/[a-z0-9]{6,16}$/.test(next) || next === "/veranstalter" ? next : "/";
   const res = NextResponse.redirect(new URL(safe, request.url));
   res.cookies.delete("next");
   return res;

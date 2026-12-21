@@ -9,6 +9,7 @@ Stand: 19. Dezember 2026. Dieser Ordner fasst die bisherige Arbeit an **Place to
 | [agenten.md](agenten.md) | Die geplanten Such-Agenten, ihre Regeln (Andrang, Label-Zugkraft, Kult-Labels), Clubs und gute Quellen |
 | [offene-punkte.md](offene-punkte.md) | Was noch offen ist und nächste Ideen |
 | [verlauf.md](verlauf.md) | Was seit dem 16. Dez. passiert ist (letzte Agenten-Läufe, Änderungen) |
+| [sicherheit.md](sicherheit.md) | Sicherheits-Check vom 21. Dez. 2026: geprüfte Tools (TruffleHog, Security Guidance, Cloudflare Audit, Strix, SkillSpector) und Funde |
 | [agent-community.md](agent-community.md) | Auftrag für den neuen Such-Agenten «Community Activities» (vom Gründer im claude.ai-Projekt einzurichten) |
 
 ## Kurz zusammengefasst
