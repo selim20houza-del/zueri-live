@@ -593,3 +593,7 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .kalT { font-family: var(--display); font-weight: 800; font-size: 17px; }
 .kalB { display: grid; gap: 2px; min-width: 0; }
 .kalB b { font-size: 16px; line-height: 1.25; }
+.kindPick { display: grid; grid-template-columns: 1fr 1fr; height: auto; border-radius: 14px; }
+.kindPick button[aria-checked="true"] { background: var(--zh); color: var(--on); }
+.kindPick button { min-height: 44px; padding: 8px 10px; line-height: 1.2; }
+.genrePick { display: flex; flex-wrap: wrap; gap: 8px; }

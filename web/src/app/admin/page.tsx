@@ -39,13 +39,17 @@ export default async function AdminPage() {
     sb.from("crowd_patterns").select("*").in("kind", ["artist", "organizer"]).order("avg_crowd", { ascending: false, nullsFirst: false }).limit(40),
   ]);
   // Veranstalter-Konten (Migration 0023): fehlen die Tabellen noch, bleiben die Listen einfach leer
-  const [{ data: accounts }, { data: orgs }] = await Promise.all([
+  const [{ data: accounts }, { data: orgs }, { data: artists }] = await Promise.all([
     sb.from("organizer_accounts").select("*").in("status", ["pending", "approved"]).order("created_at"),
     sb.from("organizers").select("slug,name").order("name"),
+    sb.from("artists").select("slug,name").order("name"),
   ]);
   const pendingAccounts = (accounts ?? []).filter((a) => a.status === "pending");
   const activeAccounts = (accounts ?? []).filter((a) => a.status === "approved");
   const orgName = new Map((orgs ?? []).map((o) => [o.slug, o.name]));
+  const artistName = new Map((artists ?? []).map((o) => [o.slug, o.name]));
+  // Ältere Anfragen (vor Migration 0024) haben keine Art: dann Veranstalter
+  const isArtist = (a: { kind?: string }) => a.kind === "artist";
 
   return (
     <>
@@ -116,24 +120,34 @@ export default async function AdminPage() {
           ))}
         </div>
 
-        <div className="sec">Veranstalter-Konten: Anfragen ({pendingAccounts.length})</div>
+        <div className="sec">Profil-Anfragen: Clubs und DJs ({pendingAccounts.length})</div>
         {!pendingAccounts.length && <p className="meta">Keine offenen Anfragen.</p>}
         <div style={{ display: "grid", gap: 16 }}>
           {pendingAccounts.map((a) => (
             <div key={a.id} className="card">
+              <span className="tag" style={{ fontSize: 12 }}>{isArtist(a) ? "DJ / Artist" : "Club / Label"}</span>
               <b style={{ fontSize: 18 }}>{a.org_name}</b>
               <div className="meta">{a.contact_name} ({a.contact_email}) · {dateShort(a.created_at, lang)}</div>
               {a.proof && <div className="meta">Nachweis: {/^https?:\/\//.test(a.proof) ? <a href={a.proof} target="_blank" rel="noopener">{a.proof}</a> : a.proof}</div>}
               {a.message && <p style={{ margin: 0 }}>{a.message}</p>}
-              <p className="meta" style={{ margin: 0 }}>Vor dem Freigeben kurz prüfen, ob die Person wirklich zum Club / Label gehört (z. B. per Instagram-Nachricht).</p>
+              <p className="meta" style={{ margin: 0 }}>Vor dem Freigeben kurz prüfen, ob die Person wirklich {isArtist(a) ? "dieser DJ / Artist ist" : "zum Club / Label gehört"} (z. B. per Instagram-Nachricht).</p>
               <form action={approveOrganizerAccount} className="form">
                 <input type="hidden" name="id" value={a.id} />
-                <label>Veranstalter in der App
-                  <select name="organizer_slug" defaultValue={orgs?.find((o) => o.name.toLowerCase() === a.org_name.toLowerCase())?.slug ?? ""}>
-                    <option value="">Neu anlegen (Name unten)</option>
-                    {orgs?.map((o) => <option key={o.slug} value={o.slug}>{o.name}</option>)}
-                  </select>
-                </label>
+                {isArtist(a) ? (
+                  <label>DJ-Profil in der App
+                    <select name="artist_slug" defaultValue={artists?.find((o) => o.name.toLowerCase() === a.org_name.toLowerCase())?.slug ?? ""}>
+                      <option value="">Neu anlegen (Name unten)</option>
+                      {artists?.map((o) => <option key={o.slug} value={o.slug}>{o.name}</option>)}
+                    </select>
+                  </label>
+                ) : (
+                  <label>Veranstalter in der App
+                    <select name="organizer_slug" defaultValue={orgs?.find((o) => o.name.toLowerCase() === a.org_name.toLowerCase())?.slug ?? ""}>
+                      <option value="">Neu anlegen (Name unten)</option>
+                      {orgs?.map((o) => <option key={o.slug} value={o.slug}>{o.name}</option>)}
+                    </select>
+                  </label>
+                )}
                 <label>Name, falls neu<input name="new_name" defaultValue={a.org_name} /></label>
                 <button className="act pri">Konto freigeben</button>
               </form>
@@ -146,12 +160,12 @@ export default async function AdminPage() {
         </div>
         {activeAccounts.length > 0 && (
           <>
-            <div className="sec">Aktive Veranstalter-Konten ({activeAccounts.length})</div>
+            <div className="sec">Aktive Konten: Clubs und DJs ({activeAccounts.length})</div>
             {activeAccounts.map((a) => (
               <form key={a.id} action={revokeOrganizerAccount} className="pev">
                 <input type="hidden" name="id" value={a.id} />
-                <span className="tag" style={{ fontSize: 12 }}>Konto</span>
-                <span><b>{orgName.get(a.organizer_slug) ?? a.organizer_slug}</b><span className="meta">{a.contact_name} · {a.contact_email}</span></span>
+                <span className="tag" style={{ fontSize: 12 }}>{isArtist(a) ? "DJ" : "Club"}</span>
+                <span><b>{isArtist(a) ? (artistName.get(a.artist_slug) ?? a.artist_slug) : (orgName.get(a.organizer_slug) ?? a.organizer_slug)}</b><span className="meta">{a.contact_name} · {a.contact_email}</span></span>
                 <button className="linkbtn">Entziehen</button>
               </form>
             ))}

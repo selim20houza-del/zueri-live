@@ -42,9 +42,11 @@ Tempo: Die Server-Funktionen laufen in Dublin (`"regions": ["dub1"]` in `web/ver
 | 0016_office_marketing.sql | Büro: Mitarbeiterinnen `mila` und `zora` in `office_rounds`/`office_tasks` erlaubt | ja (20. Dez.) |
 
 | 0017_gaeste.sql | Mapin-Ideen aus PR 22 (Erinnerung, Kommentare, Bewertungen, Instagram, Gäste-Fotos/-Videos) | ja (20. Dez.) |
-| 0023_veranstalter_tipp.sql | Veranstalter-Konten (`organizer_accounts`, `submissions.user_id`/`organizer_slug`, `organizer_set_flyer`, `organizer_update_profile`), Wochen-Tipp (`push_subscriptions.tipp`, `push_tipp_set`, `push_tipp_targets`) | nein, nach Merge von PR 24 |
+| 0023_veranstalter_tipp.sql | Veranstalter-Konten (`organizer_accounts`, `submissions.user_id`/`organizer_slug`, `organizer_set_flyer`, `organizer_update_profile`), Wochen-Tipp (`push_subscriptions.tipp`, `push_tipp_set`, `push_tipp_targets`) | ja (21. Dez.) |
 
-Nächste Migration: `0024_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
+| 0024_artist_accounts.sql | Eigene Profile für DJs/Artists: `organizer_accounts.kind` (`organizer`/`artist`), `artist_slug`, `private.my_artists()`, `artist_update_profile` | nein, nach Merge einspielen |
+
+Nächste Migration: `0025_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
 ## Daten
 - Echte Events haben IDs wie `real-<name>-<MMDD>`, Beispiel-Events `sample-…` (ausgeblendet, Status `rejected`).
@@ -82,7 +84,7 @@ Nächste Migration: `0024_…sql`. DDL auf der Live-DB nur nach OK des Gründers
 ## Kalender, Veranstalter-Konto, Wochen-Tipp (Migration 0023)
 - **Kalender-Ansicht** (`/kalender`, Link auf der Startseite): Monats-Kalender bis 3 Monate voraus, pro Tag die Anzahl Events (je mehr, desto heller), Filter nach Kategorie, Tag antippen zeigt die Liste. `/kalender?tag=YYYY-MM-DD` öffnet direkt einen Tag. Daten: `getEventsAhead()` (92 Tage) in `lib/data.ts`.
 - **In Kalender speichern:** Auf der Event-Seite: `.ics`-Datei unter `/events/<id>/kalender` (iPhone, Mac, Outlook, mit Erinnerung 2 Std. vorher) oder Google-Kalender-Link. Braucht keine Datenbank.
-- **Veranstalter-Konto** (`/veranstalter`, Link im Profil): Anmelden, Konto beantragen (Name, E-Mail, Nachweis wie Instagram). Admin verknüpft die Anfrage im Admin-Bereich mit einem bestehenden Veranstalter oder legt einen neuen an. Danach: «Neues Event eintragen» (`/submit?org=<slug>`, Veranstalter steht fest, Event wird weiterhin vom Admin geprüft), Flyer der eigenen Events direkt ändern, Profiltext und Links bearbeiten, Stand der eigenen Einreichungen sehen. Konto kann im Admin-Bereich entzogen werden.
+- **Eigenes Profil für Clubs und DJs** (`/veranstalter`, Link im Profil «Eigenes Profil (Club oder DJ)»): Beim Antrag wählt man «Club / Label» oder «DJ / Artist» (Migration 0024). DJs pflegen nach der Freigabe Bio, Musikrichtungen, Herkunft, Instagram, SoundCloud und Spotify selbst und sehen ihre nächsten Auftritte. Clubs: Anmelden, Konto beantragen (Name, E-Mail, Nachweis wie Instagram). Admin verknüpft die Anfrage im Admin-Bereich mit einem bestehenden Veranstalter oder legt einen neuen an. Danach: «Neues Event eintragen» (`/submit?org=<slug>`, Veranstalter steht fest, Event wird weiterhin vom Admin geprüft), Flyer der eigenen Events direkt ändern, Profiltext und Links bearbeiten, Stand der eigenen Einreichungen sehen. Konto kann im Admin-Bereich entzogen werden.
 - **Wochen-Tipp:** Donnerstag 16:33 UTC (17:33 Zürcher Winterzeit) ruft Vercel `/api/push/tipp` auf: die 5 Partys mit dem höchsten Hot-Score von Freitag bis Sonntag (`lib/tipp.ts`) an alle Geräte mit Benachrichtigungen, höchstens einmal pro Tag. Abschaltbar im Profil. Seite dazu: `/wochen-tipp`.
 
 ## Lokal starten
