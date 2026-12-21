@@ -552,6 +552,7 @@ export async function syncTasks(sb: Sb, results: Round[]) {
     if (e) throw e;
   }
   // Offene Aufgaben, die keine Mitarbeiterin mehr meldet: Problem gelöst, von selbst abhaken
-  const solved = [...rows.values()].filter((r) => r.done_at === null && !current.has(r.key)).map((r) => r.id);
+  // Von Hand in den Korb gelegte Aufgaben (Schlüssel mit «:manual:») bleiben offen, bis du sie abhakst
+  const solved = [...rows.values()].filter((r) => r.done_at === null && !current.has(r.key) && !r.key.includes(":manual:")).map((r) => r.id);
   if (solved.length) await sb.from("office_tasks").update({ done_at: now, done_by: "auto" }).in("id", solved);
 }
