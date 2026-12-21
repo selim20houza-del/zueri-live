@@ -6,9 +6,9 @@ import { useApp } from "./Providers";
 
 const TXT = {
   de: { pick: "📷 Flyer hochladen", change: "📷 Anderes Bild", busy: "Wird hochgeladen…", link: "oder Link einfügen", remove: "Entfernen",
-    err: { size: "Das Bild ist zu gross (max. 3 MB).", type: "Bitte ein Bild wählen (JPG, PNG oder WebP).", nokey: "Hochladen ist noch nicht eingerichtet.", fail: "Hochladen hat nicht geklappt. Bitte nochmals versuchen." } },
+    err: { size: "Das Bild ist zu gross (max. 3 MB).", type: "Bitte ein Bild wählen (JPG, PNG oder WebP).", nokey: "Hochladen ist noch nicht eingerichtet.", many: "Heute sind schon zu viele Flyer hochgeladen worden. Bitte füge einen Link zum Flyer ein oder versuch es morgen nochmals.", fail: "Hochladen hat nicht geklappt. Bitte nochmals versuchen." } },
   en: { pick: "📷 Upload flyer", change: "📷 Other image", busy: "Uploading…", link: "or paste a link", remove: "Remove",
-    err: { size: "The image is too large (max. 3 MB).", type: "Please choose an image (JPG, PNG or WebP).", nokey: "Uploading isn’t set up yet.", fail: "Upload failed. Please try again." } },
+    err: { size: "The image is too large (max. 3 MB).", type: "Please choose an image (JPG, PNG or WebP).", nokey: "Uploading isn’t set up yet.", many: "Too many flyers were uploaded today. Please paste a link to the flyer or try again tomorrow.", fail: "Upload failed. Please try again." } },
 };
 
 /** Bild auf dem Gerät verkleinern (max. 1600 px, JPEG), damit das Hochladen schnell geht */
