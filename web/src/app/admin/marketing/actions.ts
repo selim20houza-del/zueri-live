@@ -49,12 +49,12 @@ export async function savePost(fd: FormData) {
   const extra: Record<string, unknown> = fd.has("auto_fields") ? { ki_label: fd.get("ki_label") === "on" } : {};
   const id = Number(fd.get("id"));
   if (id && fd.has("auto_fields")) {
-    const { data: old } = await sb.from("marketing_posts").select("caption,file_url,ki_label,auto_publish_at").eq("id", id).maybeSingle();
+    const { data: old } = await sb.from("marketing_posts").select("caption,file_url,format,ki_label,auto_publish_at").eq("id", id).maybeSingle();
     // Inhalt geändert: vorbereiteten Upload verwerfen und wieder frisch versuchen.
     // Läuft das Veröffentlichen schon, bleibt alles stehen (sonst könnte der Post doppelt kommen).
     if (old && !old.auto_publish_at) {
       Object.assign(extra, { auto_tries: 0, auto_error: null });
-      if (old.caption !== row.caption || old.file_url !== row.file_url || old.ki_label !== extra.ki_label) extra.ig_container_id = null;
+      if (old.caption !== row.caption || old.file_url !== row.file_url || old.format !== row.format || old.ki_label !== extra.ki_label) extra.ig_container_id = null;
     }
   }
   const full = { ...row, ...extra };

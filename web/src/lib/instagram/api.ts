@@ -59,6 +59,24 @@ export async function createReel(token: string, userId: string, p: { videoUrl: s
   return String(j.id);
 }
 
+/** Karussell: zuerst jedes Bild anmelden, dann alle zu einem Post verbinden */
+export async function createCarousel(token: string, userId: string, p: { images: string[]; caption: string; ki: boolean }) {
+  const children: string[] = [];
+  for (const image_url of p.images) {
+    const j = await call("POST", `${V}/${userId}/media`, token, { image_url, is_carousel_item: "true" });
+    if (!j.id) throw new Error("Instagram: Bild nicht angenommen");
+    children.push(String(j.id));
+  }
+  const j = await call("POST", `${V}/${userId}/media`, token, {
+    media_type: "CAROUSEL",
+    children: children.join(","),
+    caption: p.caption,
+    ...(p.ki ? { is_ai_generated: "true" } : {}),
+  });
+  if (!j.id) throw new Error("Instagram: Karussell nicht angenommen");
+  return String(j.id);
+}
+
 export async function containerStatus(token: string, id: string) {
   const j = await call("GET", `${V}/${id}`, token, { fields: "status_code,status" });
   return { code: String(j.status_code ?? ""), detail: String(j.status ?? "") };

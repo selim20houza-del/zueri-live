@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { containerStatus, createReel, findByCaption, getMe, IG_USERNAME, isInstagramLogin, permalink, publish, refreshToken } from "./api";
-import { isDue, type AutoPost } from "./due";
+import { containerStatus, createCarousel, createReel, findByCaption, getMe, IG_USERNAME, isInstagramLogin, permalink, publish, refreshToken } from "./api";
+import { AUTO_FORMATS, carouselImages, isDue, type AutoPost } from "./due";
 
 const LEASE_MS = 6 * 60_000; // länger als maxDuration der Route
 const POLL_MS = 10_000;
@@ -72,7 +72,7 @@ async function loadToken(sb: SupabaseClient): Promise<{ conn: Conn; token: strin
   return { conn: conn as Conn, token };
 }
 
-/** Ein Lauf: höchstens ein fälliges, freigegebenes Reel posten. */
+/** Ein Lauf: höchstens ein fälliges, freigegebenes Reel oder Karussell posten. */
 export async function runAutopost(sb: SupabaseClient, budgetMs = 270_000): Promise<AutopostResult> {
   const end = Date.now() + budgetMs;
   const auth = await loadToken(sb);
@@ -80,7 +80,7 @@ export async function runAutopost(sb: SupabaseClient, budgetMs = 270_000): Promi
   const { token, conn } = auth;
 
   const { data, error } = await sb.from("marketing_posts").select("*")
-    .eq("freigabe", "ok").eq("status", "fertig").eq("platform", "instagram").eq("format", "reel")
+    .eq("freigabe", "ok").eq("status", "fertig").eq("platform", "instagram").in("format", AUTO_FORMATS)
     .order("post_date").order("post_time");
   if (error) throw new Error(error.message);
   const free = (p: AutoPost) => !p.auto_claimed_at || Date.now() - Date.parse(p.auto_claimed_at) > LEASE_MS;
@@ -104,7 +104,9 @@ export async function runAutopost(sb: SupabaseClient, budgetMs = 270_000): Promi
   try {
     let container = post.ig_container_id ?? null;
     if (!container) {
-      container = await createReel(token, conn.ig_user_id, { videoUrl: post.file_url!, caption, ki: !!post.ki_label });
+      container = post.format === "karussell"
+        ? await createCarousel(token, conn.ig_user_id, { images: carouselImages(post.file_url), caption, ki: !!post.ki_label })
+        : await createReel(token, conn.ig_user_id, { videoUrl: post.file_url!, caption, ki: !!post.ki_label });
       await setPost(sb, post.id, { ig_container_id: container });
     }
 
@@ -124,7 +126,7 @@ export async function runAutopost(sb: SupabaseClient, budgetMs = 270_000): Promi
     }
     if (st.code !== "FINISHED") {
       await setPost(sb, post.id, { ig_container_id: null, auto_publish_at: null });
-      throw new Error(`Instagram konnte das Video nicht verarbeiten (${st.code}${st.detail ? `: ${st.detail}` : ""})`);
+      throw new Error(`Instagram konnte den Post nicht verarbeiten (${st.code}${st.detail ? `: ${st.detail}` : ""})`);
     }
 
     if (post.auto_publish_at) {
@@ -136,7 +138,7 @@ export async function runAutopost(sb: SupabaseClient, budgetMs = 270_000): Promi
     // Letzte Kontrolle direkt vor dem Veröffentlichen: immer noch freigegeben, fällig und unverändert?
     const { data: fresh } = await sb.from("marketing_posts").select("*").eq("id", post.id).maybeSingle();
     const f = fresh as AutoPost | null;
-    if (!f || !isDue(f) || f.ig_container_id !== container || f.caption?.trim() !== caption || f.file_url !== post.file_url) {
+    if (!f || !isDue(f) || f.ig_container_id !== container || f.caption?.trim() !== caption || f.file_url !== post.file_url || f.format !== post.format) {
       await setPost(sb, post.id, { auto_claimed_at: null, auto_publish_at: null, ig_container_id: null });
       return { result: "withdrawn", id: post.id };
     }

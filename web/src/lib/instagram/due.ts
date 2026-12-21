@@ -32,10 +32,28 @@ export function zurichNow(now = new Date()) {
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
 
+/** Formate, die von selbst rausgehen */
+export const AUTO_FORMATS = ["reel", "karussell"];
+
+/**
+ * Bilder eines Karussells aus einem Link mit Nummern-Bereich:
+ * «https://…/silvester/{01-10}.jpg» = 01.jpg bis 10.jpg. Instagram nimmt 2 bis 10 JPEG-Bilder.
+ */
+export function carouselImages(fileUrl: string | null): string[] {
+  const m = fileUrl?.match(/^(https:\/\/\S*)\{(\d{1,2})-(\d{1,2})\}(\S*\.jpe?g)$/i);
+  if (!m) return [];
+  const [from, to] = [Number(m[2]), Number(m[3])];
+  const count = to - from + 1;
+  if (count < 2 || count > 10) return [];
+  return Array.from({ length: count }, (_, i) => `${m[1]}${String(from + i).padStart(m[2].length, "0")}${m[4]}`);
+}
+
 /** Was fehlt, damit dieser Post von selbst rausgeht? null = alles da. */
 export function missing(p: AutoPost): string | null {
-  if (p.platform !== "instagram" || p.format !== "reel") return "nur Instagram-Reels gehen automatisch";
-  if (!p.file_url || !/^https:\/\/\S+\.(mp4|mov)(\?\S*)?$/i.test(p.file_url)) return "Video-Link fehlt";
+  if (p.platform !== "instagram" || !AUTO_FORMATS.includes(p.format)) return "nur Reels und Karussells auf Instagram gehen automatisch";
+  if (p.format === "karussell") {
+    if (!carouselImages(p.file_url).length) return "Bilder-Link fehlt (z. B. https://…/{01-10}.jpg)";
+  } else if (!p.file_url || !/^https:\/\/\S+\.(mp4|mov)(\?\S*)?$/i.test(p.file_url)) return "Video-Link fehlt";
   if (!p.caption?.trim()) return "Bildtext fehlt";
   if (!p.post_time) return "Uhrzeit fehlt";
   return null;
