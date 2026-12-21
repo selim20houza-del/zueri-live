@@ -2,10 +2,12 @@
 export const PLATFORMS = ["instagram", "tiktok", "whatsapp", "andere"] as const;
 export const FORMATS = ["reel", "karussell", "story", "post"] as const;
 export const STATUSES = ["idee", "geplant", "fertig", "gepostet", "ausgelassen"] as const;
+export const FREIGABEN = ["offen", "ok", "nein"] as const;
 
 export type Platform = (typeof PLATFORMS)[number];
 export type Format = (typeof FORMATS)[number];
 export type Status = (typeof STATUSES)[number];
+export type Freigabe = (typeof FREIGABEN)[number];
 
 export type Post = {
   id: number;
@@ -20,6 +22,9 @@ export type Post = {
   status: Status;
   posted_url: string | null;
   note: string | null;
+  freigabe?: Freigabe | null;
+  freigabe_at?: string | null;
+  freigabe_note?: string | null;
 };
 
 export const PLATFORM_LABEL: Record<Platform, string> = { instagram: "Instagram", tiktok: "TikTok", whatsapp: "WhatsApp", andere: "Andere" };
@@ -36,3 +41,10 @@ export const STATUS: Record<Status, { label: string; color: string }> = {
   gepostet: { label: "Gepostet", color: "#2ee6a6" },
   ausgelassen: { label: "Ausgelassen", color: "#9a9bb8" },
 };
+export const FREIGABE: Record<Freigabe, { label: string; color: string }> = {
+  offen: { label: "Wartet auf dein OK", color: "#ffd23a" },
+  ok: { label: "Freigegeben", color: "#2ee6a6" },
+  nein: { label: "Abgelehnt", color: "#ff6b6b" },
+};
+/** Ohne Freigabe-Spalte (Migration 0025 fehlt) gilt ein Post als freigegeben, damit nichts verloren geht. */
+export const freigabeOf = (p: Post): Freigabe => p.freigabe ?? "ok";

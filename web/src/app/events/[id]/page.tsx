@@ -15,7 +15,7 @@ import { getEvent } from "@/lib/data";
 import { CAT_COLOR, dict, tl } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { reportLink } from "@/lib/report";
-import { dateLong, isOver, timeOf, weekday } from "@/lib/time";
+import { dateLong, isOver, timeOf, untilOf, weekday } from "@/lib/time";
 
 export async function generateMetadata(props: PageProps<"/events/[id]">): Promise<Metadata> {
   const { id } = await props.params;
@@ -51,7 +51,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         <LiveBadge event={e} />
         <h2>{tl(e.title, lang)}</h2>
         <div className="facts">
-          <div className="fact"><Clock /><div><b>{dateLong(e.startsAt, lang)}</b>{timeOf(e.startsAt)} {t.until} {timeOf(e.endsAt)}{t.uhr}
+          <div className="fact"><Clock /><div><b>{dateLong(e.startsAt, lang)}</b>{timeOf(e.startsAt)} {t.until} {untilOf(e.startsAt, e.endsAt, lang)}{t.uhr}
             {!e.cancelled && !isOver(e.endsAt) && (
               <details className="cal">
                 <summary>📅 {t.calT}</summary>
