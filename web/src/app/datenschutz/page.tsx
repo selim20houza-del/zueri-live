@@ -44,10 +44,21 @@ export default function DatenschutzPage() {
 
       <h3>4. Konto</h3>
       <p>
-        Für ein Konto brauchst du nur deine E-Mail-Adresse. Wir schicken dir einen Login-Link, ein Passwort gibt es nicht.
-        Mit Konto speichern wir: E-Mail, gemerkte Events, «Ich gehe hin», wem du folgst, deine Interessen (Kategorien,
-        Musikrichtungen) und, falls du es angibst, deine Altersgruppe. Die Altersgruppe nutzen wir nur, um dir passende
-        Events vorzuschlagen. Freiwillig kannst du einen Anzeigenamen und deinen Instagram-Namen angeben.
+        Für ein Konto brauchst du eine E-Mail-Adresse und ein Passwort (oder du meldest dich per Login-Link an). Bei der
+        Registrierung schicken wir dir eine Bestätigungs-Mail. Das Passwort speichern wir nur verschlüsselt (als Hash),
+        niemand bei uns kann es lesen. Mit Konto speichern wir: E-Mail, Name, Benutzername, gemerkte Events, «Ich gehe
+        hin», wem du folgst und wer dir folgt, deine Interessen (Kategorien, Musikrichtungen) und, falls du es angibst,
+        deine Altersgruppe. Die Altersgruppe nutzen wir nur, um dir passende Events vorzuschlagen. Freiwillig kannst du
+        deinen Instagram-Namen angeben.
+      </p>
+      <p>
+        Folgen: Eingeloggte Nutzer können dich über Name oder Benutzername finden und sehen auf deiner Profilseite Name,
+        Benutzername und wie viele Follower du hast. Bei welchen Events du «Ich gehe hin» gedrückt hast, sehen nur
+        Freunde, also Leute, denen du folgst und die dir zurückfolgen. Deine Merkliste und deine E-Mail-Adresse sieht
+        niemand ausser uns.
+      </p>
+      <p>
+        News per E-Mail bekommst du nur, wenn du das Häkchen setzt. Du kannst sie jederzeit im Profil wieder abbestellen.
       </p>
       <p>Ein Konto ist ab {LEGAL.minAge} Jahren erlaubt.</p>
 

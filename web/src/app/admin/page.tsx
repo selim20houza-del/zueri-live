@@ -58,6 +58,7 @@ export default async function AdminPage() {
         <h2>Admin</h2>
         <Link href="/admin/buero" className="act pri" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>Büro: dein KI-Team</Link>
         <Link href="/admin/marketing" className="act" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>📅 Marketing-Plan</Link>
+        <Link href="/admin/nutzer" className="act" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>👥 Nutzer und E-Mails</Link>
         <SetPassword />
         <MediaQueue />
         <div className="sec">Zu prüfen ({subs?.length ?? 0})</div>

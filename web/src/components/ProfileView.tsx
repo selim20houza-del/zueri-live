@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { getMyAccount } from "@/lib/follow";
 import { pushTippSet } from "@/lib/push";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { hasSupabase } from "@/lib/supabase/env";
@@ -9,6 +10,7 @@ import { Chev, UserI } from "./Icons";
 import LegalLinks from "./LegalLinks";
 import Onboarding from "./Onboarding";
 import { PastToRate } from "./Feedback";
+import { NewsletterSwitch } from "./Follow";
 import { useApp } from "./Providers";
 
 /** Profil-Seite: Konto, eigene Zahlen, Einstellungen und Links für Veranstalter und Team */
@@ -18,6 +20,7 @@ export default function ProfileView() {
   const de = lang === "de";
   const [email, setEmail] = useState<string | null>(null);
   const [onb, setOnb] = useState(false);
+  const [acc, setAcc] = useState<Awaited<ReturnType<typeof getMyAccount>>>(null);
   // Wochen-Tipp (Donnerstag): standardmässig an, sobald Benachrichtigungen an sind
   const [tipp, setTipp] = useState(() => {
     try {
@@ -43,6 +46,7 @@ export default function ProfileView() {
     if (!userId) return;
     const sb = supabaseBrowser();
     if (sb) sb.auth.getSession().then((r: { data: { session: { user: { email?: string } } | null } }) => setEmail(r.data.session?.user.email ?? null));
+    getMyAccount().then(setAcc).catch(() => {});
   }, [userId]);
 
   const setLang = (l: string) => {
@@ -58,7 +62,9 @@ export default function ProfileView() {
   const stats: [number, string, string | null][] = [
     [favs.size, t.fav, "/entdecken?tag=fav"],
     [going.size, de ? "Ich gehe hin" : "Going", "/entdecken?tag=fav"],
-    [follows.size, de ? "Folge ich" : "Following", null],
+    acc
+      ? [acc.followers, "Follower", "/freunde"]
+      : [follows.size, de ? "Folge ich" : "Following", null],
   ];
 
   return (
@@ -68,6 +74,7 @@ export default function ProfileView() {
         <div>
           <h2>{de ? "Dein Profil" : "Your profile"}</h2>
           <p>{userId ? (email ?? (de ? "Angemeldet" : "Logged in")) : de ? "Nicht angemeldet" : "Not logged in"}</p>
+          {acc?.username && <p><Link href={`/u/${acc.username}`}>@{acc.username}</Link> · {acc.following} {de ? "folge ich" : "following"}</p>}
         </div>
       </div>
 
@@ -87,7 +94,8 @@ export default function ProfileView() {
           <span>{de
             ? "Mit einem Konto bleiben Merkliste, Zusagen und wem du folgst gespeichert, auch wenn du das Handy wechselst."
             : "With an account your saved events, RSVPs and follows stay with you, even on a new phone."}</span>
-          <Link href="/login" className="act pri">{t.login}</Link>
+          <Link href="/login?neu=1" className="act pri">{de ? "Konto erstellen" : "Create account"}</Link>
+          <Link href="/login" className="act">{t.login}</Link>
         </div>
       )}
 
@@ -96,7 +104,7 @@ export default function ProfileView() {
           <h3 className="pfH">{de ? "Freunde & Crews" : "Friends & crews"}</h3>
           <div className="pfList">
             <Link href="/freunde">
-              <span><b>{de ? "Freunde" : "Friends"}</b><small>{de ? "Einladen und sehen, wohin sie gehen" : "Invite them and see where they go"}</small></span>
+              <span><b>{de ? "Freunde & Folgen" : "Friends & following"}</b><small>{de ? "Leute finden, folgen und sehen, wohin sie gehen" : "Find people, follow them, see where they go"}</small></span>
               <Chev />
             </Link>
             <Link href="/crews">
@@ -133,6 +141,13 @@ export default function ProfileView() {
             <span><b>{t.tipPush}</b><small>{t.tipPushS}</small></span>
             <span className="pfSw" data-on={tipp ? "1" : "0"} aria-hidden="true" />
           </button>
+        )}
+        {acc && <NewsletterSwitch on={acc.newsletter} />}
+        {userId && (
+          <Link href="/passwort">
+            <span><b>{de ? "Passwort ändern" : "Change password"}</b></span>
+            <Chev />
+          </Link>
         )}
         <Link href="/wochen-tipp">
           <span><b>🔥 {t.tipT}</b><small>{t.tipS}</small></span>

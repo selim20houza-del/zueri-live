@@ -28,7 +28,7 @@ export function NeedLogin({ text, next }: { text: string; next?: string }) {
     <div className="card soLogin">
       <span>{text}</span>
       <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="act pri">{de ? "Anmelden" : "Log in"}</Link>
-      <small>{de ? "Du bekommst einen Login-Link per E-Mail, ohne Passwort." : "We email you a login link, no password needed."}</small>
+      <small>{de ? "Noch kein Konto? Das geht in einer Minute, mit Bestätigungs-Mail." : "No account yet? Takes a minute, with a confirmation email."}</small>
     </div>
   );
 }
