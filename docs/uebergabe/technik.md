@@ -120,10 +120,10 @@ Für die echte Datenbank `web/.env.example` nach `web/.env.local` kopieren und U
 - Profilseite `/u/<benutzername>`, Suche und Listen Follower/Folge ich unter `/freunde`.
 - **Wichtig:** Ohne eigenen SMTP-Server schickt Supabase Mails nur an Mitglieder des Supabase-Teams (sonst «Email address not authorized») und nur wenige pro Stunde. Für echte Nutzer muss unter Supabase → Authentication → Emails → SMTP ein eigener Absender eingetragen sein (z. B. hallo@placetobezh.ch über Infomaniak `mail.infomaniak.com`, Port 465, oder Resend).
 
-## Reels automatisch auf Instagram posten (21. Dez., Migration 0027)
+## Reels und Karussells automatisch auf Instagram posten (21. Dez., Migration 0027)
 - Vercel Schedule `instagram-reels` (`web/vercel.json`, alle 15 Minuten, Zürcher Zeit) ruft `/api/marketing/post` auf (`CRON_SECRET`). Nur die Live-App postet, Vorschau-Versionen nie.
-- Gepostet wird höchstens ein Reel pro Lauf, und nur mit: Kanal Instagram, Format Reel, `freigabe = 'ok'`, Status `fertig`, Bildtext, Uhrzeit und öffentlichem MP4-Link. Die Freigabe wird direkt vor dem Veröffentlichen nochmals geprüft.
+- Gepostet wird höchstens ein Post pro Lauf, und nur mit: Kanal Instagram, Format Reel oder Karussell, `freigabe = 'ok'`, Status `fertig`, Bildtext, Uhrzeit und öffentlichem MP4-Link. Karussell: 2 bis 10 JPEG-Bilder als Link mit Bereich, z. B. `https://www.placetobezh.ch/marketing/silvester/{01-10}.jpg`. Die Freigabe wird direkt vor dem Veröffentlichen nochmals geprüft.
 - Zeitfenster: bis 3 Stunden nach der geplanten Zeit. Danach bleibt der Post liegen, neues Datum setzen. Durch die Streuung bei Vercel (Hobby) kommt ein Reel bis etwa 30 Minuten nach der geplanten Zeit.
 - Danach setzt die App Status `gepostet` und `posted_url`. Nach 3 Fehlversuchen stoppt sie; der Fehler steht im Marketing-Plan.
 - Meta-App «Place to be Posting» (Konto hallo@placetobezh.ch), Anwendungsfall Instagram, «API setup with Unified login». Das verlangt ein Meta Business-Portfolio (gratis), aber keine Facebook-Seite. @placetobezh muss Creator oder Business sein. `ki_label` setzt das KI-Label (`is_ai_generated`).
-- Schlüssel: im Marketing-Plan unter «Automatisch posten» einfügen. Die App nimmt nur @placetobezh an, speichert ihn im Supabase Vault. Schlüssel aus dem Business-Portfolio laufen nicht ab; ältere «IG…»-Schlüssel (60 Tage) verlängert die App jede Woche. Karussells gehen noch nicht automatisch.
+- Schlüssel: im Marketing-Plan unter «Automatisch posten» einfügen. Die App nimmt nur @placetobezh an, speichert ihn im Supabase Vault. Schlüssel aus dem Business-Portfolio laufen nicht ab; ältere «IG…»-Schlüssel (60 Tage) verlängert die App jede Woche.

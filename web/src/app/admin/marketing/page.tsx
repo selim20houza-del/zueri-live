@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Header from "@/components/Header";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
-import { isDue, MAX_TRIES, missing, zurichNow } from "@/lib/instagram/due";
+import { AUTO_FORMATS, carouselImages, isDue, MAX_TRIES, missing, zurichNow } from "@/lib/instagram/due";
 import ConnectInstagram from "./ConnectInstagram";
 import { deletePost, disconnectIg, retryAuto, savePost, setFreigabe, setPostStatus } from "./actions";
 import CopyCaption from "./CopyCaption";
@@ -69,7 +69,7 @@ export default async function MarketingPage() {
             </summary>
             {auto ? (
               <>
-                <p className="meta">Freigegebene Reels mit Status «Fertig» gehen zur geplanten Zeit von selbst raus, meist innert 30 Minuten.</p>
+                <p className="meta">Freigegebene Reels und Karussells mit Status «Fertig» gehen zur geplanten Zeit von selbst raus, meist innert 30 Minuten.</p>
                 {conn!.last_error && <p className="mpErr">{conn!.last_error}</p>}
                 <form action={disconnectIg}><button className="mpCopy">Ausschalten und Schlüssel löschen</button></form>
               </>
@@ -138,7 +138,7 @@ export default async function MarketingPage() {
 
 /** Ein Satz dazu, ob und wann dieser Post von selbst rausgeht */
 function autoLine(p: Post): { text: string; bad?: boolean; retry?: boolean } | null {
-  if (p.platform !== "instagram" || p.format !== "reel" || p.status !== "fertig" || p.freigabe !== "ok") return null;
+  if (p.platform !== "instagram" || !AUTO_FORMATS.includes(p.format) || p.status !== "fertig" || p.freigabe !== "ok") return null;
   if ((p.auto_tries ?? 0) >= MAX_TRIES) return { text: `Automatisch posten hat ${MAX_TRIES}-mal nicht geklappt: ${p.auto_error ?? "unbekannter Fehler"}`, bad: true, retry: true };
   const gap = missing(p);
   if (gap) return { text: `Geht nicht automatisch raus: ${gap}.`, bad: true };
@@ -154,6 +154,7 @@ function PostCard({ p, today, auto }: { p: Post; today: string; auto: boolean })
   const st = STATUS[p.status];
   const isDone = p.status === "gepostet" || p.status === "ausgelassen";
   const fg = freigabeOf(p);
+  const images = p.format === "karussell" ? carouselImages(p.file_url) : [];
   const isVideo = !!p.file_url && /\.(mp4|mov|webm)(\?|$)/i.test(p.file_url);
   return (
     <article className={`mpPost${isDone ? " done" : ""}`} style={{ "--c": f.color, "--s": st.color } as React.CSSProperties}>
@@ -179,12 +180,18 @@ function PostCard({ p, today, auto }: { p: Post; today: string; auto: boolean })
       )}
       {p.status === "gepostet" && p.auto_error && <span className="mpErr">{p.auto_error}</span>}
       {isVideo && !isDone && <video className="mpVideo" src={p.file_url!} controls playsInline preload="metadata" />}
+      {images.length > 0 && !isDone && (
+        <div className="mpImgs" tabIndex={0} role="group" aria-label={`${images.length} Bilder, seitlich wischen`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {images.map((src, i) => <img key={src} src={src} alt={`Bild ${i + 1} von ${images.length}`} width={1080} height={1350} loading="lazy" />)}
+        </div>
+      )}
       {p.file_name && (
         <span className="meta mpFile">
-          📁 {p.file_url ? <a href={p.file_url} target="_blank" rel="noreferrer">{p.file_name}</a> : p.file_name}
+          📁 {p.file_url && !images.length ? <a href={p.file_url} target="_blank" rel="noreferrer">{p.file_name}</a> : p.file_name}
         </span>
       )}
-      {!p.file_name && p.file_url && <a className="meta mpFile" href={p.file_url} target="_blank" rel="noreferrer">📁 Datei öffnen</a>}
+      {!p.file_name && p.file_url && !images.length && <a className="meta mpFile" href={p.file_url} target="_blank" rel="noreferrer">📁 Datei öffnen</a>}
       {p.note && <span className="meta">{p.note}</span>}
       {p.caption && (
         <details className="mpCap">
@@ -275,7 +282,7 @@ function PostForm({ p, today, auto }: { p?: Post; today: string; auto: boolean }
       </label>
       <label>Bildtext (Caption)<textarea name="caption" defaultValue={p?.caption ?? ""} placeholder="Text und Hashtags für den Post" /></label>
       <label>Datei<input name="file_name" defaultValue={p?.file_name ?? ""} placeholder="z. B. marketing/reel-silvester.mp4" /></label>
-      <label>Link zur Datei<input type="url" name="file_url" defaultValue={p?.file_url ?? ""} placeholder="https://…" /></label>
+      <label>Link zur Datei (Karussell: …/{"{01-10}"}.jpg)<input type="url" name="file_url" defaultValue={p?.file_url ?? ""} placeholder="https://…" /></label>
       <label>Link zum fertigen Post<input type="url" name="posted_url" defaultValue={p?.posted_url ?? ""} placeholder="https://instagram.com/p/…" /></label>
       {auto && (
         <>
