@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
-import { FORMATS, PLATFORMS, STATUSES } from "./plan";
+import { FORMATS, FREIGABEN, PLATFORMS, STATUSES } from "./plan";
 
 function text(fd: FormData, key: string, max = 4000) {
   const v = String(fd.get(key) ?? "").trim();
@@ -55,7 +55,30 @@ export async function setPostStatus(fd: FormData) {
   const id = Number(fd.get("id"));
   const status = pick(fd.get("status"), STATUSES, "geplant");
   if (!id) return;
+  if (status === "gepostet") {
+    const { data } = await sb.from("marketing_posts").select("freigabe").eq("id", id).maybeSingle();
+    if (data && "freigabe" in data && data.freigabe !== "ok") throw new Error("Erst freigeben, dann posten");
+  }
   const { error } = await sb.from("marketing_posts").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+  if (error) throw error;
+  revalidatePath("/admin/marketing");
+}
+
+/** Freigabe: ok oder nein (optional mit Grund). Nur freigegebene Posts dürfen gepostet werden. */
+export async function setFreigabe(fd: FormData) {
+  const sb = await db();
+  const id = Number(fd.get("id"));
+  if (!id) return;
+  const freigabe = pick(fd.get("freigabe"), FREIGABEN, "offen");
+  const row: Record<string, unknown> = {
+    freigabe,
+    freigabe_at: freigabe === "offen" ? null : new Date().toISOString(),
+    freigabe_note: text(fd, "freigabe_note", 500),
+    updated_at: new Date().toISOString(),
+  };
+  // Abgelehnt = wird nicht gepostet
+  if (freigabe === "nein") row.status = "ausgelassen";
+  const { error } = await sb.from("marketing_posts").update(row).eq("id", id);
   if (error) throw error;
   revalidatePath("/admin/marketing");
 }

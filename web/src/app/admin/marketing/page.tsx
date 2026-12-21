@@ -1,9 +1,9 @@
 import Link from "next/link";
 import Header from "@/components/Header";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
-import { deletePost, savePost, setPostStatus } from "./actions";
+import { deletePost, savePost, setFreigabe, setPostStatus } from "./actions";
 import CopyCaption from "./CopyCaption";
-import { FORMAT, FORMATS, PLATFORM_LABEL, PLATFORMS, STATUS, STATUSES, type Post } from "./plan";
+import { FORMAT, FORMATS, FREIGABE, freigabeOf, PLATFORM_LABEL, PLATFORMS, STATUS, STATUSES, type Post } from "./plan";
 
 export const metadata = { title: "Marketing-Plan · Place to be", robots: { index: false } };
 
@@ -39,11 +39,12 @@ export default async function MarketingPage() {
   const done = (p: Post) => p.status === "gepostet" || p.status === "ausgelassen";
   const upcoming = posts.filter((p) => p.post_date >= today || !done(p));
   const past = posts.filter((p) => !upcoming.includes(p)).reverse();
-  const next = upcoming.find((p) => !done(p));
+  const next = upcoming.find((p) => !done(p) && freigabeOf(p) === "ok");
+  const pending = posts.filter((p) => freigabeOf(p) === "offen" && !done(p));
   const count = (s: Post["status"]) => posts.filter((p) => p.status === s).length;
 
   const days = new Map<string, Post[]>();
-  for (const p of upcoming) days.set(p.post_date, [...(days.get(p.post_date) ?? []), p]);
+  for (const p of upcoming.filter((x) => !pending.includes(x))) days.set(p.post_date, [...(days.get(p.post_date) ?? []), p]);
 
   return (
     <>
@@ -51,7 +52,7 @@ export default async function MarketingPage() {
       <div className="page dbody mp">
         <Link href="/admin" className="linkbtn">← Admin</Link>
         <h2 style={{ marginBottom: 4 }}>Marketing-Plan</h2>
-        <p className="meta" style={{ marginTop: 0 }}>Was wann auf Instagram, TikTok und WhatsApp kommt. Nur du siehst diese Seite.</p>
+        <p className="meta" style={{ marginTop: 0 }}>Was wann auf Instagram, TikTok und WhatsApp kommt. Gepostet wird nur, was du freigegeben hast. Nur du siehst diese Seite.</p>
 
         {error && <p className="note">Die Tabelle fehlt noch in der Datenbank (Migration 0019). {error.message}</p>}
 
@@ -63,6 +64,14 @@ export default async function MarketingPage() {
             </span>
           ))}
         </div>
+
+        {pending.length > 0 && (
+          <section className="mpReview">
+            <h3>Wartet auf dein OK ({pending.length})</h3>
+            <p className="meta" style={{ margin: 0 }}>Schau dir jedes Video an und sag ok oder nein. Nur freigegebene Posts werden gepostet.</p>
+            {pending.map((p) => <PostCard key={p.id} p={p} today={today} />)}
+          </section>
+        )}
 
         {next && (
           <div className="mpNext" style={{ "--c": FORMAT[next.format].color } as React.CSSProperties}>
@@ -108,6 +117,8 @@ function PostCard({ p, today }: { p: Post; today: string }) {
   const f = FORMAT[p.format];
   const st = STATUS[p.status];
   const isDone = p.status === "gepostet" || p.status === "ausgelassen";
+  const fg = freigabeOf(p);
+  const isVideo = !!p.file_url && /\.(mp4|mov|webm)(\?|$)/i.test(p.file_url);
   return (
     <article className={`mpPost${isDone ? " done" : ""}`} style={{ "--c": f.color, "--s": st.color } as React.CSSProperties}>
       <div className="mpTop">
@@ -116,6 +127,11 @@ function PostCard({ p, today }: { p: Post; today: string }) {
         <span className="mpState"><i />{st.label}</span>
       </div>
       <b className="mpTitle">{p.title}</b>
+      <span className={`mpFg mpFg-${fg}`} style={{ "--g": FREIGABE[fg].color } as React.CSSProperties}>
+        {fg === "ok" ? "✓ " : fg === "nein" ? "✗ " : "⏳ "}{FREIGABE[fg].label}
+        {p.freigabe_note ? ` · ${p.freigabe_note}` : ""}
+      </span>
+      {isVideo && !isDone && <video className="mpVideo" src={p.file_url!} controls playsInline preload="metadata" />}
       {p.file_name && (
         <span className="meta mpFile">
           📁 {p.file_url ? <a href={p.file_url} target="_blank" rel="noreferrer">{p.file_name}</a> : p.file_name}
@@ -130,16 +146,41 @@ function PostCard({ p, today }: { p: Post; today: string }) {
         </details>
       )}
       {p.posted_url && <a className="linkbtn" href={p.posted_url} target="_blank" rel="noreferrer">Zum Post ↗</a>}
+      {fg === "offen" && !isDone && (
+        <div className="mpActs">
+          <form action={setFreigabe}>
+            <input type="hidden" name="id" value={p.id} />
+            <input type="hidden" name="freigabe" value="ok" />
+            <button className="mpDone">✓ Ok, darf raus</button>
+          </form>
+          <details className="mpNo">
+            <summary className="mpCopy">✗ Nein</summary>
+            <form action={setFreigabe} className="form">
+              <input type="hidden" name="id" value={p.id} />
+              <input type="hidden" name="freigabe" value="nein" />
+              <input name="freigabe_note" maxLength={500} placeholder="Warum nicht? (optional)" />
+              <button className="mpCopy">Ablehnen</button>
+            </form>
+          </details>
+        </div>
+      )}
       <div className="mpActs">
-        {p.caption && !isDone && <CopyCaption text={p.caption} />}
-        {!isDone && (
+        {p.caption && !isDone && fg === "ok" && <CopyCaption text={p.caption} />}
+        {!isDone && fg === "ok" && (
           <form action={setPostStatus}>
             <input type="hidden" name="id" value={p.id} />
             <input type="hidden" name="status" value="gepostet" />
             <button className="mpDone">✓ Gepostet</button>
           </form>
         )}
-        {isDone && (
+        {fg !== "offen" && !(isDone && p.status === "gepostet") && (
+          <form action={setFreigabe}>
+            <input type="hidden" name="id" value={p.id} />
+            <input type="hidden" name="freigabe" value="offen" />
+            <button className="mpCopy">Freigabe zurücksetzen</button>
+          </form>
+        )}
+        {isDone && fg === "ok" && (
           <form action={setPostStatus}>
             <input type="hidden" name="id" value={p.id} />
             <input type="hidden" name="status" value={p.post_date >= today ? "fertig" : "geplant"} />
