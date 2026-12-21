@@ -1,8 +1,11 @@
 import "server-only";
 
-// Offizielle Instagram-Schnittstelle (Instagram API with Instagram Login, Content Publishing).
-const BASE = "https://graph.instagram.com";
+// Offizielle Instagram-Schnittstelle (Content Publishing). Zwei Arten von Schlüsseln:
+// - «Unified login» (neue Meta-Apps): Systemnutzer-Schlüssel aus dem Business-Portfolio, graph.facebook.com, läuft nicht ab
+// - «Instagram login» (ältere Apps): Schlüssel beginnt mit «IG», graph.instagram.com, gilt 60 Tage und wird verlängert
 const V = "v25.0";
+export const isInstagramLogin = (token: string) => token.startsWith("IG");
+const baseOf = (token: string) => (isInstagramLogin(token) ? "https://graph.instagram.com" : "https://graph.facebook.com");
 
 /** Nur dieses Konto darf verbunden werden (Schutz vor einem privaten Konto). */
 export const IG_USERNAME = "placetobezh";
@@ -10,7 +13,7 @@ export const IG_USERNAME = "placetobezh";
 type Json = Record<string, unknown> & { error?: { message?: string; error_user_msg?: string; code?: number } };
 
 async function call(method: "GET" | "POST", path: string, token: string, params: Record<string, string> = {}): Promise<Json> {
-  const url = new URL(`${BASE}/${path}`);
+  const url = new URL(`${baseOf(token)}/${path}`);
   let body: URLSearchParams | undefined;
   if (method === "GET") {
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
@@ -25,7 +28,14 @@ async function call(method: "GET" | "POST", path: string, token: string, params:
   return json;
 }
 
+/** Zu welchem Instagram-Konto gehört der Schlüssel? Systemnutzer dürfen genau ein Konto haben. */
 export async function getMe(token: string) {
+  if (!isInstagramLogin(token)) {
+    const j = await call("GET", `${V}/me/assigned_instagram_accounts`, token, { fields: "id,username" });
+    const list = (Array.isArray(j.data) ? j.data : []) as { id?: string; username?: string }[];
+    if (list.length > 1) throw new Error("Der Schlüssel gilt für mehrere Instagram-Konten. Bitte nur @" + IG_USERNAME + " auswählen.");
+    return { userId: String(list[0]?.id ?? ""), username: String(list[0]?.username ?? "") };
+  }
   const j = await call("GET", `${V}/me`, token, { fields: "user_id,username" });
   return { userId: String(j.user_id ?? ""), username: String(j.username ?? "") };
 }
