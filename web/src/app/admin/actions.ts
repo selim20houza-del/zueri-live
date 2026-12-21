@@ -149,25 +149,29 @@ export async function setFlyer(f: FormData) {
   updateTag("events");
 }
 
-/** Veranstalter-Konto freigeben: mit bestehendem Veranstalter verknüpfen oder neuen anlegen */
+/** Profil-Konto freigeben (Club/Label oder DJ/Artist): mit bestehendem Profil verknüpfen oder neues anlegen */
 export async function approveOrganizerAccount(f: FormData) {
   const sb = await adminClient();
   const { data: a, error } = await sb.from("organizer_accounts").select("*").eq("id", str(f, "id")).single();
   if (error || !a) throw new Error("Anfrage nicht gefunden");
-  let slug = str(f, "organizer_slug");
+  const artist = a.kind === "artist";
+  const table = artist ? "artists" : "organizers";
+  let slug = str(f, artist ? "artist_slug" : "organizer_slug");
   if (!slug) {
-    slug = slugify(str(f, "new_name") || a.org_name);
+    const name = str(f, "new_name") || a.org_name;
+    slug = slugify(name);
     if (!slug) throw new Error("Bitte einen Namen angeben");
-    const ig = /instagram\.com\/([A-Za-z0-9_.]+)/.exec(a.proof)?.[1] ?? (/^@?[A-Za-z0-9_.]{2,30}$/.test(a.proof.trim()) ? a.proof.trim().replace(/^@/, "") : null);
-    const web = /^https?:\/\//.test(a.proof.trim()) && !/instagram\.com/.test(a.proof) ? a.proof.trim() : null;
-    const { error: oe } = await sb.from("organizers").upsert(
-      { slug, name: str(f, "new_name") || a.org_name, instagram: ig, website: web },
-      { onConflict: "slug", ignoreDuplicates: true },
-    );
+    const proof = String(a.proof ?? "").trim();
+    const ig = /instagram\.com\/([A-Za-z0-9_.]+)/.exec(proof)?.[1] ?? (/^@?[A-Za-z0-9_.]{2,30}$/.test(proof) ? proof.replace(/^@/, "") : null);
+    const web = /^https?:\/\//.test(proof) && !/instagram\.com/.test(proof) ? proof : null;
+    const row: Record<string, string | null> = artist
+      ? { slug, name, instagram: ig, soundcloud: web && /soundcloud\.com/.test(web) ? web : null }
+      : { slug, name, instagram: ig, website: web };
+    const { error: oe } = await sb.from(table).upsert(row, { onConflict: "slug", ignoreDuplicates: true });
     if (oe) throw oe;
   }
   const { error: ue } = await sb.from("organizer_accounts")
-    .update({ status: "approved", organizer_slug: slug, reviewed_at: new Date().toISOString() })
+    .update({ status: "approved", [artist ? "artist_slug" : "organizer_slug"]: slug, reviewed_at: new Date().toISOString() })
     .eq("id", a.id);
   if (ue) throw ue;
   revalidatePath("/admin");

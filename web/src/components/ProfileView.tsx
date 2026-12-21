@@ -147,7 +147,7 @@ export default function ProfileView() {
           <Chev />
         </Link>
         <Link href="/veranstalter">
-          <span><b>{de ? "Veranstalter-Konto" : "Organiser account"}</b><small>{de ? "Events selbst eintragen und Flyer hochladen" : "Add your own events and upload flyers"}</small></span>
+          <span><b>{de ? "Eigenes Profil (Club oder DJ)" : "Your own profile (club or DJ)"}</b><small>{de ? "Beantragen, wir geben es frei" : "Request it, we approve it"}</small></span>
           <Chev />
         </Link>
       </div>
