@@ -673,3 +673,18 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .fuCounts { display: flex; gap: 14px; margin: 4px 0; font-size: 14px; color: var(--mut); }
 .fuCounts b { color: var(--ink); }
 .fuAct { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+/* Popup «Konto erstellen» */
+.accPop { margin: auto; padding: 0; width: calc(100% - 32px); max-width: 400px; max-height: 90dvh; border-radius: 26px; color: var(--ink); }
+.accPop::backdrop { background: #0008; }
+.accIn { position: relative; display: grid; gap: 10px; padding: 24px; }
+.accIn h3 { margin: 0; padding-right: 48px; }
+.accIn p { margin: 0; color: var(--mut); }
+.accX { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; }
+.accIn ul { list-style: none; margin: 6px 0 10px; padding: 0; display: grid; gap: 12px; font-weight: 600; }
+.accIn li { display: flex; gap: 12px; align-items: center; }
+.accIn .accLogin { text-align: center; font-size: 14px; }
+.accLogin a { display: inline-block; padding: 10px 4px; color: var(--zh); font-weight: 700; }
+.accPop[open] { animation: accIn .22s ease-out; }
+@keyframes accIn { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .accPop[open] { animation: none; } }

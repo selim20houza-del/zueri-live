@@ -39,6 +39,7 @@ export default function DatenschutzPage() {
         <li><b>Login</b> (Cookies von Supabase, solange du angemeldet bist)</li>
         <li><b>Einladungs-Link</b> (Cookie «next», 1 Stunde, damit eine Freundes- oder Crew-Einladung nach dem Login klappt)</li>
         <li><b>Merkliste, Zusagen, Interessen und Alter</b> ohne Konto nur lokal im Browser (localStorage)</li>
+        <li><b>Hinweis zum Konto</b> (localStorage: wann du ihn weggeklickt hast, damit er 7 Tage nicht mehr erscheint)</li>
       </ul>
       <p>Du kannst diese Daten jederzeit in deinem Browser löschen.</p>
 
