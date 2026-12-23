@@ -119,6 +119,7 @@ Für die echte Datenbank `web/.env.example` nach `web/.env.local` kopieren und U
 - Folgen: Tabelle `user_follows` (nur über den Server, `src/lib/follow.ts`). Gegenseitig folgen = Freunde (`friendships`), dann sieht man die Zusagen. Entfolgen beendet die Freundschaft. Freundes-Einladung `/f/<code>` setzt beide Richtungen.
 - Profilseite `/u/<benutzername>`, Suche und Listen Follower/Folge ich unter `/freunde`.
 - **Wichtig:** Ohne eigenen SMTP-Server schickt Supabase Mails nur an Mitglieder des Supabase-Teams (sonst «Email address not authorized») und nur wenige pro Stunde. Für echte Nutzer muss unter Supabase → Authentication → Emails → SMTP ein eigener Absender eingetragen sein (z. B. hallo@placetobezh.ch über Infomaniak `mail.infomaniak.com`, Port 465, oder Resend).
+- **Popup «Konto erstellen»** (23. Dez., `src/components/AccountPopup.tsx`): nur ohne Login und nur auf Event-Seiten (Start, Entdecken, Kalender, Wochen-Tipp, Event, DJ, Veranstalter), nach 5 ruhigen Sekunden und nie über einem anderen Dialog wie dem Onboarding. Weggeklickt bleibt es 7 Tage weg (`ze-account-pop` im localStorage).
 
 ## Reels und Karussells automatisch auf Instagram posten (21. Dez., Migration 0027)
 - Vercel Schedule `instagram-reels` (`web/vercel.json`, alle 15 Minuten, Zürcher Zeit) ruft `/api/marketing/post` auf (`CRON_SECRET`). Nur die Live-App postet, Vorschau-Versionen nie.

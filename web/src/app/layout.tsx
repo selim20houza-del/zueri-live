@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Space_Grotesk } from "next/font/google";
+import AccountPopup from "@/components/AccountPopup";
 import BottomNav from "@/components/BottomNav";
 import { Providers } from "@/components/Providers";
 import { getLang } from "@/lib/lang";
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Providers lang={lang} userId={user?.id ?? null} isAdmin={admin}>
           {children}
           <BottomNav />
+          <AccountPopup />
         </Providers>
       </body>
     </html>
