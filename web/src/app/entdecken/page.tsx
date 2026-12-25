@@ -1,7 +1,7 @@
 import Explorer, { type Day, type Initial } from "@/components/Explorer";
 import { getEvents, toCard } from "@/lib/data";
 import { hasSupabase } from "@/lib/supabase/env";
-import { CATEGORIES, type Category } from "@/lib/types";
+import { CATEGORIES, GENRES, type Category } from "@/lib/types";
 
 export const metadata = { title: "Entdecken · Place to be" };
 
@@ -13,7 +13,8 @@ export default async function Discover({ searchParams }: { searchParams: Promise
   const one = (k: string) => (Array.isArray(sp[k]) ? sp[k][0] : sp[k]);
   const initial: Initial = {
     day: DAYS.includes(one("tag") as Day) ? (one("tag") as Day) : undefined,
-    cat: CATEGORIES.includes(one("kat") as Category) ? (one("kat") as Category) : undefined,
+    cats: (one("kat") ?? "").split(",").filter((c): c is Category => CATEGORIES.includes(c as Category)),
+    genres: (one("musik") ?? "").split(",").filter((g) => GENRES.includes(g)),
     hot: one("hot") === "1",
     free: one("gratis") === "1",
     q: one("q")?.slice(0, 80) || undefined,

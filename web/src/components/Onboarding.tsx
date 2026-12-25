@@ -35,21 +35,19 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             </button>
           ))}
         </div>
-        <h4>{t.obGen}</h4>
-        <div className="wrap">
-          {GENRES.map((g) => (
-            <button key={g} className="chip g" aria-pressed={genres.includes(g)}
-              onClick={() => {
-                setGenres(tog(genres, g));
-                if (!cats.includes("party")) setCats([...cats, "party"]);
-              }}>
-              {g}
-            </button>
-          ))}
-        </div>
+        {cats.includes("party") && (
+          <>
+            <h4>{t.obGen}</h4>
+            <div className="wrap">
+              {GENRES.map((g) => (
+                <button key={g} className="chip" aria-pressed={genres.includes(g)} onClick={() => setGenres(tog(genres, g))}>{g}</button>
+              ))}
+            </div>
+          </>
+        )}
         <div className="obAct">
           <button className="act" onClick={() => { if (!prefs) savePrefs({ cats: [], genres: [], age: null }); onDone(); }}>{t.obSkip}</button>
-          <button className="act pri" onClick={() => { savePrefs({ cats, genres, age }); onDone(); }}>{t.obGo}</button>
+          <button className="act pri" onClick={() => { savePrefs({ cats, genres: cats.includes("party") ? genres : [], age }); onDone(); }}>{t.obGo}</button>
         </div>
       </div>
     </div>

@@ -30,6 +30,15 @@ Kurze Chronik, damit eine neue Sitzung weiss, was zuletzt passiert ist. Details 
 ## 20. Dezember (App)
 - **Büro:** zwei neue KI-Mitarbeiterinnen, **Mila** (Marketing & Social Media: Wochen-Post, Flyer, Co-Posts, Wachstum) und **Zora** (Viral & Trends: Events mit Viral-Potenzial samt Aufhänger, angesagte Musikrichtungen). Migration 0016 live.
 
+## 25. Dezember (App)
+- **Design aufgeräumt** (Wunsch des Gründers: besser und einfacher, Mapin als Vergleich). Der Glas-Look bleibt.
+  - Startseite: zuerst grosse Flyer von heute, dann sechs kleine Kacheln, dann das Wochenende.
+  - Entdecken: oben nur noch Suche, Tag und Kategorie. Hot-Sortierung, Musikrichtung und Gratis im Filter-Blatt (Knopf neben der Suche).
+  - Eine Event-Karte für alle Listen (`EventRow.tsx`): Flyer links, ohne Flyer eine Fläche in der Kategorie-Farbe.
+  - Event-Seite: feste Leiste unten mit Merken, «Ich gehe hin» und Tickets statt der Hauptleiste. Hot-Ranking zum Aufklappen.
+  - Zurück von einem Event führt an die gleiche Stelle der Liste mit den gleichen Filtern.
+  - Sprache wechseln: im Menü oder im Profil.
+
 ## Nächste geplante Läufe (Zürcher Zeit)
 - Täglich 14:43 Tages-Check
 - Mo 21. Dez. 05:29 Andrang-Rückblick, 05:59 Partys & Konzerte

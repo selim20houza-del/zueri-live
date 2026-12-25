@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CAT_COLOR, tl } from "@/lib/i18n";
-import { addDays, timeOf, zurichDay } from "@/lib/time";
+import { CAT_COLOR } from "@/lib/i18n";
+import { useNow } from "@/lib/live";
+import { addDays, zurichDay } from "@/lib/time";
 import { CATEGORIES, type Category, type EventCard } from "@/lib/types";
-import { HotLine } from "./Hot";
+import EventRow from "./EventRow";
 import { useApp } from "./Providers";
 
 /* Monats-Kalender (Wunsch des Gründers, 21. Dez.): pro Tag die Anzahl Events, Tag antippen zeigt die Liste.
@@ -23,6 +23,7 @@ const addMonths = (ym: string, n: number) => {
 export default function CalendarView({ events, initialDay, demo }: { events: EventCard[]; initialDay: string | null; demo: boolean }) {
   const { t, lang, favs, going } = useApp();
   const de = lang === "de";
+  const now = useNow();
   const loc = de ? "de-CH" : "en-GB";
   const [today] = useState(() => zurichDay());
   const lastMonth = addMonths(monthKey(today), 2);
@@ -71,7 +72,7 @@ export default function CalendarView({ events, initialDay, demo }: { events: Eve
       <div className="row kalCats" role="group" aria-label={de ? "Kategorie" : "Category"}>
         <button className="chip" aria-pressed={cat === null} onClick={() => setCat(null)}>{t.all}</button>
         {CATEGORIES.map((c) => (
-          <button key={c} className="chip" aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)} style={{ "--c": CAT_COLOR[c] } as React.CSSProperties}>{t.cat[c]}</button>
+          <button key={c} className="chip" aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)} style={{ "--c": CAT_COLOR[c] } as React.CSSProperties}><i />{t.catS[c]}</button>
         ))}
       </div>
 
@@ -107,18 +108,8 @@ export default function CalendarView({ events, initialDay, demo }: { events: Eve
 
       <div className="sec">{selLabel} · {selList.length} {selList.length === 1 ? "Event" : "Events"}</div>
       {selList.length === 0 && <p className="meta">{de ? "Für diesen Tag ist noch nichts eingetragen. Schau später nochmals rein." : "Nothing listed for this day yet. Check back later."}</p>}
-      <div className="kalList">
-        {selList.map((e) => (
-          <Link key={e.id} href={`/events/${e.id}`} className="kalEv" style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}>
-            <span className="kalT">{timeOf(e.startsAt)}</span>
-            <span className="kalB">
-              <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.slice(0, 2).join(", ") : ""}</span>
-              <b>{tl(e.title, lang)}</b>
-              <span className="meta">{e.venue.name}{favs.has(e.id) || going.has(e.id) ? (de ? " · ♥ auf deiner Liste" : " · ♥ on your list") : ""}</span>
-              <HotLine event={e} />
-            </span>
-          </Link>
-        ))}
+      <div className="evs">
+        {selList.map((e) => <EventRow key={e.id} event={e} now={now} />)}
       </div>
       {demo && <p className="sample">{t.sample}</p>}
     </div>

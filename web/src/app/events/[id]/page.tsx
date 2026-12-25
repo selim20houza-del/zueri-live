@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { EventButtons, GoingBlock, MiniMap } from "@/components/Client";
+import { EventBar, GoingCount, MiniMap, ShareButton } from "@/components/Client";
 import LiveBadge from "@/components/LiveBadge";
 import { FriendsAtEvent, PlanWithCrew } from "@/components/Social";
 import { HotBlock } from "@/components/Hot";
@@ -10,7 +10,7 @@ import { Comments, Rating } from "@/components/Feedback";
 import { GuestMedia } from "@/components/GuestMedia";
 import { FlyerHead } from "@/components/Flyer";
 import { googleCalUrl } from "@/lib/calendar";
-import { Bus, Chev, Clock, Pin, Ticket } from "@/components/Icons";
+import { Bus, Chev, Clock, Pin, Route, Ticket } from "@/components/Icons";
 import { getEvent } from "@/lib/data";
 import { CAT_COLOR, dict, tl } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -40,9 +40,11 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
   const host = (await headers()).get("host") ?? "place-to-be-bay.vercel.app";
   const pageUrl = `${host.startsWith("localhost") ? "http" : "https"}://${host}/events/${encodeURIComponent(e.id)}`;
 
+  const route = `https://www.google.com/maps/dir/?api=1&destination=${e.venue.lat},${e.venue.lng}`;
+
   return (
-    <div className="page" style={{ "--c": c } as React.CSSProperties}>
-      <FlyerHead src={e.flyerUrl} source={e.flyerSource} title={tl(e.title, lang)}>
+    <div className="page evPage" style={{ "--c": c } as React.CSSProperties}>
+      <FlyerHead src={e.flyerUrl} source={e.flyerSource} title={tl(e.title, lang)} cat={e.category} share={<ShareButton event={e} />}>
         <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
       </FlyerHead>
       <div className="dbody">
@@ -62,21 +64,17 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
               </details>
             )}
           </div></div>
-          <div className="fact"><Pin /><div><b>{e.venue.name}</b>{e.venue.address} · {e.venue.district}</div></div>
+          <div className="fact"><Pin /><div><b>{e.venue.name}</b>{e.venue.address} · {e.venue.district}</div>
+            <a className="factGo" href={route} target="_blank" rel="noopener"><Route />{t.route}</a></div>
           <div className="fact"><Ticket /><div><b>{price}</b>
             {e.ticketUrl ? (e.ticketStatus ? t.ticketL[e.ticketStatus] : "") : e.isFree ? t.noSignup : t.tickets}
           </div></div>
-          {e.ticketUrl && (
-            <a className="act tixBtn" href={e.ticketUrl} target="_blank" rel="noopener">
-              <Ticket />{e.isFree ? t.infoReg : t.tickets} ↗
-            </a>
-          )}
-          <GoingBlock event={e} />
+          <GoingCount event={e} />
           <FriendsAtEvent eventId={e.id} />
-          <PlanWithCrew eventId={e.id} />
         </div>
         <HotBlock event={e} />
         <p style={{ margin: 0 }}>{tl(e.description, lang)}</p>
+        <PlanWithCrew eventId={e.id} />
 
         {(e.lineup.length > 0 || e.details.length > 0) && <div className="sec">{label}</div>}
         <div className="lineup">
@@ -119,11 +117,11 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         <Rating eventId={e.id} startsAt={e.startsAt} />
         <Comments eventId={e.id} />
 
-        <EventButtons event={e} />
         <Link className="reportLink" href={reportLink(e.flyerUrl ? "flyer" : "event", e.id, `/events/${e.id}`)}>
           {lang === "de" ? "Fehler, Flyer oder Inhalt melden" : "Report a mistake, flyer or content"}
         </Link>
       </div>
+      <EventBar event={e} />
     </div>
   );
 }

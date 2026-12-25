@@ -3,7 +3,8 @@ import { CAT_COLOR, dict, tl } from "@/lib/i18n";
 import { dateShort, timeOf } from "@/lib/time";
 import type { EventItem, Lang } from "@/lib/types";
 import { FollowButton } from "./Client";
-import { Back, Chev, Stripes } from "./Icons";
+import BackButton from "./BackButton";
+import { Chev } from "./Icons";
 
 type Props = {
   lang: Lang;
@@ -24,8 +25,8 @@ export default function Profile({ lang, name, subtitle, extra, about, round, tar
   return (
     <div className="page" style={{ "--c": c } as React.CSSProperties}>
       <div className="dhead">
-        <Stripes />
-        <Link href="/" className="backbtn" aria-label={t.back}><Back /></Link>
+        <span className="noPic" aria-hidden="true" />
+        <BackButton label={t.back} />
       </div>
       <div className="dbody">
         <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 12 }}>

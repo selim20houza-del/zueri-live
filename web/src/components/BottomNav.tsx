@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
+import { markPop, visited } from "@/lib/in-app";
 import { Heart, HomeI, MapI, Search, UserI } from "./Icons";
 import { useApp } from "./Providers";
 
@@ -60,6 +61,14 @@ function WithParams() {
 
 /** Feste Leiste unten (nur auf dem Handy), wie bei Instagram */
 export default function BottomNav() {
+  const path = usePathname();
+  useEffect(() => visited(path), [path]);
+  useEffect(() => {
+    window.addEventListener("popstate", markPop);
+    return () => window.removeEventListener("popstate", markPop);
+  }, []);
+  // Auf der Event-Seite steht unten stattdessen die Leiste mit Merken, Zusagen und Tickets (EventBar)
+  if (path.startsWith("/events/")) return <div className="bnavSpace" aria-hidden="true" />;
   return (
     <>
       <div className="bnavSpace" aria-hidden="true" />

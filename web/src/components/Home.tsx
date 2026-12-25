@@ -4,54 +4,54 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { hotScore, isLegend } from "@/lib/hot";
 import { isLive, useNow } from "@/lib/live";
-import { CAT_COLOR, tl } from "@/lib/i18n";
+import { CAT_COLOR, CAT_EMOJI, tl } from "@/lib/i18n";
 import { dayOffset, dayShort, timeOf, weekday } from "@/lib/time";
-import { CATEGORIES, type Category, type EventCard } from "@/lib/types";
+import { CATEGORIES, type EventCard } from "@/lib/types";
+import EventRow from "./EventRow";
+import { Poster } from "./Flyer";
 import Header from "./Header";
-import { Heart, MapI, Search, Star } from "./Icons";
+import { HotBadge } from "./Hot";
+import { Search } from "./Icons";
 import LegalLinks from "./LegalLinks";
 import Onboarding from "./Onboarding";
 import { useApp } from "./Providers";
 
-const EMOJI: Record<Category, string> = { party: "🪩", run: "🤝", shop: "🛍️", popup: "🍜", concert: "🎤" };
-
 /**
- * Startseite: grosse Kacheln (Widgets) statt sofort Liste und Karte.
- * Jede Kachel öffnet /entdecken mit dem passenden Filter.
+ * Startseite, von oben nach unten: was heute läuft (grosse Flyer), Kategorien, die besten Events am Wochenende.
+ * Alles führt nach /entdecken mit dem passenden Filter.
  */
 export default function Home({ events, demo }: { events: EventCard[]; demo: boolean }) {
   const app = useApp();
   const router = useRouter();
-  const { t, lang, prefs, favs, going } = app;
+  const { t, lang, prefs, going } = app;
   const [q, setQ] = useState("");
   const [onb, setOnb] = useState(false);
   const showOnb = onb || (app.ready && (!prefs || prefs.age === undefined));
   const de = lang === "de";
   const now = useNow();
 
-  const live = useMemo(() => events.filter((e) => !e.cancelled), [events]);
-  const tonight = useMemo(() => live.filter((e) => dayOffset(e.startsAt) === 0 && timeOf(e.startsAt) >= "18:00"), [live]);
-  const weekend = useMemo(() => live.filter((e) => dayOffset(e.startsAt) < 7 && [5, 6, 0].includes(weekday(e.startsAt))), [live]);
-  // Grosse Kachel oben: heute Nacht, sonst das Wochenende, sonst die nächsten Events
-  const hero = tonight.length
-    ? { title: t.night, list: tonight, href: "/entdecken?tag=night" }
+  const { today, weekend, live } = useMemo(() => {
+    const live = events.filter((e) => !e.cancelled);
+    const day = new Map(live.map((e) => [e.id, dayOffset(e.startsAt)]));
+    return {
+      live,
+      today: live.filter((e) => day.get(e.id)! <= 0),
+      weekend: live.filter((e) => day.get(e.id)! > 0 && day.get(e.id)! < 7 && [5, 6, 0].includes(weekday(e.startsAt))),
+    };
+  }, [events]);
+  const top = (list: EventCard[], n: number) => {
+    const sc = new Map(list.map((e) => [e.id, hotScore(e, going.has(e.id) ? 1 : 0) + (isLegend(e) ? 10 : 0)]));
+    return [...list].sort((a, b) => sc.get(b.id)! - sc.get(a.id)!).slice(0, n);
+  };
+  // Grosse Flyer: heute, sonst das Wochenende, sonst die nächsten Events
+  const hero = today.length
+    ? { title: t.today, list: today, href: "/entdecken?tag=0" }
     : weekend.length
       ? { title: t.we, list: weekend, href: "/entdecken?tag=we" }
       : { title: de ? "Als Nächstes" : "Coming up", list: live, href: "/entdecken?tag=all" };
-  const heroTop = [...hero.list]
-    .sort((a, b) => hotScore(b, going.has(b.id) ? 1 : 0) + (isLegend(b) ? 10 : 0) - (hotScore(a, going.has(a.id) ? 1 : 0) + (isLegend(a) ? 10 : 0)))
-    .slice(0, 6);
-
+  const second = hero.list === weekend ? [] : top(weekend, 4);
   const liveNow = events.filter((e) => isLive(e, now));
-
-  const perCat = (c: Category) => {
-    const list = live.filter((e) => e.category === c && dayOffset(e.startsAt) < 7);
-    return { count: list.length };
-  };
-  const saved = events.filter((e) => favs.has(e.id) || going.has(e.id)).length;
-  const hotCount = live.filter((e) => dayOffset(e.startsAt) < 7).length;
-  const free = live.filter((e) => e.isFree).length;
-  const today = new Intl.DateTimeFormat(de ? "de-CH" : "en-GB", { timeZone: "Europe/Zurich", weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const date = new Intl.DateTimeFormat(de ? "de-CH" : "en-GB", { timeZone: "Europe/Zurich", weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
   const search = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,76 +62,68 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
     <div className="start">
       <Header />
       <div className="homeIn">
-        <p className="hDate">{today}</p>
-        <h2 className="hHi">{de ? "Was geht in Zürich?" : "What’s on in Zürich?"}</h2>
+        <div>
+          <p className="hDate">{date}</p>
+          <h2 className="hHi">{de ? "Was geht in Zürich?" : "What’s on in Zürich?"}</h2>
+        </div>
 
         <form className="search hSearch" onSubmit={search} role="search">
           <Search />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} enterKeyHint="search" />
         </form>
 
-        {liveNow.length > 0 && (
-          <Link href="/entdecken?tag=live" className="liveBar">
-            <span className="liveDot" aria-hidden="true" />
-            <span>
-              <b>{t.live}</b>
-              <small>{liveNow.slice(0, 2).map((e) => tl(e.title, lang)).join(" · ")}{liveNow.length > 2 ? ` +${liveNow.length - 2}` : ""}</small>
-            </span>
-            <span className="wMore">{liveNow.length} →</span>
-          </Link>
-        )}
-
-        {heroTop.length > 0 && (
-          <section className="w wHero" aria-label={hero.title}>
-            <Link href={hero.href} className="wHead">
-              <span>
-                <b>{hero.title}</b>
-                <small>{hero.list.length} {hero.list.length === 1 ? "Event" : "Events"}</small>
-              </span>
-              <span className="wMore">{de ? "Alle" : "All"} →</span>
-            </Link>
-            <div className="wScroll">
-              {heroTop.map((e) => (
-                <Link key={e.id} href={`/events/${e.id}`} className="hmini" style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}>
-                  <span className="miniTime">{dayShort(e.startsAt, lang)} · {timeOf(e.startsAt)}</span>
-                  <b>{tl(e.title, lang)}</b>
-                  <span className="meta">{e.venue.name}</span>
+        {hero.list.length > 0 && (
+          <section aria-label={hero.title}>
+            <div className="hHead">
+              <h3>{hero.title}</h3>
+              {liveNow.length > 0 && <Link href="/entdecken?tag=live" className="hLive"><span className="liveDot" aria-hidden="true" />{liveNow.length} live</Link>}
+              <Link href={hero.href} className="hMore">{de ? "Alle" : "All"} {hero.list.length}</Link>
+            </div>
+            <div className="posters">
+              {top(hero.list, 6).map((e, i) => (
+                <Link key={e.id} href={`/events/${e.id}`} className="poster" style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}>
+                  <Poster src={e.flyerUrl} cat={e.category} eager={i === 0} />
+                  <span className="pWhen">{hero.list !== today && dayShort(e.startsAt, lang) + " "}{timeOf(e.startsAt)}</span>
+                  <span className="pTxt">
+                    <span className="tag"><i />{t.catS[e.category]}</span>
+                    <b>{tl(e.title, lang)}</b>
+                    <span className="meta">{e.venue.name}</span>
+                    <HotBadge event={e} />
+                  </span>
                 </Link>
               ))}
             </div>
           </section>
         )}
 
-        <h3 className="hSec">{de ? "Worauf hast du Lust?" : "What are you into?"}</h3>
-        <div className="tiles">
-          <Link href="/entdecken?hot=1" className="tile tTop" style={{ "--c": "#ff4d2e" } as React.CSSProperties}>
-            <span className="tileEmoji" aria-hidden>🔥</span>
-            <b className="tileName">Hot</b>
-            <span className="tileCount">{hotCount} {de ? "diese Woche" : "this week"}</span>
-          </Link>
-          {CATEGORIES.map((c) => {
-            const { count } = perCat(c);
-            return (
-              <Link key={c} href={`/entdecken?kat=${c}`} className={`tile${c === "party" ? " tTop" : ""}`} style={{ "--c": CAT_COLOR[c] } as React.CSSProperties}>
-                <span className="tileEmoji" aria-hidden>{EMOJI[c]}</span>
-                <b className="tileName">{t.cat[c]}</b>
-                <span className="tileCount">
-                  {count ? `${count} ${de ? "diese Woche" : "this week"}` : de ? "Diese Woche nichts" : "Nothing this week"}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+        <section aria-labelledby="h-cat">
+          <div className="hHead"><h3 id="h-cat">{de ? "Worauf hast du Lust?" : "What are you into?"}</h3></div>
+          <div className="tiles">
+            <Link href="/entdecken?hot=1&tag=all" className="tile" style={{ "--c": "var(--hot)" } as React.CSSProperties}>
+              <span aria-hidden>🔥</span><b>Hot</b><small>Ranking</small>
+            </Link>
+            {CATEGORIES.map((c) => {
+              const n = live.filter((e) => e.category === c).length;
+              return (
+                <Link key={c} href={`/entdecken?kat=${c}`} className="tile" style={{ "--c": CAT_COLOR[c] } as React.CSSProperties}>
+                  <span aria-hidden>{CAT_EMOJI[c]}</span><b>{t.catS[c]}</b><small>{n === 1 ? t.event1 : `${n} ${t.events}`}</small>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
 
-        <div className="quick">
-          <Link href="/entdecken?tag=fy" className="q"><Star /><b>{t.fy}</b><small>{de ? "nach Geschmack" : "your taste"}</small></Link>
-          <Link href="/entdecken?ansicht=karte" className="q"><MapI /><b>{t.map}</b><small>{de ? "alles in der Nähe" : "what’s near"}</small></Link>
-          <Link href="/entdecken?tag=fav" className="q"><Heart /><b>{t.fav}</b><small>{saved}</small></Link>
-          <Link href="/kalender" className="q"><span className="qEmoji" aria-hidden>📅</span><b>{de ? "Kalender" : "Calendar"}</b><small>{de ? "Wochen voraus" : "plan ahead"}</small></Link>
-          {free > 0 && <Link href="/entdecken?gratis=1" className="q"><span className="qEmoji" aria-hidden>🆓</span><b>{t.free}</b><small>{free}</small></Link>}
-        </div>
+        {second.length > 0 && (
+          <section aria-label={t.we}>
+            <div className="hHead"><h3>{t.we}</h3><Link href="/entdecken?tag=we" className="hMore">{de ? "Alle" : "All"} {weekend.length}</Link></div>
+            <div className="evs">{second.map((e) => <EventRow key={e.id} event={e} now={now} showDay />)}</div>
+          </section>
+        )}
 
-        <Link href="/entdecken" className="act pri hAll">{de ? `Alle ${live.length} Events ansehen` : `See all ${live.length} events`}</Link>
+        <div className="hLinks">
+          <Link href="/kalender" className="act"><span aria-hidden>📅</span>{t.calendar}</Link>
+          <Link href="/entdecken?gratis=1" className="act"><span aria-hidden>🆓</span>{t.free}</Link>
+        </div>
         {demo && <p className="sample">{t.sample}</p>}
         <LegalLinks />
         <footer className="foot">
