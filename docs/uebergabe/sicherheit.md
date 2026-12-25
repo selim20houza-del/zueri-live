@@ -24,3 +24,30 @@ Anlass: Instagram-Reel von @weareworthmaking mit 5 Sicherheits-Tools für «Vibe
 | 6 | Einreichungen gingen auch direkt über die öffentliche API in die Datenbank, an allen Formular-Prüfungen vorbei (riesige Texte, beliebige Links). Veröffentlicht wird trotzdem nur nach Freigabe. Gefunden von Strix. | mittel | Behoben: Migration `0022_submission_checks.sql` (gleiche Regeln in der Datenbank). **Noch nicht live.** |
 
 Ohne Befund: Cron-Routen (CRON_SECRET), Admin-Aktionen (isAdmin), Gäste-Uploads (Login, Zeitfenster, 10 pro Tag, Freigabe), Freunde/Crews (Server prüft Mitgliedschaft), Auth-Callback (nur erlaubte Weiterleitungen), Row Level Security auf allen Tabellen, `npm audit` der Produktions-Pakete (0 Lücken). Die `security definer`-Funktionen für Bewertungen und Push sind absichtlich öffentlich.
+
+---
+
+# Zweiter Sicherheits-Check (25. Dez. 2026)
+
+Geprüft wurde alles, was seit dem 21. Dezember dazukam: Konten und Folgen (PR 35), Konto-Popup (PR 39), Künstler-Konten (PR 32), Kalender und Wochen-Tipp (PR 24), automatisches Posten auf Instagram (PR 36–38), PR 40–43.
+
+So wurde geprüft: Code von Hand nach unseren Regeln in `.claude/claude-security-guidance.md`, TruffleHog v3.100.2 über die ganze Git-Historie, `npm audit`, Supabase Security Advisor und die Rechte in der Live-Datenbank (nur gelesen). Strix und der Cloudflare-Skill liefen diesmal **nicht**. Das Plugin «security-guidance» lädt in Cloud-Sitzungen nicht, seine Projektregeln wurden von Hand angewendet.
+
+| # | Fund | Stärke | Behoben mit |
+| --- | --- | --- | --- |
+| 7 | Entfernte Freunde konnten sich mit dem alten Einladungs-Link selbst wieder als Freund eintragen und so Zusagen sehen. | mittel | Nach dem Entfernen oder Entfolgen eines Freundes gilt der alte Link nicht mehr, die App erstellt einen neuen (`lib/social.ts`, `lib/follow.ts`). |
+| 8 | Instagram-Name war auf `/u/<name>` für alle sichtbar, obwohl Profil und Datenschutzerklärung «nur Freunde» sagen. | mittel | Nur noch Freunde und man selbst sehen ihn dort (`lib/follow.ts`). Bei Kommentaren und Gäste-Fotos bleibt er wie beschrieben öffentlich. |
+| 9 | Fremde Seiten konnten die App (auch den Admin-Bereich) unsichtbar einbetten und Klicks abfangen. | mittel | Sicherheits-Header in `next.config.ts`. |
+| 10 | Einreichungen und Push-Anmeldungen ohne Mengenlimit, Vorlieben und Folgen-Liste ohne Grössenlimit. | mittel | Migration `0028_security_limits.sql`: pro Tag 100 Einreichungen ohne Login (alle zusammen) und 20 pro Konto, 300 neue Push-Geräte pro Stunde, 300 Folgen pro Konto. |
+| 11 | Gäste-Uploads: Der Server prüfte nicht, ob die Datei wirklich da und ein Foto oder Video ist. Abgebrochene Uploads blieben liegen. | niedrig | Prüfung in `finishUpload` (`lib/media.ts`), tägliches Aufräumen (`lib/media-cleanup.ts`). |
+| 12 | Wochen-Tipp-Versand ohne die Adress-Prüfung und das Zeitlimit aus Fund 5. | niedrig | Gleich wie bei den anderen Push-Routen. |
+| 13 | Freigegebene Veranstalter konnten als «Instagram» einen beliebigen Link speichern; Kommentare gingen auch bei nicht veröffentlichten Events. | niedrig | `veranstalter/actions.ts` und Migration 0028. |
+
+**Migration 0028 ist erst nach Freigabe durch Selim live.** Die App läuft auch ohne sie.
+
+Ohne Befund: keine Schlüssel in der Git-Historie, `npm audit` 0 Lücken, Row Level Security auf allen Tabellen, Instagram-Schlüssel nur für den Server lesbar (Vault), Admin-Aktionen und Cron-Routen geschützt, Weiterleitungen nach dem Login nur auf eigene Seiten.
+
+Offen:
+- Admin-Konto hat keinen zweiten Faktor (MFA). Es kann Events ändern, Nutzer-E-Mails sehen und Instagram-Posts freigeben, deshalb wäre das der nächste sinnvolle Schritt. Bis dahin: langes, einmaliges Passwort.
+- «Leaked password protection» braucht den Supabase-Pro-Plan.
+- Die neue Datei-Prüfung bei Gäste-Uploads ist noch nicht mit dem echten Supabase-Speicher getestet (bisher gab es keine Uploads).

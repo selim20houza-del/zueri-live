@@ -7,6 +7,7 @@ import { supabaseService } from "@/lib/supabase/service";
 import { weekendTop } from "@/lib/tipp";
 import { dayShort } from "@/lib/time";
 import type { Lang } from "@/lib/types";
+import { PUSH_TIMEOUT_MS, isPushEndpoint } from "@/lib/push-endpoint";
 
 /**
  * Wochen-Tipp: Donnerstagabend eine Nachricht mit den 5 heissesten Partys fürs Wochenende an alle,
@@ -44,8 +45,12 @@ export async function GET(request: NextRequest) {
   let gone = 0;
   let failed = 0;
   for (const r of (data ?? []) as Row[]) {
+    if (!isPushEndpoint(r.endpoint)) {
+      failed++;
+      continue;
+    }
     try {
-      await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload[r.lang === "en" ? "en" : "de"], { TTL: 12 * 3600 });
+      await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload[r.lang === "en" ? "en" : "de"], { TTL: 12 * 3600, timeout: PUSH_TIMEOUT_MS });
       sent++;
     } catch (e) {
       const status = (e as { statusCode?: number }).statusCode;

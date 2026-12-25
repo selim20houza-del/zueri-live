@@ -51,7 +51,12 @@ async function relation(db: Db, uid: string, ids: string[]) {
 async function cards(db: Db, uid: string, ids: string[]): Promise<UserCard[]> {
   const [list, rel] = await Promise.all([rows(db, ids), relation(db, uid, ids)]);
   return list
-    .map((p) => ({ id: p.id, name: p.name || (p.username ? `@${p.username}` : "?"), username: p.username, instagram: p.instagram ?? null, iFollow: rel.iFollow.has(p.id), followsMe: rel.followsMe.has(p.id) }))
+    .map((p) => {
+      const [iFollow, followsMe] = [rel.iFollow.has(p.id), rel.followsMe.has(p.id)];
+      // Instagram sehen nur Freunde und man selbst (so steht es im Profil und in der Datenschutzerklärung)
+      const instagram = p.id === uid || (iFollow && followsMe) ? (p.instagram ?? null) : null;
+      return { id: p.id, name: p.name || (p.username ? `@${p.username}` : "?"), username: p.username, instagram, iFollow, followsMe };
+    })
     .sort((x, y) => x.name.localeCompare(y.name));
 }
 
@@ -129,7 +134,9 @@ export async function unfollowUser(id: string): Promise<{ ok: boolean }> {
   const c = await ctx();
   if (!c || !isUuid(id)) return { ok: false };
   await c.db.from("user_follows").delete().eq("follower_id", c.uid).eq("followee_id", id);
-  await c.db.from("friendships").delete().eq("user_id", c.uid).eq("friend_id", id);
+  const { data: was } = await c.db.from("friendships").delete().eq("user_id", c.uid).eq("friend_id", id).select("friend_id");
+  // Der alte Einladungs-Link gilt nicht mehr, sonst könnte sich die Person damit selbst wieder als Freund eintragen
+  if (was?.length) await c.db.from("profiles").update({ invite_code: null }).eq("id", c.uid);
   await c.db.from("friendships").delete().eq("user_id", id).eq("friend_id", c.uid);
   revalidatePath("/freunde");
   return { ok: true };
@@ -177,7 +184,7 @@ export async function getUserPage(username: string): Promise<UserPage | null> {
   const me = await currentUser();
   const uid = me?.id ?? "";
   const [[card], { count: followers }, { count: following }] = await Promise.all([
-    uid ? cards(db, uid, [p.id]) : rows(db, [p.id]).then((r) => r.map((x) => ({ id: x.id, name: x.name || `@${u}`, username: x.username, instagram: x.instagram ?? null, iFollow: false, followsMe: false }))),
+    uid ? cards(db, uid, [p.id]) : rows(db, [p.id]).then((r) => r.map((x) => ({ id: x.id, name: x.name || `@${u}`, username: x.username, instagram: null, iFollow: false, followsMe: false }))),
     db.from("user_follows").select("follower_id", { count: "exact", head: true }).eq("followee_id", p.id),
     db.from("user_follows").select("followee_id", { count: "exact", head: true }).eq("follower_id", p.id),
   ]);

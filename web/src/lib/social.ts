@@ -132,6 +132,9 @@ export async function removeFriend(friendId: string): Promise<{ ok: boolean }> {
   await c.db.from("friendships").delete().eq("user_id", c.uid).eq("friend_id", friendId);
   await c.db.from("friendships").delete().eq("user_id", friendId).eq("friend_id", c.uid);
   await c.db.from("user_follows").delete().eq("follower_id", c.uid).eq("followee_id", friendId);
+  // Der alte Einladungs-Link gilt nicht mehr (getMe erstellt einen neuen), sonst könnte sich die
+  // entfernte Person damit selbst wieder als Freund eintragen
+  await c.db.from("profiles").update({ invite_code: null }).eq("id", c.uid);
   await c.db.from("user_follows").delete().eq("follower_id", friendId).eq("followee_id", c.uid);
   revalidatePath("/freunde");
   return { ok: true };
