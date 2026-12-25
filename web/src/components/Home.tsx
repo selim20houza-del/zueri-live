@@ -6,7 +6,7 @@ import { hotScore, isLegend } from "@/lib/hot";
 import { isLive, useNow } from "@/lib/live";
 import { CAT_COLOR, tl } from "@/lib/i18n";
 import { dayOffset, dayShort, timeOf, weekday } from "@/lib/time";
-import { CATEGORIES, type Category, type EventItem } from "@/lib/types";
+import { CATEGORIES, type Category, type EventCard } from "@/lib/types";
 import Header from "./Header";
 import { Heart, MapI, Search, Star } from "./Icons";
 import LegalLinks from "./LegalLinks";
@@ -19,7 +19,7 @@ const EMOJI: Record<Category, string> = { party: "🪩", run: "🤝", shop: "�
  * Startseite: grosse Kacheln (Widgets) statt sofort Liste und Karte.
  * Jede Kachel öffnet /entdecken mit dem passenden Filter.
  */
-export default function Home({ events, demo }: { events: EventItem[]; demo: boolean }) {
+export default function Home({ events, demo }: { events: EventCard[]; demo: boolean }) {
   const app = useApp();
   const router = useRouter();
   const { t, lang, prefs, favs, going } = app;

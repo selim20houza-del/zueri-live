@@ -20,6 +20,8 @@ Schlüssel: nur der Publishable Key wird in der App gebraucht (in Vercel eingetr
 
 Tempo: Die Server-Funktionen laufen in Dublin (`"regions": ["dub1"]` in `web/vercel.json`), gleich neben der Datenbank in Irland. Die Events werden 60 Sek. zwischengespeichert (`unstable_cache`, Tag `events` in `web/src/lib/data.ts`); Admin-Aktionen leeren den Speicher sofort (`updateTag("events")`), Einträge der Such-Agenten erscheinen nach spätestens 1 Minute. Login wird mit `getClaims()` geprüft und pro Seitenaufruf nur einmal (React `cache`).
 
+Tempo auf dem Handy (25. Dez. 2026): Startseite, Entdecken und Kalender bekommen nur die schlanke Version der Events (`EventCard`, `toCard()` in `data.ts`). Datums-Formatierer werden in `time.ts` nur einmal erstellt, darum dort immer die Hilfsfunktionen brauchen statt `new Intl.DateTimeFormat` pro Event. Die Karte startet erst, wenn man sie sieht. `loading.tsx` zeigt beim Antippen sofort einen Platzhalter.
+
 ## Datenbank-Migrationen (`web/supabase/migrations/`)
 | Datei | Inhalt | Live? |
 | --- | --- | --- |

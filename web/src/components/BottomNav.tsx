@@ -32,9 +32,10 @@ function Bar({ sp }: { sp: URLSearchParams | null }) {
     window.scrollTo({ top: 0 });
   };
 
-  const items: { k: Tab; href: string; icon: React.ReactNode; label: string; onClick?: (e: React.MouseEvent) => void }[] = [
-    { k: "start", href: "/", icon: <HomeI />, label: "Start" },
-    { k: "find", href: "/entdecken", icon: <Search />, label: de ? "Entdecken" : "Discover", onClick: wish({ view: "list", day: fav ? null : undefined }) },
+  // Start und Entdecken werden ganz vorgeladen, damit der Wechsel sofort da ist
+  const items: { k: Tab; href: string; icon: React.ReactNode; label: string; prefetch?: boolean; onClick?: (e: React.MouseEvent) => void }[] = [
+    { k: "start", href: "/", prefetch: true, icon: <HomeI />, label: "Start" },
+    { k: "find", href: "/entdecken", prefetch: true, icon: <Search />, label: de ? "Entdecken" : "Discover", onClick: wish({ view: "list", day: fav ? null : undefined }) },
     { k: "map", href: "/entdecken?ansicht=karte", icon: <MapI />, label: t.map, onClick: wish({ view: "map" }) },
     { k: "fav", href: "/entdecken?tag=fav", icon: <Heart />, label: t.fav, onClick: wish({ view: "list", day: "fav" }) },
     { k: "me", href: "/profil", icon: <UserI />, label: de ? "Profil" : "Profile" },
@@ -43,7 +44,7 @@ function Bar({ sp }: { sp: URLSearchParams | null }) {
   return (
     <nav className="bnav" aria-label={de ? "Hauptnavigation" : "Main navigation"}>
       {items.map((i) => (
-        <Link key={i.k} href={i.href} onClick={i.onClick} aria-current={cur === i.k ? "page" : undefined}>
+        <Link key={i.k} href={i.href} prefetch={i.prefetch} onClick={i.onClick} aria-current={cur === i.k ? "page" : undefined}>
           {i.icon}
           <span>{i.label}</span>
         </Link>

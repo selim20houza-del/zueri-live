@@ -2,15 +2,30 @@ import type { Lang } from "./types";
 
 export const TZ = "Europe/Zurich";
 
+/**
+ * Einen Intl.DateTimeFormat zu erstellen ist langsam, ihn zu benutzen nicht. Bei über 100 Events in der
+ * Liste macht das viel aus, deshalb wird jeder Formatierer nur einmal erstellt.
+ */
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function fmt(locale: string, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = locale + JSON.stringify(opts);
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(locale, { timeZone: TZ, ...opts });
+    formatters.set(key, f);
+  }
+  return f;
+}
+
 /** Kalendertag in Zürich als YYYY-MM-DD */
 export function zurichDay(d: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  return fmt("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
 
 function offsetFor(day: string): string {
   // Offset (z. B. +01:00) von Zürich am Mittag dieses Tages
   const probe = new Date(day + "T12:00:00Z");
-  const name = new Intl.DateTimeFormat("en-US", { timeZone: TZ, timeZoneName: "longOffset" })
+  const name = fmt("en-US", { timeZoneName: "longOffset" })
     .formatToParts(probe)
     .find((p) => p.type === "timeZoneName")?.value;
   const m = name?.match(/GMT([+-]\d{2}:\d{2})/);
@@ -37,11 +52,11 @@ export function dayOffset(iso: string): number {
 }
 
 export function timeOf(iso: string): string {
-  return new Intl.DateTimeFormat("de-CH", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  return fmt("de-CH", { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 }
 
 export function weekday(iso: string): number {
-  const w = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(new Date(iso));
+  const w = fmt("en-US", { weekday: "short" }).format(new Date(iso));
   return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(w);
 }
 
@@ -51,23 +66,23 @@ export function dayLabel(iso: string, lang: Lang): string {
   const o = dayOffset(iso);
   if (o === 0) return lang === "de" ? "Heute" : "Today";
   if (o === 1) return lang === "de" ? "Morgen" : "Tomorrow";
-  return new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, weekday: "long" }).format(new Date(iso));
+  return fmt(loc(lang), { weekday: "long" }).format(new Date(iso));
 }
 
 /** Kurz: "Heute", "Morgen" oder Wochentag ("Fr.") */
 export function dayShort(iso: string, lang: Lang): string {
   const o = dayOffset(iso);
   if (o < 2) return dayLabel(iso, lang);
-  return new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, weekday: "short" }).format(new Date(iso));
+  return fmt(loc(lang), { weekday: "short" }).format(new Date(iso));
 }
 
 export function dateShort(iso: string, lang: Lang): string {
-  return new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
+  return fmt(loc(lang), { weekday: "short", day: "numeric", month: "short" }).format(new Date(iso));
 }
 
 export function dateLong(iso: string, lang: Lang): string {
   const o = dayOffset(iso);
-  const s = new Intl.DateTimeFormat(loc(lang), { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
+  const s = fmt(loc(lang), { weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
   return o < 2 ? `${dayLabel(iso, lang)}, ${s}` : s;
 }
 

@@ -81,3 +81,13 @@ export type EventItem = {
   /** Seite, auf der der Flyer veröffentlicht ist (als Quelle angezeigt) */
   flyerSource?: string | null;
 };
+
+/**
+ * Nur was Startseite, Liste, Karte und Kalender brauchen. Diese Seiten schicken alle Events auf einmal
+ * ans Handy; Beschreibung, DJ-Biografien usw. gibt es erst auf der Event-Seite.
+ */
+export type EventCard = Omit<EventItem, "description" | "price" | "ticketUrl" | "flyerSource" | "checkedAt" | "venue" | "organizer" | "lineup"> & {
+  venue: Omit<Venue, "stop">;
+  organizer: Pick<Organizer, "slug" | "name" | "pull">;
+  lineup: { artist: Pick<Artist, "slug" | "name" | "pull"> }[];
+};

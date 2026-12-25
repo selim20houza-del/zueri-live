@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CAT_COLOR, tl } from "@/lib/i18n";
 import { addDays, timeOf, zurichDay } from "@/lib/time";
-import { CATEGORIES, type Category, type EventItem } from "@/lib/types";
+import { CATEGORIES, type Category, type EventCard } from "@/lib/types";
 import { HotLine } from "./Hot";
 import { useApp } from "./Providers";
 
@@ -20,7 +20,7 @@ const addMonths = (ym: string, n: number) => {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
 };
 
-export default function CalendarView({ events, initialDay, demo }: { events: EventItem[]; initialDay: string | null; demo: boolean }) {
+export default function CalendarView({ events, initialDay, demo }: { events: EventCard[]; initialDay: string | null; demo: boolean }) {
   const { t, lang, favs, going } = useApp();
   const de = lang === "de";
   const loc = de ? "de-CH" : "en-GB";
@@ -33,7 +33,7 @@ export default function CalendarView({ events, initialDay, demo }: { events: Eve
 
   // Events pro Tag (gefiltert nach Kategorie, abgesagte nicht mitgezählt)
   const byDay = useMemo(() => {
-    const m = new Map<string, EventItem[]>();
+    const m = new Map<string, EventCard[]>();
     for (const e of events) {
       if (e.cancelled || (cat && e.category !== cat)) continue;
       const d = zurichDay(new Date(e.startsAt));

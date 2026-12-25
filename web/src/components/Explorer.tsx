@@ -8,7 +8,7 @@ import { isLive, useNow } from "@/lib/live";
 import { friendLine } from "@/lib/friends";
 import { CAT_COLOR, tl } from "@/lib/i18n";
 import { dateShort, dayLabel, dayShort, dayOffset, timeOf, untilOf, weekday } from "@/lib/time";
-import { CATEGORIES, GENRES, type Category, type EventItem } from "@/lib/types";
+import { CATEGORIES, GENRES, type Category, type EventCard } from "@/lib/types";
 import Header from "./Header";
 import { FlyerThumb } from "./Flyer";
 import { HotLine } from "./Hot";
@@ -23,7 +23,7 @@ export type Day = "live" | "fy" | "all" | "night" | "0" | "1" | "we" | "fav";
 /** Start-Filter aus dem Link der Startseite (z. B. /entdecken?kat=party) */
 export type Initial = { day?: Day; cat?: Category; hot?: boolean; free?: boolean; q?: string; view?: "list" | "map" };
 
-export default function Explorer({ events, demo, initial = {} }: { events: EventItem[]; demo: boolean; initial?: Initial }) {
+export default function Explorer({ events, demo, initial = {} }: { events: EventCard[]; demo: boolean; initial?: Initial }) {
   const app = useApp();
   const router = useRouter();
   const { t, lang, prefs, favs, going, follows, friends } = app;
@@ -38,6 +38,26 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
   const [sel, setSel] = useState<string | null>(null);
   const [onb, setOnb] = useState(false);
   const now = useNow();
+  // Die Karte braucht viel Rechenleistung und Daten: erst starten, wenn man sie wirklich sieht
+  // (Handy: Ansicht «Karte», breiter Bildschirm: immer neben der Liste). Danach bleibt sie bestehen.
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 900px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const [mapUsed, setMapUsed] = useState(view === "map");
+  if (!mapUsed && (wide || view === "map")) setMapUsed(true);
+  // Nur den Programm-Code der Karte in Ruhe vorladen, damit sie beim Antippen schnell da ist
+  useEffect(() => {
+    const id = setTimeout(() => {
+      import("./EventMap");
+      import("maplibre-gl");
+    }, 3000);
+    return () => clearTimeout(id);
+  }, []);
 
   // Leiste unten: Liste, Karte oder Gemerkt umschalten, ohne die Seite neu zu laden
   useEffect(() => {
@@ -65,13 +85,13 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
   // Wer schon Interessen gespeichert hat, aber noch kein Alter, wird einmal nach dem Alter gefragt
   const showOnb = onb || (app.ready && (!prefs || prefs.age === undefined));
 
-  const followedIn = (e: EventItem) => {
+  const followedIn = (e: EventCard) => {
     const n: string[] = [];
     if (follows.has("org:" + e.organizer.slug)) n.push(e.organizer.name);
     for (const l of e.lineup) if (follows.has("dj:" + l.artist.slug)) n.push(l.artist.name);
     return n;
   };
-  const forYou = (e: EventItem) => {
+  const forYou = (e: EventCard) => {
     if (going.has(e.id) || followedIn(e).length || friends[e.id]) return true;
     if (!prefs) return true;
     if (ageFit(e, prefs.age) === "no") return false;
@@ -119,6 +139,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, friends, prefs, now]);
+  const mapEvents = useMemo(() => list.filter((e) => !e.cancelled), [list]);
   const liveCount = useMemo(() => events.filter((e) => isLive(e, now)).length, [events, now]);
 
   const active = free || hot || (curDay !== "all" && curDay !== "fy") || cats.size > 0 || genres.size > 0 || q.trim() !== "";
@@ -212,7 +233,7 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
               <div key={e.id}>
                 {head}
                 <div className={"ev" + (sel === e.id ? " on" : "") + (e.cancelled ? " off" : "")} style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}
-                  onMouseEnter={() => setSel(e.id)}>
+                  onMouseEnter={wide ? () => setSel(e.id) : undefined}>
                   <Link href={`/events/${e.id}`} className="time" style={{ textDecoration: "none" }}>
                     {hot ? (
                       <><span className="rank">#{i + 1}</span><small>{dayShort(e.startsAt, lang)}<br />{timeOf(e.startsAt)}</small></>
@@ -251,14 +272,14 @@ export default function Explorer({ events, demo, initial = {} }: { events: Event
       </aside>
 
       <section className="mapPane" aria-label={t.map}>
-        <EventMap
-          events={list.filter((e) => !e.cancelled)}
+        {mapUsed && <EventMap
+          events={mapEvents}
           selectedId={sel}
           onSelect={(id) => {
             if (window.innerWidth >= 900) router.push(`/events/${id}`);
             else setSel(id);
           }}
-        />
+        />}
         {selEvent && view === "map" ? (
           <div className="peek" style={{ "--c": CAT_COLOR[selEvent.category] } as React.CSSProperties}>
             <div>
