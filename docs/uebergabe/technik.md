@@ -49,6 +49,7 @@ Tempo auf dem Handy (25. Dez. 2026): Startseite, Entdecken und Kalender bekommen
 | 0024_artist_accounts.sql | Eigene Profile für DJs/Artists: `organizer_accounts.kind` (`organizer`/`artist`), `artist_slug`, `private.my_artists()`, `artist_update_profile` | nein, nach Merge einspielen |
 
 | 0027_marketing_autopost.sql | Reels automatisch posten: Felder `ki_label`, `ig_*`, `auto_*` in `marketing_posts`, Tabelle `instagram_connection`, Schlüssel im Supabase Vault (`instagram_token_*`, nur Server) | ja (21. Dez.) |
+| 0028_security_limits.sql | Sicherheits-Check 25. Dez.: Mengen- und Grössenlimits (Einreichungen, Push, Folgen, Vorlieben), Instagram-Prüfung beim Veranstalter-Profil, Kommentare nur bei veröffentlichten Events | nein (wartet auf Freigabe) |
 
 Nächste Migration: `0028_…sql`. DDL auf der Live-DB nur nach OK des Gründers.
 
