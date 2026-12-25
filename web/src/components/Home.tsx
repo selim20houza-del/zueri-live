@@ -127,7 +127,7 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
         {demo && <p className="sample">{t.sample}</p>}
         <LegalLinks />
         <footer className="foot">
-          {app.isAdmin ? <Link href="/admin">Admin-Bereich</Link> : <Link href="/admin/login">Admin-Anmeldung</Link>}
+          {app.isAdmin ? <Link href="/admin">{de ? "Admin-Bereich" : "Admin area"}</Link> : <Link href="/admin/login">{de ? "Admin-Anmeldung" : "Admin login"}</Link>}
         </footer>
       </div>
       {showOnb && <Onboarding onDone={() => setOnb(false)} />}

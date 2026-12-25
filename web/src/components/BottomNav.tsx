@@ -35,7 +35,7 @@ function Bar({ sp }: { sp: URLSearchParams | null }) {
 
   // Start und Entdecken werden ganz vorgeladen, damit der Wechsel sofort da ist
   const items: { k: Tab; href: string; icon: React.ReactNode; label: string; prefetch?: boolean; onClick?: (e: React.MouseEvent) => void }[] = [
-    { k: "start", href: "/", prefetch: true, icon: <HomeI />, label: "Start" },
+    { k: "start", href: "/", prefetch: true, icon: <HomeI />, label: de ? "Start" : "Home" },
     { k: "find", href: "/entdecken", prefetch: true, icon: <Search />, label: de ? "Entdecken" : "Discover", onClick: wish({ view: "list", day: fav ? null : undefined }) },
     { k: "map", href: "/entdecken?ansicht=karte", icon: <MapI />, label: t.map, onClick: wish({ view: "map" }) },
     { k: "fav", href: "/entdecken?tag=fav", icon: <Heart />, label: t.fav, onClick: wish({ view: "list", day: "fav" }) },

@@ -1,9 +1,9 @@
-import { FriendsView, NeedLogin } from "@/components/Social";
+import { FriendsView, MyDetails, NeedLogin } from "@/components/Social";
 import SocialPage from "@/components/SocialPage";
 import { getLang } from "@/lib/lang";
 import { getFriends, getMe } from "@/lib/social";
 import { getFollowLists, getMyAccount } from "@/lib/follow";
-import { PeopleView, UsernameField } from "@/components/Follow";
+import { PeopleView } from "@/components/Follow";
 import { getInstagram } from "@/lib/instagram";
 import { hasSupabase } from "@/lib/supabase/env";
 
@@ -18,8 +18,8 @@ export default async function FriendsPage() {
   const [friends, instagram, acc, lists] = await Promise.all([getFriends(), getInstagram(), getMyAccount(), getFollowLists()]);
   return (
     <SocialPage title={title} sub={de ? "Folgt euch gegenseitig, dann seid ihr Freunde und seht, wohin ihr geht." : "Follow each other to become friends and see where you’re going."}>
-      <UsernameField value={acc?.username ?? null} />
-      <FriendsView me={me} friends={friends} instagram={instagram} />
+      <MyDetails me={me} username={acc?.username ?? null} instagram={instagram} />
+      <FriendsView me={me} friends={friends} />
       <PeopleView lists={lists} />
     </SocialPage>
   );

@@ -63,7 +63,7 @@ export default function ProfileView() {
     [favs.size, t.fav, "/entdecken?tag=fav"],
     [going.size, de ? "Ich gehe hin" : "Going", "/entdecken?tag=fav"],
     acc
-      ? [acc.followers, "Follower", "/freunde"]
+      ? [acc.followers, de ? "Follower" : "Followers", "/freunde"]
       : [follows.size, de ? "Folge ich" : "Following", null],
   ];
 

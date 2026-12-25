@@ -178,7 +178,7 @@ function LoginForm() {
                 </label>
               </>
             )}
-            <label>E-Mail<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+            <label>{de ? "E-Mail" : "Email"}<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
             {(mode === "login" || mode === "signup") && (
               <label>{de ? "Passwort" : "Password"}
                 <input type="password" required minLength={mode === "signup" ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} />

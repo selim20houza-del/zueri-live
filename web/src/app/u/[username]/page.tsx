@@ -1,14 +1,12 @@
 import Link from "next/link";
+import EventRows from "@/components/EventRows";
 import { FollowUserButton } from "@/components/Follow";
 import { NeedLogin } from "@/components/Social";
 import SocialPage from "@/components/SocialPage";
-import { getEvents } from "@/lib/data";
+import { getEvents, toCard } from "@/lib/data";
 import { getUserPage } from "@/lib/follow";
-import { CAT_COLOR, tl } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { currentUser } from "@/lib/supabase/server";
-import { dateShort, timeOf } from "@/lib/time";
-import { Chev } from "@/components/Icons";
 
 export const metadata = { title: "Profil · Place to be", robots: { index: false } };
 
@@ -27,7 +25,7 @@ export default async function UserProfile({ params }: { params: Promise<{ userna
         <span className="pfAva" aria-hidden="true">{page.name.replace(/^@/, "")[0]?.toUpperCase()}</span>
         <div>
           {page.username && <div className="meta">@{page.username}</div>}
-          <div className="fuCounts"><span><b>{page.followers}</b> {de ? "Follower" : "followers"}</span><span><b>{page.following}</b> {de ? "folgt" : "following"}</span></div>
+          <div className="fuCounts"><span><b>{page.followers}</b> {de ? "Follower" : page.followers === 1 ? "follower" : "followers"}</span><span><b>{page.following}</b> {de ? "folgt" : "following"}</span></div>
           {page.instagram && <a className="igLink" href={`https://instagram.com/${page.instagram}`} target="_blank" rel="noopener">Instagram @{page.instagram}</a>}
         </div>
       </div>
@@ -47,17 +45,7 @@ export default async function UserProfile({ params }: { params: Promise<{ userna
       {!page.friends ? (
         <p className="soPriv">{de ? "🔒 Wohin jemand geht, sehen nur Freunde. Freunde seid ihr, wenn ihr euch gegenseitig folgt." : "🔒 Only friends see where someone is going. You’re friends when you follow each other."}</p>
       ) : going.length ? (
-        going.map((e) => (
-          <Link key={e.id} href={`/events/${e.id}`} className="pev" style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}>
-            <span className="time" style={{ fontSize: 16 }}>{timeOf(e.startsAt)}</span>
-            <span>
-              <span className="tag"><i />{dateShort(e.startsAt, de ? "de" : "en")}</span>
-              <b>{tl(e.title, de ? "de" : "en")}</b>
-              <span className="meta">{e.venue.name} · {e.venue.district}</span>
-            </span>
-            <Chev />
-          </Link>
-        ))
+        <EventRows events={going.map(toCard)} />
       ) : (
         <p className="meta">{de ? "Gerade keine Zusagen." : "No plans right now."}</p>
       )}

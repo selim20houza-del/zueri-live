@@ -728,3 +728,14 @@ body:has(.evBar) .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px));
 .poster .pic.wide { height: 66%; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
 .lineup .pp { min-height: 44px; }
 .lineup .more { color: var(--zh); cursor: pointer; background: none; font: inherit; font-weight: 700; font-size: 15px; }
+/* Freunde: eigene Angaben zugeklappt, «Folge ich» ruhig statt pink */
+.soMe summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; list-style: none; }
+.soMe summary::-webkit-details-marker { display: none; }
+.soMe summary small { display: block; color: var(--mut); font-size: 13px; }
+.soMe summary svg { transform: rotate(90deg); }
+.soMe[open] summary { margin-bottom: 12px; }
+.soMe[open] summary svg { transform: rotate(-90deg); }
+.fuBtn[aria-pressed="true"] { color: var(--ink); border-color: var(--glass-line); }
+.cm .av { color: var(--ink); }
+.stars > * { color: #7d7c95; }
+.stars [data-on="1"] { color: var(--zh); }
