@@ -154,6 +154,13 @@ function LoginForm() {
         ) : (
           <form className="form" onSubmit={submit}>
             {errText[state] && <div className="note err" role="alert">{errText[state]}</div>}
+            {state === "wrong" && (
+              <div className="authHelp">
+                <span>{de ? "Hast du dich bisher mit einem Login-Link angemeldet? Dann hat dein Konto noch kein Passwort." : "Did you log in with an email link so far? Then your account has no password yet."}</span>
+                <button type="button" className="act" onClick={() => go("link")}>{de ? "Login-Link schicken" : "Send login link"}</button>
+                <button type="button" className="act" onClick={() => go("reset")}>{de ? "Passwort setzen" : "Set a password"}</button>
+              </div>
+            )}
             {state === "unconfirmed" && (
               <div className="note err" role="alert">
                 {de ? "Du hast deine E-Mail noch nicht bestätigt. " : "You haven’t confirmed your email yet. "}
