@@ -39,6 +39,8 @@ Kurze Chronik, damit eine neue Sitzung weiss, was zuletzt passiert ist. Details 
   - Zurück von einem Event führt an die gleiche Stelle der Liste mit den gleichen Filtern.
   - Sprache wechseln: im Menü oder im Profil.
 
+- **Nachbesserung:** kleinere Flyer in Listen direkt von der Quelle (`flyer-small.ts`, keine Kopien), Quer-Flyer auf der Startseite breiter sichtbar, lange Line-ups gekürzt, Profile von Clubs und DJs mit den gleichen Event-Karten.
+
 ## Nächste geplante Läufe (Zürcher Zeit)
 - Täglich 14:43 Tages-Check
 - Mo 21. Dez. 05:29 Andrang-Rückblick, 05:59 Partys & Konzerte

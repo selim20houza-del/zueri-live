@@ -1,10 +1,9 @@
-import Link from "next/link";
-import { CAT_COLOR, dict, tl } from "@/lib/i18n";
-import { dateShort, timeOf } from "@/lib/time";
+import { toCard } from "@/lib/data";
+import { CAT_COLOR, dict } from "@/lib/i18n";
 import type { EventItem, Lang } from "@/lib/types";
 import { FollowButton } from "./Client";
 import BackButton from "./BackButton";
-import { Chev } from "./Icons";
+import EventRows from "./EventRows";
 
 type Props = {
   lang: Lang;
@@ -46,17 +45,7 @@ export default function Profile({ lang, name, subtitle, extra, about, round, tar
         </div>
         <div className="sec">{t.upcoming}</div>
         {events.length === 0 && <p className="meta">{t.none}</p>}
-        {events.map((e) => (
-          <Link key={e.id} href={`/events/${e.id}`} className="pev" style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}>
-            <span className="time" style={{ fontSize: 16 }}>{timeOf(e.startsAt)}</span>
-            <span>
-              <span className="tag"><i />{dateShort(e.startsAt, lang)}</span>
-              <b>{tl(e.title, lang)}</b>
-              <span className="meta">{e.venue.name} · {e.venue.district}</span>
-            </span>
-            <Chev />
-          </Link>
-        ))}
+        <EventRows events={events.map(toCard)} />
       </div>
     </div>
   );

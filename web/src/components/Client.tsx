@@ -29,7 +29,8 @@ export function MiniMap({ event }: { event: EventItem }) {
 export function GoingCount({ event }: { event: EventItem }) {
   const { t, going } = useApp();
   const on = going.has(event.id);
-  return <div className="fact"><People /><div><b>{event.going + (on ? 1 : 0)} {t.going}</b>{on ? t.youGo : t.beOne}</div></div>;
+  const n = event.going + (on ? 1 : 0);
+  return <div className="fact"><People /><div><b>{n ? `${n} ${t.going}` : t.goAsk}</b>{on ? t.youGo : t.beOne}</div></div>;
 }
 
 /** Leiste unten auf der Event-Seite: das Wichtigste ist immer mit dem Daumen erreichbar */
