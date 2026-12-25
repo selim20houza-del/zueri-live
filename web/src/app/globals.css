@@ -573,8 +573,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 
 /* Bild einer Karte: Flyer oder Fläche in der Kategorie-Farbe */
 .pic, .noPic { width: 100%; height: 100%; display: block; object-fit: cover; }
-.noPic { display: grid; place-items: center; font-size: var(--emo, 34px); line-height: 1;
-  background: radial-gradient(110% 90% at 80% 0%, color-mix(in srgb, var(--c) 62%, transparent), transparent 70%), color-mix(in srgb, var(--c) 22%, #16132c); }
+.noPic { display: grid; place-items: center; font-size: var(--emo, 34px); line-height: 1; }
+/* Auch hinter dem Flyer, damit beim Laden nichts leer aussieht */
+.pic, .noPic { background: radial-gradient(110% 90% at 80% 0%, color-mix(in srgb, var(--c) 62%, transparent), transparent 70%), color-mix(in srgb, var(--c) 22%, #16132c); }
 
 /* Suche und Filter */
 .search { position: relative; display: block; }

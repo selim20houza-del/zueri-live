@@ -30,14 +30,13 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
   const de = lang === "de";
   const now = useNow();
 
-  const { today, weekend, week, live } = useMemo(() => {
+  const { today, weekend, live } = useMemo(() => {
     const live = events.filter((e) => !e.cancelled);
     const day = new Map(live.map((e) => [e.id, dayOffset(e.startsAt)]));
     return {
       live,
       today: live.filter((e) => day.get(e.id)! <= 0),
       weekend: live.filter((e) => day.get(e.id)! > 0 && day.get(e.id)! < 7 && [5, 6, 0].includes(weekday(e.startsAt))),
-      week: live.filter((e) => day.get(e.id)! < 7),
     };
   }, [events]);
   const top = (list: EventCard[], n: number) => {
@@ -104,10 +103,10 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
               <span aria-hidden>🔥</span><b>Hot</b><small>Ranking</small>
             </Link>
             {CATEGORIES.map((c) => {
-              const n = week.filter((e) => e.category === c).length;
+              const n = live.filter((e) => e.category === c).length;
               return (
                 <Link key={c} href={`/entdecken?kat=${c}`} className="tile" style={{ "--c": CAT_COLOR[c] } as React.CSSProperties}>
-                  <span aria-hidden>{CAT_EMOJI[c]}</span><b>{t.catS[c]}</b><small>{n} {de ? "diese Woche" : "this week"}</small>
+                  <span aria-hidden>{CAT_EMOJI[c]}</span><b>{t.catS[c]}</b><small>{n === 1 ? t.event1 : `${n} ${t.events}`}</small>
                 </Link>
               );
             })}
