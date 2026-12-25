@@ -11,6 +11,7 @@ import {
 import { dayShort, timeOf } from "@/lib/time";
 import type { EventItem } from "@/lib/types";
 import { Chev, People, Share } from "./Icons";
+import { UsernameField } from "./Follow";
 import { InstagramField } from "./GuestMedia";
 import { useApp } from "./Providers";
 
@@ -77,14 +78,13 @@ function NameField({ value, onChange }: { value: string; onChange: (v: string) =
 
 /* ---------- Freunde ---------- */
 
-export function FriendsView({ me, friends, instagram }: { me: Me; friends: Person[]; instagram?: string | null }) {
+/** Eigene Angaben (Benutzername, Name, Instagram). Zugeklappt, sobald Name und Benutzername stehen. */
+export function MyDetails({ me, username, instagram }: { me: Me; username: string | null; instagram: string | null }) {
   const de = useDe();
   const router = useRouter();
   const { toast } = useApp();
   const [name, setN] = useState(me.name ?? "");
   const [busy, start] = useTransition();
-  const url = `${useOrigin()}/f/${me.code}`;
-
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     start(async () => {
@@ -93,6 +93,28 @@ export function FriendsView({ me, friends, instagram }: { me: Me; friends: Perso
       router.refresh();
     });
   };
+  return (
+    <details className="card soMe" open={!me.name || !username}>
+      <summary>
+        <span><b>{de ? "Deine Angaben" : "Your details"}</b><small>{[me.name, username && `@${username}`].filter(Boolean).join(" · ") || (de ? "Noch nicht ausgefüllt" : "Not filled in yet")}</small></span>
+        <Chev />
+      </summary>
+      <UsernameField value={username} />
+      <form className="form soName" onSubmit={save}>
+        <NameField value={name} onChange={setN} />
+        {name.trim() !== (me.name ?? "") && <button className="act pri" disabled={busy}>{de ? "Speichern" : "Save"}</button>}
+      </form>
+      <InstagramField value={instagram} />
+    </details>
+  );
+}
+
+export function FriendsView({ me, friends }: { me: Me; friends: Person[] }) {
+  const de = useDe();
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  const url = `${useOrigin()}/f/${me.code}`;
+
   const remove = (p: Person) => {
     if (!confirm(de ? `${p.name} als Freund entfernen?` : `Remove ${p.name} as a friend?`)) return;
     start(async () => {
@@ -103,13 +125,6 @@ export function FriendsView({ me, friends, instagram }: { me: Me; friends: Perso
 
   return (
     <>
-      <form className="form soName" onSubmit={save}>
-        <NameField value={name} onChange={setN} />
-        {name.trim() !== (me.name ?? "") && <button className="act pri" disabled={busy}>{de ? "Speichern" : "Save"}</button>}
-      </form>
-
-      <InstagramField value={instagram ?? null} />
-
       <h3 className="pfH">{de ? "Freunde einladen" : "Invite friends"}</h3>
       {me.name ? (
         <>
@@ -119,7 +134,7 @@ export function FriendsView({ me, friends, instagram }: { me: Me; friends: Perso
           <ShareLink url={url} text={de ? `${me.name} lädt dich zu Place to be ein: Schau, wo wir hingehen.` : `${me.name} invites you to Place to be.`} />
         </>
       ) : (
-        <p className="soHint">{de ? "Gib zuerst deinen Namen ein, dann bekommst du deinen Einladungs-Link." : "Enter your name first to get your invite link."}</p>
+        <p className="soHint">{de ? "Gib zuerst oben deinen Namen ein, dann bekommst du deinen Einladungs-Link." : "Enter your name first to get your invite link."}</p>
       )}
 
       <h3 className="pfH">{de ? `Deine Freunde (${friends.length})` : `Your friends (${friends.length})`}</h3>
