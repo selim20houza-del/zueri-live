@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { EventItem } from "./types";
+import type { EventCard } from "./types";
 
 /** Läuft das Event gerade? (Beginn erreicht, Ende noch nicht, nicht abgesagt) */
-export const isLive = (e: EventItem, now: number | null) =>
+export const isLive = (e: EventCard, now: number | null) =>
   now !== null && !e.cancelled && Date.parse(e.startsAt) <= now && now < Date.parse(e.endsAt);
 
 /** Aktuelle Zeit, erst nach dem Laden im Browser (sonst passt das Server-HTML nicht), jede Minute neu */

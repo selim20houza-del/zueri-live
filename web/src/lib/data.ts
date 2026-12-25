@@ -4,7 +4,7 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { hasSupabase } from "./supabase/env";
 import { supabasePublic } from "./supabase/server";
-import type { Artist, EventItem, Organizer, Venue } from "./types";
+import type { Artist, EventCard, EventItem, Organizer, Venue } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const mapVenue = (v: any): Venue => ({ id: v.id, name: v.name, address: v.address, district: v.district, lat: v.lat, lng: v.lng, stop: v.stop });
@@ -168,4 +168,18 @@ export async function getOrganizer(slug: string): Promise<{ organizer: Organizer
   }
   if (!organizer) return null;
   return { organizer, events: events.filter((e) => e.organizer.slug === slug) };
+}
+
+/** Macht aus einem Event die schlanke Version für Startseite, Liste, Karte und Kalender (siehe EventCard) */
+export function toCard(e: EventItem): EventCard {
+  const { id, category, title, startsAt, endsAt, isFree, genres, going, saves, crowd, crowdActual, ageFrom, ageTo, minAge, ticketStatus, buzz, cancelled, changeNote, flyerUrl } = e;
+  const { id: venueId, name, address, district, lat, lng } = e.venue;
+  return {
+    id, category, title, startsAt, endsAt, isFree, genres, going, saves, crowd, crowdActual, ageFrom, ageTo, minAge, ticketStatus, buzz, cancelled, changeNote, flyerUrl,
+    venue: { id: venueId, name, address, district, lat, lng },
+    organizer: { slug: e.organizer.slug, name: e.organizer.name, pull: e.organizer.pull },
+    lineup: e.lineup.map(({ artist: a }) => ({ artist: { slug: a.slug, name: a.name, pull: a.pull } })),
+    // Die Liste zeigt höchstens zwei Angaben, bei Partys und Konzerten stattdessen das Line-up
+    details: category === "party" || category === "concert" ? [] : e.details.slice(0, 2),
+  };
 }

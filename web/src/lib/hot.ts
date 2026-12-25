@@ -1,11 +1,11 @@
 // Hot-Ranking und Alters-Empfehlung.
 // Grundlage: kuratierte Einschätzung pro Event (crowd, age_from/age_to, min_age),
 // dazu wie viele Leute hingehen oder das Event gemerkt haben.
-import type { EventItem } from "./types";
+import type { EventCard } from "./types";
 
 /** Der DJ / Act mit der grössten Zugkraft im Line-up (oder null) */
-export function topArtist(e: EventItem) {
-  let best: EventItem["lineup"][number]["artist"] | null = null;
+export function topArtist(e: EventCard) {
+  let best: EventCard["lineup"][number]["artist"] | null = null;
   for (const { artist } of e.lineup) if (artist.pull && (!best || artist.pull > (best.pull ?? 0))) best = artist;
   return best;
 }
@@ -15,7 +15,7 @@ export function topArtist(e: EventItem) {
  * «das Label entscheidet, wie voll es wird»). Ein starker DJ hebt ein schwächeres Label an,
  * zieht aber höchstens bis knapp unter seinen eigenen Wert.
  */
-export function eventPull(e: EventItem): number | null {
+export function eventPull(e: EventCard): number | null {
   const org = e.organizer.pull ?? null;
   const dj = topArtist(e)?.pull ?? null;
   if (org === null) return dj;
@@ -24,13 +24,13 @@ export function eventPull(e: EventItem): number | null {
 }
 
 /** Kult-Label (Zugkraft 5), z. B. Warehouse oder Sanapa. Nur Labels können Kult sein, DJs nicht. */
-export const isCult = (e: EventItem) => (e.organizer.pull ?? 0) >= 5;
+export const isCult = (e: EventCard) => (e.organizer.pull ?? 0) >= 5;
 
 /**
  * Die 4. Flamme («Legendär») ist absichtlich fast unmöglich: nur ein Kult-Label
  * an einem Abend, der als «sehr voll» eingeschätzt ist oder es wirklich war.
  */
-export function isLegend(e: EventItem): boolean {
+export function isLegend(e: EventCard): boolean {
   return isCult(e) && Math.max(e.crowd ?? 0, e.crowdActual ?? 0) >= 4;
 }
 
@@ -46,7 +46,7 @@ const levelPts = (c: number) => {
 const TICKET_PTS = { on_sale: 0, door_only: 0, selling_fast: 5, few_left: 10, sold_out: 15 } as const;
 
 /** Ticket- oder Marketing-Signal, das einen vollen Abend anzeigt */
-export const hasSignal = (e: EventItem) =>
+export const hasSignal = (e: EventCard) =>
   e.ticketStatus === "sold_out" || e.ticketStatus === "few_left" || e.ticketStatus === "selling_fast" || (e.buzz ?? 0) >= 3;
 
 /**
@@ -54,7 +54,7 @@ export const hasSignal = (e: EventItem) =>
  * Einschätzung und gibt sonst -5 bis +10 Punkte. Ticketverkauf bis +15, Marketing -3 bis +6,
  * Interesse in der App bis 15 Punkte.
  */
-export function hotScore(e: EventItem, extraGoing = 0): number {
+export function hotScore(e: EventCard, extraGoing = 0): number {
   const pull = eventPull(e);
   const crowd = e.crowd ?? pull;
   const base = crowd ? levelPts(crowd) : 30;
@@ -72,7 +72,7 @@ export function hotLevel(score: number, legend = false): 0 | 1 | 2 | 3 | 4 {
 }
 
 /** Nur anzeigen, wenn es eine Einschätzung gibt oder genug Leute interessiert sind */
-export const hasHot = (e: EventItem, score: number) => e.crowd !== null || eventPull(e) !== null || hasSignal(e) || score >= 40;
+export const hasHot = (e: EventCard, score: number) => e.crowd !== null || eventPull(e) !== null || hasSignal(e) || score >= 40;
 
 /** Altersgruppen beim Onboarding. age = Alter, mit dem gerechnet wird. */
 export const AGE_GROUPS = [
@@ -91,7 +91,7 @@ export type AgeFit = "no" | "good" | "ok" | "younger" | "older" | null;
  * no: Einlass erst ab höherem Alter. good: mitten in der typischen Gruppe.
  * ok: knapp daneben. younger/older: Publikum ist deutlich jünger bzw. älter.
  */
-export function ageFit(e: EventItem, age: number | null | undefined): AgeFit {
+export function ageFit(e: EventCard, age: number | null | undefined): AgeFit {
   if (!age) return null;
   if (e.minAge && age < e.minAge) return "no";
   if (e.ageFrom === null && e.ageTo === null) return null;
@@ -104,12 +104,12 @@ export function ageFit(e: EventItem, age: number | null | undefined): AgeFit {
 }
 
 /** Wie gut ein Event zu jemandem passt: Alter, Hot-Wert und Musikgeschmack. Für die Sortierung in "Für dich". */
-export function matchScore(e: EventItem, age: number | null | undefined, genres: string[]): number {
+export function matchScore(e: EventCard, age: number | null | undefined, genres: string[]): number {
   const fit = ageFit(e, age);
   const fitPts = { good: 40, ok: 20, younger: -25, older: -25, no: -100 }[fit ?? "ok"] ?? 0;
   const genrePts = genres.length && e.genres.some((g) => genres.includes(g)) ? 15 : 0;
   return hotScore(e) * 0.5 + (fit === null ? 10 : fitPts) + genrePts;
 }
 
-export const ageRange = (e: EventItem) =>
+export const ageRange = (e: EventCard) =>
   e.ageFrom && e.ageTo ? `${e.ageFrom}–${e.ageTo}` : e.ageFrom ? `${e.ageFrom}+` : e.ageTo ? `≤ ${e.ageTo}` : null;

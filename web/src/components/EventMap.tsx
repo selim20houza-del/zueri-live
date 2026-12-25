@@ -1,45 +1,68 @@
 "use client";
 import { useEffect, useRef } from "react";
-import type { Map as MLMap, Marker } from "maplibre-gl";
+import type { LayerSpecification, Map as MLMap, Marker, StyleSpecification } from "maplibre-gl";
 import { ACCENT, CAT_COLOR } from "@/lib/i18n";
 import { CITY_BOUNDARY, CITY_MASK, MAP_STYLE, ZURICH_BOUNDS } from "@/lib/geo";
-import type { EventItem } from "@/lib/types";
+import type { EventCard } from "@/lib/types";
 
 type Props = {
-  events: EventItem[];
+  events: EventCard[];
   selectedId?: string | null;
   onSelect?: (id: string) => void;
   /** Kleine Karte auf der Event-Seite: zentriert auf ein Event, ohne Bedienung */
   mini?: boolean;
 };
 
-/** Färbt die helle Grundkarte (OpenFreeMap Positron) schwarz ein. */
-function darken(m: MLMap) {
-  for (const layer of m.getStyle().layers ?? []) {
+/** Färbt die helle Grundkarte (OpenFreeMap Positron) schwarz ein und legt die Stadtgrenze darüber. */
+function darken(style: StyleSpecification): StyleSpecification {
+  const layers = style.layers.map((layer) => {
     const id = layer.id.toLowerCase();
-    const set = (prop: string, value: unknown) => {
-      try {
-        m.setPaintProperty(layer.id, prop, value);
-      } catch {}
-    };
-    if (layer.type === "background") set("background-color", "#050506");
+    const paint: Record<string, unknown> = { ...(layer as { paint?: object }).paint };
+    if (layer.type === "background") paint["background-color"] = "#050506";
     else if (layer.type === "fill") {
-      if (id.includes("water")) set("fill-color", "#0b1a26");
-      else if (/park|wood|grass|forest|green|landcover/.test(id)) set("fill-color", "#0b130e");
-      else if (id.includes("building")) set("fill-color", "#121215");
-      else set("fill-color", "#08080a");
-      set("fill-outline-color", "rgba(0,0,0,0)");
+      if (id.includes("water")) paint["fill-color"] = "#0b1a26";
+      else if (/park|wood|grass|forest|green|landcover/.test(id)) paint["fill-color"] = "#0b130e";
+      else if (id.includes("building")) paint["fill-color"] = "#121215";
+      else paint["fill-color"] = "#08080a";
+      paint["fill-outline-color"] = "rgba(0,0,0,0)";
     } else if (layer.type === "line") {
-      if (id.includes("water")) set("line-color", "#0b1a26");
-      else if (/rail|transit/.test(id)) set("line-color", "#1b1b20");
-      else if (/boundary|admin/.test(id)) set("line-color", "#202026");
-      else set("line-color", "#1d1d22");
+      if (id.includes("water")) paint["line-color"] = "#0b1a26";
+      else if (/rail|transit/.test(id)) paint["line-color"] = "#1b1b20";
+      else if (/boundary|admin/.test(id)) paint["line-color"] = "#202026";
+      else paint["line-color"] = "#1d1d22";
     } else if (layer.type === "symbol") {
-      set("text-color", "#6f737c");
-      set("text-halo-color", "#000000");
+      paint["text-color"] = "#6f737c";
+      paint["text-halo-color"] = "#000000";
     }
-  }
+    return { ...layer, paint } as LayerSpecification;
+  });
+  return {
+    ...style,
+    sources: { ...style.sources, "city-mask": { type: "geojson", data: CITY_MASK }, city: { type: "geojson", data: CITY_BOUNDARY } },
+    layers: [
+      ...layers,
+      { id: "city-mask", type: "fill", source: "city-mask", paint: { "fill-color": "#000000", "fill-opacity": 0.5 } },
+      { id: "city", type: "line", source: "city", paint: { "line-color": ACCENT, "line-width": 2, "line-dasharray": [3, 2] } },
+    ],
+  };
 }
+
+/**
+ * Der dunkle Kartenstil, einmal pro Besuch geladen. Er wird vor dem ersten Zeichnen eingefärbt,
+ * sonst erscheint die Karte zuerst weiss und wird erst dunkel, wenn alle Kacheln da sind.
+ */
+let darkStyle: Promise<StyleSpecification> | null = null;
+const loadStyle = () =>
+  (darkStyle ??= fetch(MAP_STYLE)
+    .then((r) => {
+      if (!r.ok) throw new Error(`Kartenstil: ${r.status}`);
+      return r.json();
+    })
+    .then(darken)
+    .catch((e) => {
+      darkStyle = null; // beim nächsten Öffnen nochmals versuchen
+      throw e;
+    }));
 
 export default function EventMap({ events, selectedId, onSelect, mini }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -52,30 +75,22 @@ export default function EventMap({ events, selectedId, onSelect, mini }: Props) 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const ml = await import("maplibre-gl");
+      // Fällt der Stil aus, bleibt die Karte leer, die Pins sind trotzdem da
+      const empty: StyleSpecification = { version: 8, sources: {}, layers: [] };
+      const [ml, style] = await Promise.all([import("maplibre-gl"), loadStyle().catch(() => empty)]);
       if (cancelled || !box.current) return;
       const m = new ml.Map({
         container: box.current,
-        style: MAP_STYLE,
+        style,
         bounds: mini ? undefined : ZURICH_BOUNDS,
+        // Unten Platz für die Legende lassen, damit die ganze Stadtgrenze zu sehen ist
+        fitBoundsOptions: { padding: { top: 14, left: 14, right: 14, bottom: 64 } },
         center: mini && events[0] ? [events[0].venue.lng, events[0].venue.lat] : undefined,
         zoom: mini ? 14.5 : undefined,
         interactive: !mini,
         attributionControl: { compact: true },
       });
       if (!mini) m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
-      m.on("load", () => {
-        darken(m);
-        m.addSource("city-mask", { type: "geojson", data: CITY_MASK });
-        m.addLayer({ id: "city-mask", type: "fill", source: "city-mask", paint: { "fill-color": "#000000", "fill-opacity": 0.5 } });
-        m.addSource("city", { type: "geojson", data: CITY_BOUNDARY });
-        m.addLayer({
-          id: "city",
-          type: "line",
-          source: "city",
-          paint: { "line-color": ACCENT, "line-width": 2, "line-dasharray": [3, 2] },
-        });
-      });
       map.current = m;
       drawMarkers(ml);
     })();

@@ -688,3 +688,11 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .accPop[open] { animation: accIn .22s ease-out; }
 @keyframes accIn { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .accPop[open] { animation: none; } }
+
+/* Platzhalter beim Seitenwechsel (Skeleton.tsx) */
+.skHead { height: 250px; background: var(--card); }
+.skel .dbody { display: grid; gap: 12px; padding-top: 20px; }
+.skB { height: 92px; border-radius: 18px; background: var(--card); border: 1px solid var(--glass-line); animation: skIn .3s ease-out both .12s; }
+.skT { height: 34px; width: 60%; border-radius: 12px; }
+@keyframes skIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .skB { animation: none; } }

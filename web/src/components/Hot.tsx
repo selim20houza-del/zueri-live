@@ -1,7 +1,7 @@
 "use client";
 import { ageFit, ageRange, eventPull, hasHot, hotLevel, hotScore, isLegend, topArtist, type AgeFit } from "@/lib/hot";
 import type { Dict } from "@/lib/i18n";
-import type { EventItem } from "@/lib/types";
+import type { EventCard, EventItem } from "@/lib/types";
 import { Flame } from "./Icons";
 import { useApp } from "./Providers";
 
@@ -15,7 +15,7 @@ const fitText = (fit: AgeFit, t: Dict) =>
   fit === "good" ? t.fitGood : fit === "ok" ? t.fitOk : fit === "no" ? t.fitNo : fit === "older" ? t.fitOlder : fit === "younger" ? t.fitYounger : null;
 
 /** Kompakte Zeile auf der Event-Karte: Flammen, Andrang, Altersgruppe, Passt zu dir */
-export function HotLine({ event }: { event: EventItem }) {
+export function HotLine({ event }: { event: EventCard }) {
   const { t, prefs, going } = useApp();
   const score = hotScore(event, going.has(event.id) ? 1 : 0);
   const lvl = hotLevel(score, isLegend(event));

@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import CalendarView from "@/components/CalendarView";
-import { getEventsAhead } from "@/lib/data";
+import { getEventsAhead, toCard } from "@/lib/data";
 import { hasSupabase } from "@/lib/supabase/env";
 
 export const metadata = { title: "Kalender · Place to be" };
@@ -11,7 +11,7 @@ export default async function CalendarPage(props: PageProps<"/kalender">) {
   const sp = await props.searchParams;
   const raw = typeof sp.tag === "string" ? sp.tag : "";
   const day = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null;
-  const events = await getEventsAhead();
+  const events = (await getEventsAhead()).map(toCard);
   return (
     <>
       <Header />

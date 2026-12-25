@@ -1,5 +1,5 @@
 import Explorer, { type Day, type Initial } from "@/components/Explorer";
-import { getEvents } from "@/lib/data";
+import { getEvents, toCard } from "@/lib/data";
 import { hasSupabase } from "@/lib/supabase/env";
 import { CATEGORIES, type Category } from "@/lib/types";
 
@@ -19,6 +19,6 @@ export default async function Discover({ searchParams }: { searchParams: Promise
     q: one("q")?.slice(0, 80) || undefined,
     view: one("ansicht") === "karte" ? "map" : "list",
   };
-  const events = await getEvents();
+  const events = (await getEvents()).map(toCard);
   return <Explorer key={JSON.stringify(initial)} events={events} demo={!hasSupabase} initial={initial} />;
 }
