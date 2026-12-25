@@ -2,7 +2,8 @@ import type { Category, L10n, Lang } from "./types";
 
 const de = {
   tagline: "Alles, was in der Stadt läuft",
-  search: "Suche nach Event, DJ, Club, Quartier…",
+  search: "Event, DJ, Club oder Quartier",
+  filter: "Filter", sort: "Sortieren", byTime: "Nach Zeit", byHot: "Hot zuerst", onlyFree: "Nur Gratis-Events", resetS: "Zurücksetzen", music: "Musik", calendar: "Kalender", info: "Infos", discover: "Entdecken",
   live: "Jetzt live", liveNow: "Läuft gerade", fy: "Für dich", all: "Alle", night: "Heute Nacht", today: "Heute", tom: "Morgen", we: "Wochenende", fav: "Gemerkt", free: "Gratis",
   genre: "Musikrichtung", events: "Events", event1: "1 Event", reset: "Filter zurücksetzen", editPrefs: "Interessen ändern",
   until: "bis", uhr: " Uhr", djs: "DJs: ", going: "gehen hin", youGo: "Du gehst hin", youFollow: "Du folgst",
@@ -55,11 +56,14 @@ const de = {
   rateAfter: "Bewerten geht, sobald das Event begonnen hat.", rateYours: "Deine Bewertung", rateOrg: "Bewertung der Events",
   pastT: "Wie war's?", pastS: "Bewerte die Events, bei denen du warst",
   cat: { party: "Party", run: "Community Activities", shop: "Neueröffnung", popup: "Pop-ups", concert: "Konzert" } as Record<Category, string>,
+  /** Kurzform für Chips, Kacheln und Karten */
+  catS: { party: "Party", run: "Community", shop: "Neu eröffnet", popup: "Pop-ups", concert: "Konzerte" } as Record<Category, string>,
 };
 
 const en: typeof de = {
   tagline: "Everything happening in the city",
-  search: "Search event, DJ, club, district…",
+  search: "Event, DJ, club or district",
+  filter: "Filters", sort: "Sort", byTime: "By time", byHot: "Hot first", onlyFree: "Free events only", resetS: "Reset", music: "Music", calendar: "Calendar", info: "Info", discover: "Discover",
   live: "Live now", liveNow: "On right now", fy: "For you", all: "All", night: "Tonight", today: "Today", tom: "Tomorrow", we: "Weekend", fav: "Saved", free: "Free",
   genre: "Music genre", events: "events", event1: "1 event", reset: "Reset filters", editPrefs: "Edit interests",
   until: "to", uhr: "", djs: "DJs: ", going: "going", youGo: "You’re going", youFollow: "You follow",
@@ -112,6 +116,7 @@ const en: typeof de = {
   rateAfter: "You can rate once the event has started.", rateYours: "Your rating", rateOrg: "Event rating",
   pastT: "How was it?", pastS: "Rate the events you went to",
   cat: { party: "Party", run: "Community Activities", shop: "New opening", popup: "Pop-ups", concert: "Concert" },
+  catS: { party: "Party", run: "Community", shop: "New places", popup: "Pop-ups", concert: "Concerts" },
 };
 
 export const DICT = { de, en };
@@ -126,5 +131,6 @@ export const CAT_COLOR: Record<Category, string> = {
   popup: "#22d3ff",
   concert: "#a66bff",
 };
+export const CAT_EMOJI: Record<Category, string> = { party: "🪩", run: "🤝", shop: "🛍️", popup: "🍜", concert: "🎤" };
 export const ACCENT = "#d4ff3a";
 export const HOT = "#ff4d2e";

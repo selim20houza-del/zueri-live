@@ -20,15 +20,9 @@ export const HomeI = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...
 export const UserI = () => (<svg width="22" height="22" viewBox="0 0 24 24" {...s}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>);
 export const Star = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.6 6.6L21 9.3l-5 4.4 1.5 6.8L12 17l-5.5 3.5L8 13.7 3 9.3l6.4-.7z" /></svg>);
 export const Logo = () => (<svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 21 21 3v18z" fill="#000" /></svg>);
-export const Stripes = () => (
-  <svg className="stripes" viewBox="0 0 420 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    {Array.from({ length: 14 }, (_, i) => (
-      <rect key={i} x={i * 44 - 80} y={-40} width={18} height={260} transform={`rotate(25 ${i * 44} 80)`} fill="#fff" />
-    ))}
-  </svg>
-);
 export const Flame = ({ size = 14, on = true }: { size?: number; on?: boolean }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ opacity: on ? 1 : 0.22 }}>
     <path fill="currentColor" d="M12 2c1 3.2-.6 5-2 6.6C8.6 10.2 7 12 7 14.6A5 5 0 0 0 12 22a5.6 5.6 0 0 0 5.8-5.6c0-3.1-1.7-4.7-2.6-6.4-.4 1.4-1.1 2.3-2 2.8.4-3.6-.4-7.3-1.2-10.8z" />
   </svg>
 );
+export const Sliders = () => (<svg width="20" height="20" viewBox="0 0 24 24" {...s}><path d="M4 8h9M19 8h1M4 16h1M11 16h9" /><circle cx="16" cy="8" r="2.6" /><circle cx="8" cy="16" r="2.6" /></svg>);

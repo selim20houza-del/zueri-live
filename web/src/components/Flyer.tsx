@@ -1,8 +1,9 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Flyer kommen von fremden Seiten (Veranstalter, Clubs) und werden direkt von dort geladen */
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Back, Stripes } from "./Icons";
+import { CAT_EMOJI } from "@/lib/i18n";
+import type { Category } from "@/lib/types";
+import BackButton from "./BackButton";
 import { useApp } from "./Providers";
 
 /** Hostname für die Quellenangabe, z. B. «exil.club» */
@@ -28,20 +29,20 @@ function useImgOk() {
   return { ref, ok, fail: () => setOk(false) };
 }
 
-/** Kleines Flyer-Bild in der Event-Liste. Ohne Bild oder wenn es nicht lädt: nichts. */
-export function FlyerThumb({ src }: { src?: string | null }) {
+/** Flyer als Bild einer Karte. Ohne Flyer oder wenn er nicht lädt: Fläche in der Kategorie-Farbe mit Symbol. */
+export function Poster({ src, cat, eager }: { src?: string | null; cat: Category; eager?: boolean }) {
   const { ref, ok, fail } = useImgOk();
-  if (!src || !ok) return null;
+  if (!src || !ok) return <span className="noPic" aria-hidden="true">{CAT_EMOJI[cat]}</span>;
   return (
-    <img ref={ref} className="fthumb" src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={fail} />
+    <img ref={ref} className="pic" src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" onError={fail} />
   );
 }
 
 /**
  * Kopf der Event-Seite. Mit Flyer: Flyer gross auf unscharfem Hintergrund, Tippen öffnet ihn ganz.
- * Ohne Flyer (oder wenn er nicht lädt): die bisherigen Streifen in der Kategorie-Farbe.
+ * Ohne Flyer (oder wenn er nicht lädt): eine ruhige Fläche in der Kategorie-Farbe mit Symbol.
  */
-export function FlyerHead({ src, source, title, children }: { src?: string | null; source?: string | null; title: string; children: React.ReactNode }) {
+export function FlyerHead({ src, source, title, cat, share, children }: { cat: Category; share: React.ReactNode; src?: string | null; source?: string | null; title: string; children: React.ReactNode }) {
   const { t } = useApp();
   const { ref, ok, fail } = useImgOk();
   const show = !!src && ok;
@@ -56,9 +57,10 @@ export function FlyerHead({ src, source, title, children }: { src?: string | nul
           </a>
         </>
       ) : (
-        <Stripes />
+        <span className="noPic" aria-hidden="true">{CAT_EMOJI[cat]}</span>
       )}
-      <Link href="/" className="backbtn" aria-label={t.back}><Back /></Link>
+      <BackButton label={t.back} />
+      {share}
       <div className="frow">
         {children}
         {show && src2 && (

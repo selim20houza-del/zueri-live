@@ -28,15 +28,15 @@ export default function Header() {
         <span className="logo"><Logo /></span>
         <h1>Place to be<span>{t.tagline}</span></h1>
       </Link>
-      <div className="lang" role="group" aria-label="Sprache / Language">
-        <button aria-pressed={lang === "de"} onClick={() => setLang("de")}>DE</button>
-        <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
-      </div>
-      <button className="iconbtn" aria-label="Menü" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className="iconbtn" aria-label={lang === "de" ? "Menü" : "Menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
         <Menu />
       </button>
       {open && (
         <nav className="menu" onClick={() => setOpen(false)}>
+          {/* Auf breiten Bildschirmen gibt es die Leiste unten nicht */}
+          <Link className="wideOnly" href="/entdecken">{t.discover}</Link>
+          <Link className="wideOnly" href="/entdecken?tag=fav">{t.fav}</Link>
+          <Link href="/kalender">{t.calendar}</Link>
           <Link href="/profil">{lang === "de" ? "Profil" : "Profile"}</Link>
           <Link href="/submit">{t.submit}</Link>
           {hasSupabase && !userId && <Link href="/login">{t.login}</Link>}
@@ -49,6 +49,7 @@ export default function Header() {
             </button>
           )}
           {userId && <button onClick={logout}>{t.logout}</button>}
+          <button onClick={() => setLang(lang === "de" ? "en" : "de")} lang={lang === "de" ? "en" : "de"}>{lang === "de" ? "English" : "Deutsch"}</button>
         </nav>
       )}
     </header>

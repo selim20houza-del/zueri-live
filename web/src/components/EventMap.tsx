@@ -83,8 +83,7 @@ export default function EventMap({ events, selectedId, onSelect, mini }: Props) 
         container: box.current,
         style,
         bounds: mini ? undefined : ZURICH_BOUNDS,
-        // Unten Platz für die Legende lassen, damit die ganze Stadtgrenze zu sehen ist
-        fitBoundsOptions: { padding: { top: 14, left: 14, right: 14, bottom: 64 } },
+        fitBoundsOptions: { padding: { top: 14, left: 14, right: 14, bottom: 24 } },
         center: mini && events[0] ? [events[0].venue.lng, events[0].venue.lat] : undefined,
         zoom: mini ? 14.5 : undefined,
         interactive: !mini,
