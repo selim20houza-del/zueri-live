@@ -45,6 +45,8 @@ So wurde geprüft: Code von Hand nach unseren Regeln in `.claude/claude-security
 
 **Migration 0028 ist erst nach Freigabe durch Selim live.** Die App läuft auch ohne sie.
 
+Live-App von aussen (www.placetobezh.ch, nur einzelne normale Seitenaufrufe): Admin-Seiten zeigen ohne Login nur «Nur für Admins», Cron-Routen antworten mit 401, keine geheimen Schlüssel in den JavaScript-Dateien der Startseite, HTTPS erzwungen.
+
 Ohne Befund: keine Schlüssel in der Git-Historie, `npm audit` 0 Lücken, Row Level Security auf allen Tabellen, Instagram-Schlüssel nur für den Server lesbar (Vault), Admin-Aktionen und Cron-Routen geschützt, Weiterleitungen nach dem Login nur auf eigene Seiten.
 
 Offen:
