@@ -696,3 +696,4 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .skT { height: 34px; width: 60%; border-radius: 12px; }
 @keyframes skIn { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .skB { animation: none; } }
+.authHelp { display: grid; gap: 8px; font-size: 14px; color: var(--mut); }
