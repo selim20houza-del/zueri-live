@@ -59,11 +59,11 @@ Zweiter Strix-Lauf am 26. Dezember (nur gegen eine Kopie des Codes, Stand c4f612
 | --- | --- | --- | --- |
 | 19 | Die Limits für Einreichungen, Flyer und Push-Geräte galten für alle zusammen. Eine Person ohne Login konnte sie aufbrauchen und die Funktion für alle sperren. Erfundene Push-Geräte blieben gespeichert. Gefunden von Strix. | mittel | Limits pro Person nach IP-Adresse (nur als Hash, höchstens 2 Tage): 10 Einreichungen, 5 Flyer, 50 neue Push-Geräte pro Tag (Migration 0028, `lib/visitor-limit.ts`). Geräte, die an 5 Tagen nacheinander scheitern, werden gelöscht (`push_result`). |
 
-Restrisiko bei 19: Wer viele IP-Adressen hat, kann die Notbremsen für alle weiterhin erreichen (30 Flyer pro Tag, 2000 neue Push-Geräte pro Stunde). Das Einreich-Formular hat keine solche Notbremse für alle. Nach dem Live-Schalten prüfen: Kommt `cf-connecting-ip` in der Datenbank an (`private.rate_hits` bekommt nach einer Push-Anmeldung eine Zeile «push»)? Sonst gelten dort nur die Notbremsen.
+Restrisiko bei 19: Wer viele IP-Adressen hat, kann die Notbremsen für alle weiterhin erreichen (30 Flyer pro Tag, 2000 neue Push-Geräte pro Stunde). Das Einreich-Formular hat keine solche Notbremse für alle. Noch offen: Kommt `cf-connecting-ip` in der Datenbank an (`private.rate_hits` bekommt nach einer Push-Anmeldung eine Zeile «push»)? Sonst gelten dort nur die Notbremsen.
 
 Bewusst so gelassen: Gäste-Fotos sind vor der Freigabe über ihren zufälligen Direktlink abrufbar, freigegebene Veranstalter können Flyer ohne neue Prüfung tauschen, und ein freigegebener Instagram-Post bleibt nach einer Änderung durch einen Admin freigegeben. Nutzer-IDs bei Kommentaren und Gäste-Fotos sind öffentlich lesbar (zufällige Kennungen).
 
-**Migration 0028 ist erst nach Freigabe durch Selim live.** Die App läuft auch ohne sie, die Limits pro Person gelten aber erst mit ihr.
+**PR 45 und Migration 0028 sind seit dem 26. Dezember live** (Freigabe durch Selim).
 
 Live-App von aussen (www.placetobezh.ch, nur einzelne normale Seitenaufrufe): Admin-Seiten zeigen ohne Login nur «Nur für Admins», Cron-Routen antworten mit 401, keine geheimen Schlüssel in den JavaScript-Dateien der Startseite, HTTPS erzwungen.
 
