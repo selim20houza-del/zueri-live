@@ -1,9 +1,14 @@
 "use server";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
+import { supabaseService } from "@/lib/supabase/service";
+import { takeVisitorLimit } from "@/lib/visitor-limit";
 import { CATEGORIES, GENRES, type Category } from "@/lib/types";
 import { cleanInstagram } from "@/lib/instagram-handle";
 
 export type SubmitState = { ok: boolean; error?: string } | null;
+
+/** Einreichungen ohne Login pro Person und Tag (gleiche Zahl wie in Migration 0028) */
+const PER_PERSON = 10;
 
 const str = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max);
 
@@ -42,6 +47,16 @@ export async function submitEvent(_prev: SubmitState, f: FormData): Promise<Subm
   if (row.ticket_url && !/^https?:\/\//.test(row.ticket_url)) return { ok: false, error: "url" };
   if (row.flyer_url && !/^https:\/\//.test(row.flyer_url)) return { ok: false, error: "flyer" };
 
+  // Ohne Login: Limit pro Person zählen und dann mit dem Server-Schlüssel speichern. Alles, was sonst die
+  // Policy «anyone can submit» sicherstellt, ist hier fest: offen, kein Event, kein Konto, kein Veranstalter-Profil.
+  const service = row.user_id ? null : supabaseService();
+  const limit = service ? await takeVisitorLimit(service, "submit", PER_PERSON) : "unknown";
+  if (limit === "many") return { ok: false, error: "many" };
+  if (service && limit === "ok") {
+    const { error } = await service.from("submissions").insert({ ...row, user_id: null, organizer_slug: null, status: "pending", event_id: null });
+    return error ? { ok: false, error: "db" } : { ok: true };
+  }
+
   let { error } = await sb.from("submissions").insert(row);
   // Migration 0023 noch nicht eingespielt (Spalten fehlen): ohne die neuen Angaben speichern
   if (error?.code === "PGRST204" && !row.organizer_slug) {
@@ -49,6 +64,6 @@ export async function submitEvent(_prev: SubmitState, f: FormData): Promise<Subm
     void _u; void _o;
     ({ error } = await sb.from("submissions").insert(old));
   }
-  if (error) return { ok: false, error: "db" };
+  if (error) return { ok: false, error: error.message.includes("too many") ? "many" : "db" };
   return { ok: true };
 }

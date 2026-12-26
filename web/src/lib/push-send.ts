@@ -23,6 +23,8 @@ export async function sendPushes<T extends PushDevice>(db: Db, devices: T[], pay
   const end = Date.now() + BUDGET_MS;
   const missed: string[] = [];
   const gone: string[] = [];
+  const ok: string[] = [];
+  const failed: string[] = [];
   let sent = 0;
   let next = 0;
   const worker = async () => {
@@ -39,14 +41,25 @@ export async function sendPushes<T extends PushDevice>(db: Db, devices: T[], pay
       try {
         await webpush.sendNotification({ endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } }, payload(d), { TTL: ttl, timeout: PUSH_TIMEOUT_MS });
         sent++;
+        ok.push(d.endpoint);
       } catch (e) {
         const status = (e as { statusCode?: number }).statusCode;
         // 404/410: Benachrichtigungen abbestellt oder App gelöscht
-        (status === 404 || status === 410 ? gone : missed).push(d.endpoint);
+        if (status === 404 || status === 410) gone.push(d.endpoint);
+        else {
+          missed.push(d.endpoint);
+          failed.push(d.endpoint);
+        }
       }
     }
   };
   await Promise.all(Array.from({ length: Math.min(PARALLEL, devices.length) }, worker));
   for (let i = 0; i < gone.length; i += 50) await db.from("push_subscriptions").delete().in("endpoint", gone.slice(i, i + 50));
+  // Fehler nur zählen, wenn der gleiche Push-Dienst sonst funktioniert hat (sonst liegt es an ihm oder an uns).
+  // Nach 5 Tagen mit Fehlern löscht push_result() das Gerät. Vor Migration 0028 passiert nichts.
+  const host = (e: string) => new URL(e).host;
+  const working = new Set(ok.map(host));
+  const bad = failed.filter((e) => working.has(host(e)));
+  if (ok.length) await db.rpc("push_result", { p_ok: ok, p_failed: bad });
   return { sent, gone: gone.length, missed };
 }

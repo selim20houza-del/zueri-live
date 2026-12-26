@@ -126,6 +126,7 @@ export default function DatenschutzPage() {
         <li>Fotos und Videos: bis du oder wir sie entfernen, abgelehnte werden sofort gelöscht</li>
         <li>Push-Abo: bis du Benachrichtigungen ausschaltest oder der Browser es ungültig macht</li>
         <li>Eingereichte Events mit Kontaktangaben: höchstens 12 Monate nach dem Event</li>
+        <li>Schutz vor Missbrauch (Einreichen, Flyer, Push): unkenntlich gemachte IP-Adresse (Hash), höchstens 2 Tage</li>
         <li>Server-Logs: wenige Tage bis Wochen, je nach Anbieter</li>
       </ul>
 

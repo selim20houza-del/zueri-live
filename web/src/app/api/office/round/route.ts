@@ -22,6 +22,8 @@ export async function GET(request: NextRequest) {
   try {
     const flyers = await cleanupFlyers(sb).catch(() => ({ removed: -1 }));
     const media = await cleanupMedia(sb).catch(() => ({ removed: -1 }));
+    // Zähler der Tageslimits (gehashte IP-Adressen) nach einem Tag löschen
+    await sb.rpc("rate_purge");
     const rounds = await runOffice(sb, "cron");
     return NextResponse.json({ rounds: rounds.map((r) => ({ member: r.member, status: r.status })), flyersRemoved: flyers.removed, mediaRemoved: media.removed });
   } catch (e) {

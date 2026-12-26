@@ -31,14 +31,14 @@ Ohne Befund: Cron-Routen (CRON_SECRET), Admin-Aktionen (isAdmin), Gäste-Uploads
 
 Geprüft wurde alles, was seit dem 21. Dezember dazukam: Konten und Folgen (PR 35), Konto-Popup (PR 39), Künstler-Konten (PR 32), Kalender und Wochen-Tipp (PR 24), automatisches Posten auf Instagram (PR 36–38), PR 40–43.
 
-So wurde geprüft: Code von Hand nach unseren Regeln in `.claude/claude-security-guidance.md`, TruffleHog v3.100.2 über die ganze Git-Historie, `npm audit`, Supabase Security Advisor und die Rechte in der Live-Datenbank (nur gelesen). Der Cloudflare-Skill lief diesmal **nicht**, Strix nur kurz (siehe unten). Das Plugin «security-guidance» lädt in Cloud-Sitzungen nicht, seine Projektregeln wurden von Hand angewendet.
+So wurde geprüft: Code von Hand nach unseren Regeln in `.claude/claude-security-guidance.md`, TruffleHog v3.100.2 über die ganze Git-Historie, `npm audit`, Supabase Security Advisor und die Rechte in der Live-Datenbank (nur gelesen). Der Cloudflare-Skill lief diesmal **nicht**, Strix am 26. Dezember (siehe unten). Das Plugin «security-guidance» lädt in Cloud-Sitzungen nicht, seine Projektregeln wurden von Hand angewendet.
 
 | # | Fund | Stärke | Behoben mit |
 | --- | --- | --- | --- |
 | 7 | Entfernte Freunde konnten sich mit dem alten Einladungs-Link selbst wieder als Freund eintragen und so Zusagen sehen. | mittel | Nach dem Entfernen oder Entfolgen eines Freundes gilt der alte Link nicht mehr, die App erstellt einen neuen (`lib/social.ts`, `lib/follow.ts`). |
 | 8 | Instagram-Name war auf `/u/<name>` für alle sichtbar, obwohl Profil und Datenschutzerklärung «nur Freunde» sagen. | mittel | Nur noch Freunde und man selbst sehen ihn dort (`lib/follow.ts`). Bei Kommentaren und Gäste-Fotos bleibt er wie beschrieben öffentlich. |
 | 9 | Fremde Seiten konnten die App (auch den Admin-Bereich) unsichtbar einbetten und Klicks abfangen. | mittel | Sicherheits-Header in `next.config.ts`. |
-| 10 | Einreichungen und Push-Anmeldungen ohne Mengenlimit, Vorlieben und Folgen-Liste ohne Grössenlimit. | mittel | Migration `0028_security_limits.sql`: pro Tag 100 Einreichungen ohne Login (alle zusammen) und 20 pro Konto, 300 neue Push-Geräte pro Stunde, 300 Folgen pro Konto. |
+| 10 | Einreichungen und Push-Anmeldungen ohne Mengenlimit, Vorlieben und Folgen-Liste ohne Grössenlimit. | mittel | Migration `0028_security_limits.sql`: pro Tag 10 Einreichungen pro Person ohne Login und 20 pro Konto, 50 neue Push-Geräte pro Person, 300 Folgen pro Konto (siehe Fund 19). |
 | 11 | Gäste-Uploads: Der Server prüfte nicht, ob die Datei wirklich da und ein Foto oder Video ist. Abgebrochene Uploads blieben liegen. | niedrig | Prüfung in `finishUpload` (`lib/media.ts`), tägliches Aufräumen (`lib/media-cleanup.ts`). |
 | 12 | Wochen-Tipp-Versand ohne die Adress-Prüfung und das Zeitlimit aus Fund 5. | niedrig | Gleich wie bei den anderen Push-Routen. |
 | 13 | Freigegebene Veranstalter konnten als «Instagram» einen beliebigen Link speichern; Kommentare gingen auch bei nicht veröffentlichten Events. | niedrig | `veranstalter/actions.ts` und Migration 0028. |
@@ -53,9 +53,17 @@ Zweite Durchsicht am 26. Dezember (Strix brach nach rund 4 Minuten und 1.63 USD 
 | 17 | Bei einem Datenbankfehler konnte `leaveCrew` eine Crew löschen, auch ohne Mitgliedschaft. | niedrig | Mitgliedschaft und Fehler werden geprüft. |
 | 18 | Kommentare unter dem Namen «Place to be …» möglich, Line-ups nicht veröffentlichter Events lesbar. | niedrig | Migration 0028. |
 
-Bewusst so gelassen: Tageslimits ohne Login gelten für alle zusammen (eine Person kann sie aufbrauchen), Gäste-Fotos sind vor der Freigabe über ihren zufälligen Direktlink abrufbar, freigegebene Veranstalter können Flyer ohne neue Prüfung tauschen, und ein freigegebener Instagram-Post bleibt nach einer Änderung durch einen Admin freigegeben. Nutzer-IDs bei Kommentaren und Gäste-Fotos sind öffentlich lesbar (zufällige Kennungen).
+Zweiter Strix-Lauf am 26. Dezember (nur gegen eine Kopie des Codes, Stand c4f612c, 2.05 USD): Er las API-Routen, Server-Aktionen und alle Migrationen und meldete einen Fund. Vor dem Schlussbericht brach er mit einem Fehler der Schnittstelle ab. Strix hat deshalb **keinen Bereich ausdrücklich als sauber bestätigt**, Login-Seiten, Oberfläche, Büro-Runden und die Instagram-Schnittstelle nur teilweise gelesen und keine laufende App angegriffen.
 
-**Migration 0028 ist erst nach Freigabe durch Selim live.** Die App läuft auch ohne sie.
+| # | Fund | Stärke | Behoben mit |
+| --- | --- | --- | --- |
+| 19 | Die Limits für Einreichungen, Flyer und Push-Geräte galten für alle zusammen. Eine Person ohne Login konnte sie aufbrauchen und die Funktion für alle sperren. Erfundene Push-Geräte blieben gespeichert. Gefunden von Strix. | mittel | Limits pro Person nach IP-Adresse (nur als Hash, höchstens 2 Tage): 10 Einreichungen, 5 Flyer, 50 neue Push-Geräte pro Tag (Migration 0028, `lib/visitor-limit.ts`). Geräte, die an 5 Tagen nacheinander scheitern, werden gelöscht (`push_result`). |
+
+Restrisiko bei 19: Wer viele IP-Adressen hat, kann die Notbremsen für alle weiterhin erreichen (30 Flyer pro Tag, 2000 neue Push-Geräte pro Stunde). Das Einreich-Formular hat keine solche Notbremse für alle. Nach dem Live-Schalten prüfen: Kommt `cf-connecting-ip` in der Datenbank an (`private.rate_hits` bekommt nach einer Push-Anmeldung eine Zeile «push»)? Sonst gelten dort nur die Notbremsen.
+
+Bewusst so gelassen: Gäste-Fotos sind vor der Freigabe über ihren zufälligen Direktlink abrufbar, freigegebene Veranstalter können Flyer ohne neue Prüfung tauschen, und ein freigegebener Instagram-Post bleibt nach einer Änderung durch einen Admin freigegeben. Nutzer-IDs bei Kommentaren und Gäste-Fotos sind öffentlich lesbar (zufällige Kennungen).
+
+**Migration 0028 ist erst nach Freigabe durch Selim live.** Die App läuft auch ohne sie, die Limits pro Person gelten aber erst mit ihr.
 
 Live-App von aussen (www.placetobezh.ch, nur einzelne normale Seitenaufrufe): Admin-Seiten zeigen ohne Login nur «Nur für Admins», Cron-Routen antworten mit 401, keine geheimen Schlüssel in den JavaScript-Dateien der Startseite, HTTPS erzwungen.
 
