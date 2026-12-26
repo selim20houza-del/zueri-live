@@ -1,9 +1,10 @@
 import Explorer, { type Day, type Initial } from "@/components/Explorer";
 import { getEvents, toCard } from "@/lib/data";
+import { shareMeta } from "@/lib/site";
 import { hasSupabase } from "@/lib/supabase/env";
 import { CATEGORIES, GENRES, type Category } from "@/lib/types";
 
-export const metadata = { title: "Entdecken · Place to be" };
+export const metadata = shareMeta({ title: "Entdecken · Place to be", description: "Alle Events in Zürich als Liste und auf der Karte: nach Tag, Kategorie und Musikrichtung filtern.", path: "/entdecken" });
 
 const DAYS: Day[] = ["live", "fy", "all", "night", "0", "1", "we", "fav"];
 

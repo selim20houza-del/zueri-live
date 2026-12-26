@@ -1,9 +1,10 @@
 import Header from "@/components/Header";
 import CalendarView from "@/components/CalendarView";
 import { getEventsAhead, toCard } from "@/lib/data";
+import { shareMeta } from "@/lib/site";
 import { hasSupabase } from "@/lib/supabase/env";
 
-export const metadata = { title: "Kalender · Place to be" };
+export const metadata = shareMeta({ title: "Kalender · Place to be", description: "Was läuft wann in Zürich? Events der nächsten drei Monate im Kalender.", path: "/kalender" });
 
 // Monats-Kalender: pro Tag sehen, wie viele Events es gibt, und Wochen im Voraus planen.
 // /kalender?tag=2026-12-31 öffnet direkt diesen Tag.

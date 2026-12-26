@@ -609,8 +609,9 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .evPic .pic, .evPic .noPic { position: absolute; inset: 0; }
 .evPic .rank { position: absolute; top: 8px; left: 8px; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 99px; background: var(--hot); color: var(--on); font-size: 15px; line-height: 28px; text-align: center; }
 .evBody { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; justify-content: center; }
-.evTop { display: flex; align-items: center; gap: 10px; padding-right: 36px; }
+.evTop { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding-right: 36px; }
 .evTop .time { font-size: 15px; line-height: 1.3; }
+.evTop .tag { white-space: nowrap; }
 .ev .t { font-weight: 700; font-size: 17px; line-height: 1.22; letter-spacing: -.01em; max-width: 100%; padding-right: 22px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .ev .meta, .ev .who { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 1.4; }
 .ev .soc { font-size: 13px; line-height: 1.4; font-weight: 600; color: var(--zh); }
@@ -739,3 +740,37 @@ body:has(.evBar) .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0px));
 .cm .av { color: var(--ink); }
 .stars > * { color: #7d7c95; }
 .stars [data-on="1"] { color: var(--zh); }
+
+/* Fehlerseiten: nicht gefunden, etwas schiefgelaufen */
+.oops { display: grid; justify-items: center; gap: 12px; text-align: center; padding-top: 12vh; }
+.oops > span { font-size: 72px; line-height: 1; }
+.oops h2 { margin: 8px 0 0; }
+.oops p { margin: 0 0 12px; color: var(--mut); max-width: 34ch; }
+.oops .act { width: 100%; max-width: 340px; }
+
+/* Aufklapp-Knöpfe: gleiches Aussehen wie Knöpfe, ohne Pfeil */
+summary { cursor: pointer; }
+summary.act { list-style: none; }
+summary.act::-webkit-details-marker { display: none; }
+details[open] > summary.act { margin-bottom: 14px; }
+.act.full { width: 100%; }
+.empty .act { margin: 14px auto 0; min-width: 160px; width: fit-content; }
+.banner.over { background: var(--card2); color: var(--ink); border: 1px solid var(--glass-line); }
+
+/* Admin */
+.adTiles { margin-bottom: 14px; }
+.adJump { margin: 0 calc(-1 * var(--pad)) 14px; }
+.adJump .chip { text-decoration: none; height: 40px; }
+.dbody [id] { scroll-margin-top: 12px; }
+.pev select, .pev input:not([type="hidden"]) { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--glass-line); background: var(--card); color: var(--ink); width: 100%; }
+.pev .two { display: grid; gap: 8px; }
+.pev .linkbtn, .pfRow .linkbtn { min-height: 44px; display: inline-flex; align-items: center; }
+.pev summary.linkbtn { gap: 6px; }
+.sure { color: var(--hot) !important; }
+.act.sure { border-color: var(--hot) !important; }
+
+/* Konto löschen */
+.delAcc { display: flex; align-items: center; min-height: 44px; margin: 6px auto 0; color: var(--mut); font-weight: 500; }
+.delGo { color: var(--hot); }
+.delGo:disabled { opacity: .45; }
+.legalDe { margin-top: 24px; }
