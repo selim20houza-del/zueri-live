@@ -263,15 +263,15 @@ export async function joinCrew(code: string, myName?: string): Promise<{ id?: st
 
 export async function leaveCrew(crewId: string): Promise<{ ok: boolean }> {
   const c = await ctx();
-  if (!c || !isUuid(crewId)) return { ok: false };
+  if (!c || !isUuid(crewId) || !(await isMember(c.db, crewId, c.uid))) return { ok: false };
   await c.db.from("crew_members").delete().eq("crew_id", crewId).eq("user_id", c.uid);
   // Eigene Stimmen in dieser Crew entfernen
   const { data: plans } = await c.db.from("crew_plans").select("id").eq("crew_id", crewId);
   const ids = (plans ?? []).map((p: { id: string }) => p.id);
   if (ids.length) await c.db.from("crew_votes").delete().eq("user_id", c.uid).in("plan_id", ids);
   // Letzte Person weg: Crew löschen
-  const { count } = await c.db.from("crew_members").select("user_id", { count: "exact", head: true }).eq("crew_id", crewId);
-  if (!count) await c.db.from("crews").delete().eq("id", crewId);
+  const { count, error } = await c.db.from("crew_members").select("user_id", { count: "exact", head: true }).eq("crew_id", crewId);
+  if (!error && count === 0) await c.db.from("crews").delete().eq("id", crewId);
   revalidatePath("/crews");
   return { ok: true };
 }

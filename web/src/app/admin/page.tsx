@@ -4,6 +4,7 @@ import { CAT_COLOR, dict } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
 import { dateShort, timeOf } from "@/lib/time";
+import { slugify } from "@/lib/slug";
 import type { Category } from "@/lib/types";
 import FlyerField from "@/components/FlyerField";
 import SetPassword from "./SetPassword";
@@ -11,7 +12,8 @@ import { pendingMedia, reviewMedia } from "@/lib/media";
 import { approveOrganizerAccount, approveSubmission, rejectOrganizerAccount, rejectSubmission, revokeOrganizerAccount, setCrowdActual, setFlyer, setPull, unpublishEvent } from "./actions";
 
 // Admin-Bereich: eingereichte Events prüfen und freischalten (nur auf Deutsch).
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ vergeben?: string | string[] }> }) {
+  const { vergeben } = await searchParams;
   const lang = await getLang();
   const t = dict(lang);
   const sb = await supabaseServer();
@@ -56,6 +58,9 @@ export default async function AdminPage() {
       <Header />
       <div className="page dbody">
         <h2>Admin</h2>
+        {typeof vergeben === "string" && (
+          <div className="note err" role="alert">Nicht freigegeben: Das Profil «{vergeben.slice(0, 80)}» gibt es schon. Gehört die Person wirklich dazu, wähle es in der Liste aus. Sonst gib einen anderen Namen ein.</div>
+        )}
         <Link href="/admin/buero" className="act pri" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>Büro: dein KI-Team</Link>
         <Link href="/admin/marketing" className="act" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>📅 Marketing-Plan</Link>
         <Link href="/admin/nutzer" className="act" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>👥 Nutzer und E-Mails</Link>
@@ -70,6 +75,9 @@ export default async function AdminPage() {
               <b style={{ fontSize: 18 }}>{s.title}</b>
               <div className="meta">{s.date}, {s.start_time}–{s.end_time} · {s.venue_name}, {s.venue_address}</div>
               <div className="meta">{s.organizer_name}{s.organizer_slug ? " ✓ Veranstalter-Konto" : ""} · {s.contact_name} ({s.contact_email}) · {s.price || "–"}</div>
+              {!s.organizer_slug && orgName.has(slugify(s.organizer_name)) && (
+                <div className="note err">«{orgName.get(slugify(s.organizer_name))}» gibt es schon, diese Einreichung kommt aber nicht von dessen Konto. Vor dem Freischalten kurz beim Veranstalter nachfragen.</div>
+              )}
               {s.description && <p style={{ margin: 0 }}>{s.description}</p>}
               {s.lineup && <pre style={{ margin: 0, whiteSpace: "pre-wrap", font: "inherit" }}>{s.lineup}</pre>}
               {s.ticket_url && <a href={s.ticket_url} target="_blank" rel="noopener">{s.ticket_url}</a>}

@@ -4,7 +4,8 @@
 -- 2. Push-Anmeldungen: höchstens 300 neue Geräte pro Stunde.
 -- 3. Profil-Vorlieben und Folgen-Liste: Grösse, Format und Anzahl begrenzt.
 -- 4. Veranstalter-Profil: Instagram nur als gültiger Name (wie bei DJs), nicht als beliebiger Link.
--- 5. Kommentare nur bei veröffentlichten Events.
+-- 5. Kommentare nur bei veröffentlichten Events und nicht unter dem Namen der App.
+-- 6. Line-ups nur bei veröffentlichten Events lesbar.
 
 -- 1. Einreichungen ------------------------------------------------------------------------
 create or replace function private.submission_limit() returns trigger
@@ -84,3 +85,23 @@ create policy "write own comments" on event_comments for insert to authenticated
     user_id = (select auth.uid())
     and exists (select 1 from events e where e.id = event_id and e.status = 'published')
   );
+
+-- Wie 0017, dazu: Wer kein Admin ist, kann nicht als «Place to be …» schreiben
+create or replace function private.comment_profile() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare p record;
+begin
+  select name, instagram, is_admin into p from profiles where id = new.user_id;
+  new.name := coalesce(nullif(btrim(p.name), ''), new.name);
+  if new.name ~* 'place[^a-z0-9]*to[^a-z0-9]*be' and not coalesce(p.is_admin, false) then
+    new.name := 'Gast';
+  end if;
+  new.instagram := p.instagram;
+  return new;
+end $$;
+revoke all on function private.comment_profile() from public, anon, authenticated;
+
+-- 6. Line-ups ------------------------------------------------------------------------------
+drop policy if exists "read lineups" on event_artists;
+create policy "read lineups" on event_artists for select
+  using (exists (select 1 from events e where e.id = event_id and e.status = 'published'));

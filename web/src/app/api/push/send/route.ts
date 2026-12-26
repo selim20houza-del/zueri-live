@@ -3,7 +3,7 @@ import webpush from "web-push";
 import { supabaseService } from "@/lib/supabase/service";
 import { pushMessage, type PushHit } from "@/lib/push-message";
 import type { Lang } from "@/lib/types";
-import { PUSH_TIMEOUT_MS, isPushEndpoint } from "@/lib/push-endpoint";
+import { sendPushes } from "@/lib/push-send";
 
 /**
  * Schickt einmal am Tag die Benachrichtigungen «Neues Event von jemandem, dem du folgst».
@@ -33,29 +33,15 @@ export async function GET(request: NextRequest) {
   }
   webpush.setVapidDetails(process.env.VAPID_SUBJECT || "https://place-to-be-bay.vercel.app", vapidPublic, vapidPrivate);
 
+  const start = Date.now();
   const { data, error } = await sb.rpc("push_batch");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  let sent = 0;
-  let gone = 0;
-  let failed = 0;
-  for (const r of (data ?? []) as Row[]) {
-    if (!isPushEndpoint(r.endpoint)) {
-      failed++;
-      continue;
-    }
-    const payload = JSON.stringify(pushMessage(r.lang, r.total, r.events));
-    try {
-      await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload, { TTL: 12 * 3600, timeout: PUSH_TIMEOUT_MS });
-      sent++;
-    } catch (e) {
-      const status = (e as { statusCode?: number }).statusCode;
-      // Gerät hat Benachrichtigungen abbestellt oder die App gelöscht: Eintrag entfernen
-      if (status === 404 || status === 410) {
-        await sb.from("push_subscriptions").delete().eq("endpoint", r.endpoint);
-        gone++;
-      } else failed++;
-    }
+  const { sent, gone, missed } = await sendPushes(sb, (data ?? []) as Row[], (r) => JSON.stringify(pushMessage(r.lang, r.total, r.events)), 12 * 3600);
+  // push_batch() hat alle Geräte schon als benachrichtigt markiert. Wer nichts bekommen hat, ist morgen nochmals dran.
+  const yesterday = new Date(start - 86400000).toISOString();
+  for (let i = 0; i < missed.length; i += 50) {
+    await sb.from("push_subscriptions").update({ checked_at: yesterday }).in("endpoint", missed.slice(i, i + 50));
   }
-  return NextResponse.json({ sent, gone, failed });
+  return NextResponse.json({ sent, gone, failed: missed.length });
 }

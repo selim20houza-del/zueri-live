@@ -3,7 +3,7 @@ import webpush from "web-push";
 import { supabaseService } from "@/lib/supabase/service";
 import { remindMessage, type PushHit } from "@/lib/push-message";
 import type { Lang } from "@/lib/types";
-import { PUSH_TIMEOUT_MS, isPushEndpoint } from "@/lib/push-endpoint";
+import { sendPushes } from "@/lib/push-send";
 
 /**
  * Erinnerung am Morgen des Event-Tags: «Heute steht an …» für Events, die man gemerkt hat
@@ -31,25 +31,6 @@ export async function GET(request: NextRequest) {
   const { data, error } = await sb.rpc("push_today");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  let sent = 0;
-  let gone = 0;
-  let failed = 0;
-  for (const r of (data ?? []) as Row[]) {
-    if (!isPushEndpoint(r.endpoint)) {
-      failed++;
-      continue;
-    }
-    const payload = JSON.stringify(remindMessage(r.lang, r.total, r.events));
-    try {
-      await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload, { TTL: 6 * 3600, timeout: PUSH_TIMEOUT_MS });
-      sent++;
-    } catch (e) {
-      const status = (e as { statusCode?: number }).statusCode;
-      if (status === 404 || status === 410) {
-        await sb.from("push_subscriptions").delete().eq("endpoint", r.endpoint);
-        gone++;
-      } else failed++;
-    }
-  }
-  return NextResponse.json({ sent, gone, failed });
+  const { sent, gone, missed } = await sendPushes(sb, (data ?? []) as Row[], (r) => JSON.stringify(remindMessage(r.lang, r.total, r.events)), 6 * 3600);
+  return NextResponse.json({ sent, gone, failed: missed.length });
 }

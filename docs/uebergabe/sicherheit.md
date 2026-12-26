@@ -31,7 +31,7 @@ Ohne Befund: Cron-Routen (CRON_SECRET), Admin-Aktionen (isAdmin), Gäste-Uploads
 
 Geprüft wurde alles, was seit dem 21. Dezember dazukam: Konten und Folgen (PR 35), Konto-Popup (PR 39), Künstler-Konten (PR 32), Kalender und Wochen-Tipp (PR 24), automatisches Posten auf Instagram (PR 36–38), PR 40–43.
 
-So wurde geprüft: Code von Hand nach unseren Regeln in `.claude/claude-security-guidance.md`, TruffleHog v3.100.2 über die ganze Git-Historie, `npm audit`, Supabase Security Advisor und die Rechte in der Live-Datenbank (nur gelesen). Strix und der Cloudflare-Skill liefen diesmal **nicht**. Das Plugin «security-guidance» lädt in Cloud-Sitzungen nicht, seine Projektregeln wurden von Hand angewendet.
+So wurde geprüft: Code von Hand nach unseren Regeln in `.claude/claude-security-guidance.md`, TruffleHog v3.100.2 über die ganze Git-Historie, `npm audit`, Supabase Security Advisor und die Rechte in der Live-Datenbank (nur gelesen). Der Cloudflare-Skill lief diesmal **nicht**, Strix nur kurz (siehe unten). Das Plugin «security-guidance» lädt in Cloud-Sitzungen nicht, seine Projektregeln wurden von Hand angewendet.
 
 | # | Fund | Stärke | Behoben mit |
 | --- | --- | --- | --- |
@@ -42,6 +42,18 @@ So wurde geprüft: Code von Hand nach unseren Regeln in `.claude/claude-security
 | 11 | Gäste-Uploads: Der Server prüfte nicht, ob die Datei wirklich da und ein Foto oder Video ist. Abgebrochene Uploads blieben liegen. | niedrig | Prüfung in `finishUpload` (`lib/media.ts`), tägliches Aufräumen (`lib/media-cleanup.ts`). |
 | 12 | Wochen-Tipp-Versand ohne die Adress-Prüfung und das Zeitlimit aus Fund 5. | niedrig | Gleich wie bei den anderen Push-Routen. |
 | 13 | Freigegebene Veranstalter konnten als «Instagram» einen beliebigen Link speichern; Kommentare gingen auch bei nicht veröffentlichten Events. | niedrig | `veranstalter/actions.ts` und Migration 0028. |
+
+Zweite Durchsicht am 26. Dezember (Strix brach nach rund 4 Minuten und 1.63 USD ab, weil das API-Guthaben leer war, ohne Funde und ohne einen geprüften Bereich; danach Code nochmals gelesen):
+
+| # | Fund | Stärke | Behoben mit |
+| --- | --- | --- | --- |
+| 14 | Viele erfundene oder langsame Geräte konnten den Push-Versand blockieren. Wer leer ausging, galt trotzdem als benachrichtigt. | mittel | `lib/push-send.ts`: 25 Geräte gleichzeitig, Zeitbudget, ungültige Geräte löschen, Verpasste am nächsten Tag nochmals (nur «Neue Events»). |
+| 15 | Freigabe eines Kontos als «neu» verknüpfte still mit einem bestehenden Profil, wenn das Kürzel gleich war. | mittel | Freigabe wird abgebrochen und der Admin-Bereich zeigt einen Hinweis. |
+| 16 | Einreichung unter dem Namen eines bestehenden Clubs war im Admin-Bereich nicht erkennbar. | niedrig | Warnung bei der Einreichung. |
+| 17 | Bei einem Datenbankfehler konnte `leaveCrew` eine Crew löschen, auch ohne Mitgliedschaft. | niedrig | Mitgliedschaft und Fehler werden geprüft. |
+| 18 | Kommentare unter dem Namen «Place to be …» möglich, Line-ups nicht veröffentlichter Events lesbar. | niedrig | Migration 0028. |
+
+Bewusst so gelassen: Tageslimits ohne Login gelten für alle zusammen (eine Person kann sie aufbrauchen), Gäste-Fotos sind vor der Freigabe über ihren zufälligen Direktlink abrufbar, freigegebene Veranstalter können Flyer ohne neue Prüfung tauschen, und ein freigegebener Instagram-Post bleibt nach einer Änderung durch einen Admin freigegeben. Nutzer-IDs bei Kommentaren und Gäste-Fotos sind öffentlich lesbar (zufällige Kennungen).
 
 **Migration 0028 ist erst nach Freigabe durch Selim live.** Die App läuft auch ohne sie.
 
