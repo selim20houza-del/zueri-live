@@ -9,6 +9,7 @@ import { HotBlock } from "@/components/Hot";
 import { Comments, Rating } from "@/components/Feedback";
 import { GuestMedia } from "@/components/GuestMedia";
 import { FlyerHead } from "@/components/Flyer";
+import Lineup from "@/components/Lineup";
 import { googleCalUrl } from "@/lib/calendar";
 import { Bus, Chev, Clock, Pin, Route, Ticket } from "@/components/Icons";
 import { getEvent } from "@/lib/data";
@@ -78,11 +79,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
 
         {(e.lineup.length > 0 || e.details.length > 0) && <div className="sec">{label}</div>}
         <div className="lineup">
-          {e.lineup.map((l) => (
-            <Link key={l.artist.slug} className="pp" href={`/artists/${l.artist.slug}`}>
-              <span>{l.artist.name}<small>{tl(l.role, lang)}</small></span><Chev />
-            </Link>
-          ))}
+          <Lineup lineup={e.lineup} />
           {e.details.map((d, i) => (
             <span key={i} className="pp"><span><small>{tl(d.label, lang)}</small>{tl(d.value, lang)}</span></span>
           ))}

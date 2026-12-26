@@ -82,7 +82,7 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
             <div className="posters">
               {top(hero.list, 6).map((e, i) => (
                 <Link key={e.id} href={`/events/${e.id}`} className="poster" style={{ "--c": CAT_COLOR[e.category] } as React.CSSProperties}>
-                  <Poster src={e.flyerUrl} cat={e.category} eager={i === 0} />
+                  <Poster src={e.flyerUrl} cat={e.category} large eager={i === 0} />
                   <span className="pWhen">{hero.list !== today && dayShort(e.startsAt, lang) + " "}{timeOf(e.startsAt)}</span>
                   <span className="pTxt">
                     <span className="tag"><i />{t.catS[e.category]}</span>
@@ -106,7 +106,7 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
               const n = live.filter((e) => e.category === c).length;
               return (
                 <Link key={c} href={`/entdecken?kat=${c}`} className="tile" style={{ "--c": CAT_COLOR[c] } as React.CSSProperties}>
-                  <span aria-hidden>{CAT_EMOJI[c]}</span><b>{t.catS[c]}</b><small>{n === 1 ? t.event1 : `${n} ${t.events}`}</small>
+                  <span aria-hidden>{CAT_EMOJI[c]}</span><b>{t.catS[c]}</b><small>{n === 0 ? (de ? "Bald wieder" : "Back soon") : n === 1 ? t.event1 : `${n} ${t.events}`}</small>
                 </Link>
               );
             })}
@@ -127,7 +127,7 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
         {demo && <p className="sample">{t.sample}</p>}
         <LegalLinks />
         <footer className="foot">
-          {app.isAdmin ? <Link href="/admin">Admin-Bereich</Link> : <Link href="/admin/login">Admin-Anmeldung</Link>}
+          {app.isAdmin ? <Link href="/admin">{de ? "Admin-Bereich" : "Admin area"}</Link> : <Link href="/admin/login">{de ? "Admin-Anmeldung" : "Admin login"}</Link>}
         </footer>
       </div>
       {showOnb && <Onboarding onDone={() => setOnb(false)} />}

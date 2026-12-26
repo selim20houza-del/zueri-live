@@ -3,7 +3,7 @@ import Link from "next/link";
 import { friendLine } from "@/lib/friends";
 import { CAT_COLOR, tl } from "@/lib/i18n";
 import { isLive } from "@/lib/live";
-import { dayShort, timeOf } from "@/lib/time";
+import { dateShort, dayShort, timeOf } from "@/lib/time";
 import type { EventCard } from "@/lib/types";
 import { Poster } from "./Flyer";
 import { HotBadge } from "./Hot";
@@ -17,6 +17,8 @@ type Props = {
   rank?: number;
   /** Tag vor der Uhrzeit zeigen (wenn die Liste nicht nach Tagen gruppiert ist) */
   showDay?: boolean;
+  /** Wie showDay, aber mit Datum (für Events, die weiter weg sind) */
+  showDate?: boolean;
   selected?: boolean;
   onHover?: () => void;
   /** Namen von DJs oder Veranstaltern, denen man folgt */
@@ -24,7 +26,7 @@ type Props = {
 };
 
 /** Eine Event-Karte in der Liste: Flyer, Zeit, Titel, Ort, Line-up und höchstens eine Zeile Einschätzung */
-export default function EventRow({ event: e, now, rank, showDay, selected, onHover, followed = [] }: Props) {
+export default function EventRow({ event: e, now, rank, showDay, showDate, selected, onHover, followed = [] }: Props) {
   const { t, lang, favs, going, friends, toggleFav } = useApp();
   const who = e.category === "party" || e.category === "concert"
     ? e.lineup.map((l) => l.artist.name).join(", ")
@@ -40,7 +42,7 @@ export default function EventRow({ event: e, now, rank, showDay, selected, onHov
         </span>
         <span className="evBody">
           <span className="evTop">
-            <b className="time">{showDay && dayShort(e.startsAt, lang) + " "}{timeOf(e.startsAt)}</b>
+            <b className="time">{showDate ? dateShort(e.startsAt, lang) + " " : showDay && dayShort(e.startsAt, lang) + " "}{timeOf(e.startsAt)}</b>
             <span className="tag"><i />{t.catS[e.category]}</span>
           </span>
           {isLive(e, now) && <b className="liveTag"><span className="liveDot" aria-hidden="true" />{t.liveNow}</b>}

@@ -24,6 +24,7 @@ export default function CalendarView({ events, initialDay, demo }: { events: Eve
   const { t, lang, favs, going } = useApp();
   const de = lang === "de";
   const now = useNow();
+  const count = (n: number) => `${n} ${de ? (n === 1 ? "Event" : "Events") : n === 1 ? "event" : "events"}`;
   const loc = de ? "de-CH" : "en-GB";
   const [today] = useState(() => zurichDay());
   const lastMonth = addMonths(monthKey(today), 2);
@@ -79,7 +80,7 @@ export default function CalendarView({ events, initialDay, demo }: { events: Eve
       <div className="kalBox">
         <div className="kalHead">
           <button className="kalNav" onClick={() => setMonth(addMonths(month, -1))} disabled={month <= monthKey(today)} aria-label={de ? "Voriger Monat" : "Previous month"}>‹</button>
-          <span><b>{title}</b><small>{monthTotal} {monthTotal === 1 ? "Event" : "Events"}</small></span>
+          <span><b>{title}</b><small>{count(monthTotal)}</small></span>
           <button className="kalNav" onClick={() => setMonth(addMonths(month, 1))} disabled={month >= lastMonth} aria-label={de ? "Nächster Monat" : "Next month"}>›</button>
         </div>
         <div className="kalGrid" role="grid">
@@ -92,7 +93,7 @@ export default function CalendarView({ events, initialDay, demo }: { events: Eve
             const cats = [...new Set((byDay.get(d) ?? []).map((e) => e.category))].slice(0, 3);
             return (
               <button key={d} className="kalDay" disabled={past} aria-pressed={sel === d} data-today={d === today ? "1" : "0"}
-                onClick={() => pick(d)} aria-label={`${d}: ${n} Events`}
+                onClick={() => pick(d)} aria-label={`${d}: ${count(n)}`}
                 style={{ "--heat": past || !n ? 0 : 0.18 + 0.6 * (n / max) } as React.CSSProperties}>
                 <span className="kalN">{Number(d.slice(8))}</span>
                 {!past && n > 0 && <span className="kalC">{n}</span>}
@@ -106,7 +107,7 @@ export default function CalendarView({ events, initialDay, demo }: { events: Eve
         </div>
       </div>
 
-      <div className="sec">{selLabel} · {selList.length} {selList.length === 1 ? "Event" : "Events"}</div>
+      <div className="sec">{selLabel} · {count(selList.length)}</div>
       {selList.length === 0 && <p className="meta">{de ? "Für diesen Tag ist noch nichts eingetragen. Schau später nochmals rein." : "Nothing listed for this day yet. Check back later."}</p>}
       <div className="evs">
         {selList.map((e) => <EventRow key={e.id} event={e} now={now} />)}

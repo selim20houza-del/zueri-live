@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
-import TippList from "@/components/TippList";
-import { getEvents } from "@/lib/data";
+import EventRows from "@/components/EventRows";
+import { getEvents, toCard } from "@/lib/data";
 import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { hasSupabase } from "@/lib/supabase/env";
@@ -19,7 +19,7 @@ export default async function TippPage() {
       <div className="page dbody">
         <h2>🔥 {t.tipT}</h2>
         <p className="meta" style={{ marginTop: -6 }}>{t.tipS}</p>
-        {top.length ? <TippList events={top} /> : <p>{t.tipNone}</p>}
+        {top.length ? <EventRows events={top.map(toCard)} ranked /> : <p>{t.tipNone}</p>}
         {!hasSupabase && <p className="sample">{t.sample}</p>}
       </div>
     </>
