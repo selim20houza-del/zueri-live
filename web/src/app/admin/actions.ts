@@ -1,6 +1,8 @@
 "use server";
 import { revalidatePath, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { isAdmin, supabaseServer } from "@/lib/supabase/server";
+import { slugify } from "@/lib/slug";
 import { addDays, zurichDateTime } from "@/lib/time";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -9,8 +11,6 @@ const int = (f: FormData, k: string, min: number, max: number) => {
   const n = parseInt(str(f, k), 10);
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
 };
-const slugify = (s: string) =>
-  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 async function adminClient() {
   if (!(await isAdmin())) throw new Error("Nur für Admins");
@@ -161,13 +161,17 @@ export async function approveOrganizerAccount(f: FormData) {
     const name = str(f, "new_name") || a.org_name;
     slug = slugify(name);
     if (!slug) throw new Error("Bitte einen Namen angeben");
+    // Gibt es das Profil schon, nie still verknüpfen: sonst bekäme das Konto Zugriff auf ein fremdes Profil
+    const { data: taken, error: te } = await sb.from(table).select("slug").eq("slug", slug).maybeSingle();
+    if (te) throw te;
+    if (taken) redirect(`/admin?vergeben=${encodeURIComponent(slug)}`);
     const proof = String(a.proof ?? "").trim();
     const ig = /instagram\.com\/([A-Za-z0-9_.]+)/.exec(proof)?.[1] ?? (/^@?[A-Za-z0-9_.]{2,30}$/.test(proof) ? proof.replace(/^@/, "") : null);
     const web = /^https?:\/\//.test(proof) && !/instagram\.com/.test(proof) ? proof : null;
     const row: Record<string, string | null> = artist
       ? { slug, name, instagram: ig, soundcloud: web && /soundcloud\.com/.test(web) ? web : null }
       : { slug, name, instagram: ig, website: web };
-    const { error: oe } = await sb.from(table).upsert(row, { onConflict: "slug", ignoreDuplicates: true });
+    const { error: oe } = await sb.from(table).insert(row);
     if (oe) throw oe;
   }
   const { error: ue } = await sb.from("organizer_accounts")

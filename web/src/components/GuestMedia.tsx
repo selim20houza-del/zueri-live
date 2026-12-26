@@ -64,7 +64,10 @@ export function GuestMedia({ eventId, startsAt, endsAt }: { eventId: string; sta
         setBusy(null);
         return toast(de ? "Hochladen hat nicht geklappt" : "Upload failed");
       }
-      await finishUpload(r.id);
+      if (!(await finishUpload(r.id)).ok) {
+        setBusy(null);
+        return toast(de ? "Hochladen hat nicht geklappt" : "Upload failed");
+      }
     }
     setBusy(null);
     if (file.current) file.current.value = "";

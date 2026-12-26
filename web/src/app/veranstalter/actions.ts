@@ -48,12 +48,14 @@ export async function organizerSetFlyer(f: FormData) {
 export async function organizerUpdateProfile(f: FormData) {
   const sb = await supabaseServer();
   if (!sb) return;
+  const ig = cleanInstagram(str(f, "instagram", 120));
+  if (ig === false) throw new Error("Instagram-Name ungültig");
   const { error } = await sb.rpc("organizer_update_profile", {
     p_slug: str(f, "slug", 100),
     p_about_de: str(f, "about_de", 1000),
     p_about_en: str(f, "about_en", 1000),
     p_website: str(f, "website", 300),
-    p_instagram: str(f, "instagram", 120).replace(/^@/, ""),
+    p_instagram: ig ?? "",
   });
   if (error) throw new Error("Speichern nicht erlaubt");
   revalidatePath("/veranstalter");

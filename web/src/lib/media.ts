@@ -2,13 +2,14 @@
 import { revalidatePath } from "next/cache";
 import { currentUser, isAdmin } from "@/lib/supabase/server";
 import { supabaseService } from "@/lib/supabase/service";
+import { mediaKind } from "@/lib/media-kind";
 
 /*
  * Fotos und Videos von Gästen (Idee von Mapin). Ablauf:
  * 1. startUpload prüft Login, Zeitfenster und Menge, legt einen Eintrag «pending» an und gibt einen
  *    signierten Upload-Link zurück. Die Datei geht direkt vom Handy in den Speicher «gaeste»
  *    (Videos sind zu gross für den Umweg über den Server).
- * 2. finishUpload markiert den Eintrag als hochgeladen.
+ * 2. finishUpload prüft die Datei (vorhanden, Grösse, Typ an den ersten Bytes) und markiert sie als hochgeladen.
  * 3. Im Admin-Bereich wird freigegeben oder abgelehnt. Öffentlich sichtbar ist nur «approved».
  * Tabelle und Speicher: Migration 0017_gaeste.sql.
  */
@@ -23,6 +24,8 @@ const TYPES: Record<string, { kind: "photo" | "video"; ext: string; max: number 
   "video/webm": { kind: "video", ext: "webm", max: 50 * 1024 * 1024 },
 };
 const PER_DAY = 10;
+const MAX_BYTES = { photo: 10 * 1024 * 1024, video: 50 * 1024 * 1024 };
+
 /** Hochladen geht ab Beginn des Events bis 3 Tage nach dem Ende */
 const AFTER_MS = 3 * 86400000;
 
@@ -60,9 +63,39 @@ export async function startUpload(eventId: string, mime: string, size: number, c
   return { id: row.id, path, token: signed.data.token };
 }
 
+/** Ist die Datei wirklich da, nicht zu gross und ein Foto bzw. Video? Lädt nur die ersten Bytes. */
+async function checkFile(url: string, kind: "photo" | "video"): Promise<"ok" | "bad" | "missing"> {
+  try {
+    const res = await fetch(url, { headers: { Range: "bytes=0-15" }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (!res.ok || !res.body) return "missing";
+    const size = Number(res.headers.get("content-range")?.split("/")[1] ?? res.headers.get("content-length"));
+    const reader = res.body.getReader();
+    const head: number[] = [];
+    while (head.length < 12) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      head.push(...value.slice(0, 16));
+    }
+    await reader.cancel().catch(() => {});
+    if (size > MAX_BYTES[kind]) return "bad";
+    return mediaKind(Uint8Array.from(head)) === kind ? "ok" : "bad";
+  } catch {
+    return "missing";
+  }
+}
+
 export async function finishUpload(id: string): Promise<{ ok: boolean }> {
   const [user, db] = [await currentUser(), supabaseService()];
   if (!user || !db || !/^[0-9a-f-]{36}$/i.test(id)) return { ok: false };
+  const { data: m } = await db.from("event_media").select("path, kind, url")
+    .eq("id", id).eq("user_id", user.id).eq("status", "pending").eq("uploaded", false).maybeSingle();
+  if (!m) return { ok: false };
+  const check = await checkFile(m.url, m.kind);
+  if (check === "bad") {
+    await db.storage.from(BUCKET).remove([m.path]);
+    await db.from("event_media").update({ status: "rejected" }).eq("id", id);
+  }
+  if (check !== "ok") return { ok: false };
   const { error } = await db.from("event_media").update({ uploaded: true }).eq("id", id).eq("user_id", user.id);
   return { ok: !error };
 }
@@ -93,7 +126,7 @@ export async function reviewMedia(fd: FormData) {
   const ok = fd.get("decision") === "approve";
   const { data: m } = await db.from("event_media").select("path, event_id").eq("id", id).maybeSingle();
   if (!m) return;
-  await db.from("event_media").update({ status: ok ? "approved" : "rejected" }).eq("id", id);
+  await db.from("event_media").update({ status: ok ? "approved" : "rejected" }).eq("id", id).eq("uploaded", true);
   if (!ok) await db.storage.from(BUCKET).remove([m.path]);
   revalidatePath("/admin");
 }

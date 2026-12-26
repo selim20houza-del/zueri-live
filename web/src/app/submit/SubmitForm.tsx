@@ -14,7 +14,7 @@ const T = {
     price: "Preis", priceHint: "z. B. CHF 20 oder Gratis", lineup: "Line-up", lineupHint: "Ein Act pro Zeile, z. B. „Amara – R&B“", genres: "Musikrichtung (bei Partys)",
     ticket: "Ticket-Link", insta: "Instagram", flyer: "Flyer", flyerHint: "Bild hochladen oder Link einfügen. Mit dem Einreichen erlaubst du uns, den Flyer in der App zu zeigen.", send: "Event einreichen", sending: "Wird gesendet…",
     ok: "Danke! Wir haben dein Event erhalten und melden uns per E-Mail, sobald es geprüft ist.", okOrg: "Danke! Dein Event ist eingereicht. Den Stand siehst du unter «Für Veranstalter».",
-    errors: { demo: "Die App läuft im Demo-Modus ohne Datenbank. Einreichen ist erst nach der Einrichtung von Supabase möglich.", missing: "Bitte fülle alle Pflichtfelder aus.", email: "Bitte gib eine gültige E-Mail-Adresse an.", url: "Der Ticket-Link muss mit https:// beginnen.", flyer: "Der Flyer-Link muss mit https:// beginnen.", db: "Speichern hat nicht geklappt. Bitte versuch es nochmals." },
+    errors: { demo: "Die App läuft im Demo-Modus ohne Datenbank. Einreichen ist erst nach der Einrichtung von Supabase möglich.", missing: "Bitte fülle alle Pflichtfelder aus.", email: "Bitte gib eine gültige E-Mail-Adresse an.", url: "Der Ticket-Link muss mit https:// beginnen.", flyer: "Der Flyer-Link muss mit https:// beginnen.", many: "Du hast heute schon viele Events eingereicht. Bitte versuch es morgen nochmals oder schreib uns.", db: "Speichern hat nicht geklappt. Bitte versuch es nochmals." },
   },
   en: {
     title: "Submit an event", intro: "Organising an event in Zürich for people aged 18 to 35? Submit it here. We review every event before it appears in the app.",
@@ -23,7 +23,7 @@ const T = {
     price: "Price", priceHint: "e.g. CHF 20 or Free", lineup: "Line-up", lineupHint: "One act per line, e.g. “Amara – R&B”", genres: "Music genre (for parties)",
     ticket: "Ticket link", insta: "Instagram", flyer: "Flyer", flyerHint: "Upload an image or paste a link. By submitting you allow us to show the flyer in the app.", send: "Submit event", sending: "Sending…",
     ok: "Thanks! We received your event and will email you once it has been reviewed.", okOrg: "Thanks! Your event has been submitted. You can follow its status under “For organisers”.",
-    errors: { demo: "The app is running in demo mode without a database. Submitting works once Supabase is set up.", missing: "Please fill in all required fields.", email: "Please enter a valid email address.", url: "The ticket link must start with https://.", flyer: "The flyer link must start with https://.", db: "Saving failed. Please try again." },
+    errors: { demo: "The app is running in demo mode without a database. Submitting works once Supabase is set up.", missing: "Please fill in all required fields.", email: "Please enter a valid email address.", url: "The ticket link must start with https://.", flyer: "The flyer link must start with https://.", many: "You have already submitted a lot of events today. Please try again tomorrow or email us.", db: "Saving failed. Please try again." },
   },
 };
 

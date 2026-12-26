@@ -7,6 +7,7 @@ import { supabaseService } from "@/lib/supabase/service";
 import { weekendTop } from "@/lib/tipp";
 import { dayShort } from "@/lib/time";
 import type { Lang } from "@/lib/types";
+import { sendPushes } from "@/lib/push-send";
 
 /**
  * Wochen-Tipp: Donnerstagabend eine Nachricht mit den 5 heissesten Partys fürs Wochenende an alle,
@@ -40,20 +41,6 @@ export async function GET(request: NextRequest) {
   const { data, error } = await sb.rpc("push_tipp_targets");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  let sent = 0;
-  let gone = 0;
-  let failed = 0;
-  for (const r of (data ?? []) as Row[]) {
-    try {
-      await webpush.sendNotification({ endpoint: r.endpoint, keys: { p256dh: r.p256dh, auth: r.auth } }, payload[r.lang === "en" ? "en" : "de"], { TTL: 12 * 3600 });
-      sent++;
-    } catch (e) {
-      const status = (e as { statusCode?: number }).statusCode;
-      if (status === 404 || status === 410) {
-        await sb.from("push_subscriptions").delete().eq("endpoint", r.endpoint);
-        gone++;
-      } else failed++;
-    }
-  }
-  return NextResponse.json({ sent, gone, failed, parties: top.length });
+  const { sent, gone, missed } = await sendPushes(sb, (data ?? []) as Row[], (r) => payload[r.lang === "en" ? "en" : "de"], 12 * 3600);
+  return NextResponse.json({ sent, gone, failed: missed.length, parties: top.length });
 }
