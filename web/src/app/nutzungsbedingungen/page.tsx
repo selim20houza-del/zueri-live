@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/LegalPage";
+import { TermsEn } from "@/components/LegalEn";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Nutzungsbedingungen – Place to be" };
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "Nutzungsbedingungen – Place to be"
 export default function NutzungsbedingungenPage() {
   const mail = <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>;
   return (
-    <LegalPage title="Nutzungsbedingungen">
+    <LegalPage title="Nutzungsbedingungen" en={{ title: "Terms of use", body: <TermsEn /> }}>
       <p>
         Diese Bedingungen gelten für die Web-App «Place to be» von {LEGAL.operator} («wir»). Wer ein Konto erstellt, Inhalte
         hochlädt oder ein Event einreicht, akzeptiert sie. Wie wir mit Daten umgehen, steht in der{" "}
@@ -100,7 +101,7 @@ export default function NutzungsbedingungenPage() {
 
       <h3>8. Konto löschen und Änderungen</h3>
       <p>
-        Du kannst dein Konto jederzeit löschen lassen, schreib dafür an {mail}. Wir können diese Bedingungen anpassen. Bei
+        Du kannst dein Konto jederzeit im Profil selbst löschen («Konto löschen») oder uns dafür an {mail} schreiben. Wir können diese Bedingungen anpassen. Bei
         wichtigen Änderungen informieren wir in der App.
       </p>
 
