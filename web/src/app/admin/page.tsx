@@ -25,11 +25,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     return (
       <>
         <Header />
-        <div className="page dbody">
+        <main className="page dbody">
           <h2>Admin</h2>
           <p>{sb ? "Nur für Admins. Bitte melde dich mit einem Admin-Konto an." : "Die App läuft im Demo-Modus ohne Datenbank."}</p>
           {sb && <Link className="act pri" href="/admin/login">Admin-Anmeldung</Link>}
-        </div>
+        </main>
       </>
     );
   }
@@ -60,7 +60,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <Header />
-      <div className="page dbody">
+      <main className="page dbody">
         <h2>Admin</h2>
         {typeof vergeben === "string" && (
           <div className="note err" role="alert">Nicht freigegeben: Das Profil «{vergeben.slice(0, 80)}» gibt es schon. Gehört die Person wirklich dazu, wähle es in der Liste aus. Sonst gib einen anderen Namen ein.</div>
@@ -256,7 +256,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <SaveButton />
           </form>
         ) }))} />
-      </div>
+      </main>
     </>
   );
 }

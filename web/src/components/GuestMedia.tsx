@@ -127,8 +127,10 @@ export function GuestMedia({ eventId, startsAt, endsAt }: { eventId: string; sta
       {open && <p className="meta gmNote">{de ? "Wird vor dem Veröffentlichen kurz geprüft. Bitte nur eigene Aufnahmen." : "Checked before it goes live. Only share your own shots."}</p>}
 
       {big && (
-        <div className="gmBig" role="dialog" aria-modal="true" onClick={() => setBig(null)}>
-          <div onClick={(e) => e.stopPropagation()}>
+        <dialog className="gmBig" aria-label={de ? "Foto oder Video" : "Photo or video"} onClose={() => setBig(null)}
+          ref={(d) => { if (d && !d.open) d.showModal(); }}
+          onClick={(e) => { if (e.target === e.currentTarget) setBig(null); }}>
+          <div>
             {big.kind === "photo" ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={big.url} alt="" />
@@ -142,7 +144,7 @@ export function GuestMedia({ eventId, startsAt, endsAt }: { eventId: string; sta
               <button className="linkbtn" onClick={() => setBig(null)}>{de ? "Schliessen" : "Close"}</button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </section>
   );

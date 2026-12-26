@@ -51,10 +51,10 @@ export default async function OrganizerHome() {
   const shell = (body: React.ReactNode) => (
     <>
       <Header />
-      <div className="page dbody">
+      <main className="page dbody">
         <h2>{t.h}</h2>
         {body}
-      </div>
+      </main>
     </>
   );
 

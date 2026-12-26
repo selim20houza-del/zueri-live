@@ -69,7 +69,7 @@ export default function ProfileView() {
   ];
 
   return (
-    <div className="page dbody pf">
+    <main className="page dbody pf">
       <div className="pfHead">
         <span className="pfAva" aria-hidden="true">{email ? email[0].toUpperCase() : <UserI />}</span>
         <div>
@@ -186,6 +186,6 @@ export default function ProfileView() {
       <LegalLinks />
 
       {onb && <Onboarding onDone={() => setOnb(false)} />}
-    </div>
+    </main>
   );
 }

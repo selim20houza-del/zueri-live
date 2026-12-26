@@ -53,3 +53,7 @@ Kurze Chronik, damit eine neue Sitzung weiss, was zuletzt passiert ist. Details 
 - Event-Seite: Hinweis «Vorbei», «Auch interessant» (`lib/related.ts`). Suche ohne Rücksicht auf Umlaute, Akzente und Bindestriche, mehrere Wörter möglich (`lib/search.ts`); bei null Treffern Angebot, ausserhalb der Filter zu suchen.
 - Admin: Kacheln, Sprungmarken, Suche in langen Listen, Rückfrage vor «Offline nehmen», «Entziehen» und «Ablehnen», Koordinaten-Suche über swisstopo.
 - Konto selbst löschen, Rechtstexte auf Englisch.
+
+## 26. Dez., zweite Runde (nach «Webseite über Nacht»)
+- «Was magst du?» öffnet sich nicht mehr von selbst. Beim ersten Besuch steht dafür eine Karte auf der Startseite; das Fenster kommt auf Antippen, über den Filter, über «Für dich» oder im Profil. Das Konto-Popup wartet beim allerersten Besuch 20 statt 5 Sekunden.
+- Bedienbarkeit (geprüft mit axe-core bei 390 px): Hauptbereich und Überschrift auf jeder Seite, Fenster und Menü schliessen mit Esc, Kalender mit lesbaren Zahlen auf hellen Feldern und vorgelesenem Datum.

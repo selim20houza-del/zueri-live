@@ -13,7 +13,7 @@ type Prof = { id: string; name: string | null; username: string | null; newslett
 export default async function UsersPage() {
   const db = supabaseService();
   if (!(await isAdmin()) || !db)
-    return (<><Header /><div className="page dbody"><h2>Nutzer</h2><p>Nur für Admins.</p><Link className="act pri" href="/admin/login">Admin-Anmeldung</Link></div></>);
+    return (<><Header /><main className="page dbody"><h2>Nutzer</h2><p>Nur für Admins.</p><Link className="act pri" href="/admin/login">Admin-Anmeldung</Link></main></>);
 
   const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
   const users = list?.users ?? [];
@@ -26,7 +26,7 @@ export default async function UsersPage() {
   return (
     <>
       <Header />
-      <div className="page dbody">
+      <main className="page dbody">
         <h2>Nutzer</h2>
         <Link href="/admin" className="linkbtn">← Admin</Link>
         <div className="pfStats" style={{ margin: "12px 0" }}>
@@ -49,7 +49,7 @@ export default async function UsersPage() {
             );
           })}
         </div>
-      </div>
+      </main>
     </>
   );
 }

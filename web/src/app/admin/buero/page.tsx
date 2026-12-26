@@ -32,10 +32,10 @@ export default async function OfficePage() {
     return (
       <>
         <Header />
-        <div className="page dbody">
+        <main className="page dbody">
           <h2>Büro</h2>
           <p>Nur für Admins.</p>
-        </div>
+        </main>
       </>
     );
   }
@@ -56,7 +56,7 @@ export default async function OfficePage() {
   return (
     <>
       <Header />
-      <div className="page dbody office">
+      <main className="page dbody office">
         <Link href="/admin" className="linkbtn">← Admin</Link>
         <h2 style={{ marginBottom: 4 }}>Büro</h2>
         <p className="meta" style={{ marginTop: 0 }}>
@@ -143,7 +143,7 @@ export default async function OfficePage() {
           })}
         </div>
         <p className="meta">Die Mitarbeiterinnen sind KI-Figuren mit festen Prüfregeln, keine echten Personen. Die Such-Agenten im claude.ai-Projekt arbeiten weiter wie bisher.</p>
-      </div>
+      </main>
     </>
   );
 }

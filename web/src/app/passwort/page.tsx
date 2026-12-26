@@ -27,7 +27,7 @@ export default function PasswordPage() {
   return (
     <>
       <Header />
-      <div className="page dbody">
+      <main className="page dbody">
         <h2>{de ? "Neues Passwort" : "New password"}</h2>
         {!userId ? (
           <p className="note">{de ? "Dafür musst du angemeldet sein. " : "You need to be logged in. "}<Link href="/login">{de ? "Zum Login" : "Log in"}</Link></p>
@@ -43,7 +43,7 @@ export default function PasswordPage() {
             <button className="act pri" disabled={state === "busy"}>{de ? "Speichern" : "Save"}</button>
           </form>
         )}
-      </div>
+      </main>
     </>
   );
 }

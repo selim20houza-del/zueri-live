@@ -133,7 +133,7 @@ function LoginForm() {
   return (
     <>
       <Header />
-      <div className="page dbody">
+      <main className="page dbody">
         <h2>{title}</h2>
         {(mode === "login" || mode === "signup") && (
           <div className="lang authTabs" role="group">
@@ -205,7 +205,7 @@ function LoginForm() {
           {mode === "login" && <button className="linkbtn" onClick={() => go("link")}>{de ? "Ohne Passwort: Login-Link per E-Mail" : "No password: email me a login link"}</button>}
           {(mode === "link" || mode === "reset") && <button className="linkbtn" onClick={() => go("login")}>{de ? "Zurück zum Anmelden" : "Back to log in"}</button>}
         </div>
-      </div>
+      </main>
     </>
   );
 }

@@ -22,7 +22,7 @@ export default function Profile({ lang, name, subtitle, extra, about, round, tar
   const t = dict(lang);
   const c = events[0] ? CAT_COLOR[events[0].category] : "#d4ff3a";
   return (
-    <div className="page" style={{ "--c": c } as React.CSSProperties}>
+    <main className="page" style={{ "--c": c } as React.CSSProperties}>
       <div className="dhead">
         <span className="noPic" aria-hidden="true" />
         <BackButton label={t.back} />
@@ -31,7 +31,7 @@ export default function Profile({ lang, name, subtitle, extra, about, round, tar
         <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 12 }}>
           <div className="av" style={{ width: 64, height: 64, fontSize: 26, borderRadius: round ? "50%" : 16 }}>{name[0]}</div>
           <div>
-            <h2 style={{ margin: 0 }}>{name}</h2>
+            <h1 style={{ margin: 0 }}>{name}</h1>
             <div className="meta">{subtitle}</div>
           </div>
         </div>
@@ -47,7 +47,7 @@ export default function Profile({ lang, name, subtitle, extra, about, round, tar
         {events.length === 0 && <p className="meta">{t.none}</p>}
         <EventRows events={events.map(toCard)} />
       </div>
-    </div>
+    </main>
   );
 }
 

@@ -40,7 +40,7 @@ export default function AdminLoginPage() {
   return (
     <>
       <Header />
-      <div className="page dbody">
+      <main className="page dbody">
         <h2>Admin-Anmeldung</h2>
         {userId && isAdmin ? (
           <>
@@ -67,7 +67,7 @@ export default function AdminLoginPage() {
             )}
           </>
         )}
-      </div>
+      </main>
     </>
   );
 }

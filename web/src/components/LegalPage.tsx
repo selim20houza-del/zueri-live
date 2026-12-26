@@ -10,7 +10,7 @@ export default async function LegalPage({ title, en, children }: { title: string
   return (
     <>
       <Header />
-      <div className="page dbody legal">
+      <main className="page dbody legal">
         <h2>{lang === "en" ? en.title : title}</h2>
         {lang === "en" && (
           <p className="note">This is a translation to help you understand. Only the <Link href="#de">German version below</Link> is legally binding.</p>
@@ -31,7 +31,7 @@ export default async function LegalPage({ title, en, children }: { title: string
           </>
         )}
         <LegalLinks />
-      </div>
+      </main>
     </>
   );
 }

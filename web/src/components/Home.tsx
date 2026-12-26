@@ -26,7 +26,8 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
   const { t, lang, prefs, going } = app;
   const [q, setQ] = useState("");
   const [onb, setOnb] = useState(false);
-  const showOnb = onb || (app.ready && (!prefs || prefs.age === undefined));
+  // Noch keine Interessen gewählt: eine Karte in der Seite lädt dazu ein (kein Fenster über der Seite)
+  const askPrefs = app.ready && (!prefs || prefs.age === undefined);
   const de = lang === "de";
   const now = useNow();
 
@@ -61,7 +62,7 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
   return (
     <div className="start">
       <Header />
-      <div className="homeIn">
+      <main className="homeIn">
         <div>
           <p className="hDate">{date}</p>
           <h2 className="hHi">{de ? "Was geht in Zürich?" : "What’s on in Zürich?"}</h2>
@@ -92,6 +93,17 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
                   </span>
                 </Link>
               ))}
+            </div>
+          </section>
+        )}
+
+        {askPrefs && (
+          <section className="card obCard" aria-labelledby="h-ob">
+            <h3 id="h-ob">{t.obT}</h3>
+            <p>{t.obCardS}</p>
+            <div className="obAct">
+              <button className="act" onClick={() => app.savePrefs({ cats: prefs?.cats ?? [], genres: prefs?.genres ?? [], age: null })}>{t.obNo}</button>
+              <button className="act pri" onClick={() => setOnb(true)}>{t.obYes}</button>
             </div>
           </section>
         )}
@@ -129,8 +141,8 @@ export default function Home({ events, demo }: { events: EventCard[]; demo: bool
         <footer className="foot">
           {app.isAdmin ? <Link href="/admin">{de ? "Admin-Bereich" : "Admin area"}</Link> : <Link href="/admin/login">{de ? "Admin-Anmeldung" : "Admin login"}</Link>}
         </footer>
-      </div>
-      {showOnb && <Onboarding onDone={() => setOnb(false)} />}
+      </main>
+      {onb && <Onboarding onDone={() => setOnb(false)} />}
     </div>
   );
 }
