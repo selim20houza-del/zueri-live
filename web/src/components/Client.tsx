@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { tl } from "@/lib/i18n";
 import { dateLong, timeOf } from "@/lib/time";
@@ -34,15 +35,17 @@ export function GoingCount({ event }: { event: EventItem }) {
 }
 
 /** Leiste unten auf der Event-Seite: das Wichtigste ist immer mit dem Daumen erreichbar */
-export function EventBar({ event }: { event: EventItem }) {
+export function EventBar({ event, over }: { event: EventItem; over: boolean }) {
   const { t, favs, toggleFav, going, toggleGoing } = useApp();
   const on = going.has(event.id);
-  const tickets = !event.cancelled && event.ticketUrl;
+  const tickets = !event.cancelled && !over && event.ticketUrl;
   return (
     <div className="evBar">
       <button className="heart" aria-pressed={favs.has(event.id)} aria-label={favs.has(event.id) ? t.saved : t.save} onClick={() => toggleFav(event.id)}><Heart size={24} /></button>
       {event.cancelled
         ? <b className="evOff">{t.cancelled}</b>
+        : over
+        ? <Link href="/entdecken" className="act pri">{t.whatsOn}</Link>
         : <button className={"act" + (tickets ? "" : " pri")} aria-pressed={on} onClick={() => toggleGoing(event.id)}>{on ? "✓ " + t.imGoing : t.goQ}</button>}
       {tickets && <a className="act pri" href={event.ticketUrl!} target="_blank" rel="noopener">{event.isFree ? t.info : t.buy} ↗</a>}
     </div>

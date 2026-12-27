@@ -6,6 +6,7 @@ import { ageFit, hotScore, isLegend, matchScore } from "@/lib/hot";
 import { isLive, useNow } from "@/lib/live";
 import { saveList, savedList } from "@/lib/in-app";
 import { CAT_COLOR, tl } from "@/lib/i18n";
+import { fold, matches, wordsOf } from "@/lib/search";
 import { dateShort, dayLabel, dayOffset, timeOf, weekday } from "@/lib/time";
 import { CATEGORIES, type Category, type EventCard } from "@/lib/types";
 import Header from "./Header";
@@ -113,8 +114,11 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
     return e.category !== "party" || !prefs.genres.length || e.genres.some((g) => prefs.genres.includes(g));
   };
 
+  // Durchsuchbarer Text pro Event, einmal vorbereitet
+  const hay = useMemo(() => new Map(events.map((e) => [e.id, fold([tl(e.title, lang), e.venue.name, e.venue.address, e.venue.district, e.organizer.name, t.cat[e.category], ...e.genres, ...e.lineup.map((l) => l.artist.name)].join(" "))])), [events, lang, t]);
+
   const list = useMemo(() => {
-    const qq = q.trim().toLowerCase();
+    const words = wordsOf(q);
     const out = events.filter((e) => {
       const o = dayOffset(e.startsAt);
       const wd = weekday(e.startsAt);
@@ -135,11 +139,7 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
       if (free && !e.isFree) return false;
       if (cats.size && !cats.has(e.category)) return false;
       if (genres.size && e.category === "party" && !e.genres.some((g) => genres.has(g))) return false;
-      if (!qq) return true;
-      const hay = [tl(e.title, lang), e.venue.name, e.venue.address, e.venue.district, e.organizer.name, t.cat[e.category], ...e.genres, ...e.lineup.map((l) => l.artist.name)]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(qq);
+      return matches(hay.get(e.id)!, words);
     });
     if (hot && curDay !== "fav") {
       // Hot-Ranking: heissestes Event zuerst, abgesagte gehören nicht ins Ranking
@@ -154,11 +154,17 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [events, curDay, free, hot, cats, genres, q, lang, favs, going, follows, friends, prefs, now]);
+  }, [events, hay, curDay, free, hot, cats, genres, q, favs, going, follows, friends, prefs, now]);
   const mapEvents = useMemo(() => list.filter((e) => !e.cancelled), [list]);
   const liveCount = useMemo(() => events.filter((e) => isLive(e, now)).length, [events, now]);
 
   const active = free || hot || (curDay !== "all" && curDay !== "fy") || cats.size > 0 || genres.size > 0 || q.trim() !== "";
+  // Gesucht und nichts gefunden: Gibt es Treffer an anderen Tagen oder in anderen Kategorien?
+  const words = wordsOf(q);
+  const elsewhere = list.length === 0 && curDay !== "fav" && words.length ? events.filter((e) => !e.cancelled && matches(hay.get(e.id)!, words)).length : 0;
+  const searchAll = () => {
+    setDay("all"); setFree(false); setHot(false); setCats(new Set()); setGenres(new Set());
+  };
   const reset = () => {
     setDay(null); setFree(false); setHot(false); setCats(new Set()); setGenres(new Set()); setQ("");
   };
@@ -237,7 +243,12 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
           {list.length === 0 && (
             <div className="empty">
               <b>{fav ? t.favEmptyT : t.emptyT}</b>
-              {fav ? t.favEmpty : t.empty}
+              {elsewhere > 0 ? (
+                <>
+                  {elsewhere === 1 ? t.elsewhere1 : `${elsewhere} ${t.elsewhere}`}
+                  <button className="act pri" onClick={searchAll}>{t.showAll}</button>
+                </>
+              ) : fav ? t.favEmpty : t.empty}
             </div>
           )}
           {list.map((e, i) => {

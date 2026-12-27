@@ -28,7 +28,8 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 ## Konten und Folgen (21. Dez.)
 - Eigener SMTP-Absender in Supabase eintragen, sonst kommen Bestätigungs-Mails nur bei Team-Mitgliedern an (siehe [technik.md](technik.md)).
 - E-Mail-Vorlagen aus `web/supabase/email/` in Supabase einfügen (Confirm signup, Magic Link, Reset Password).
-- Später: Benachrichtigung «X folgt dir jetzt», Konto selbst löschen.
+- Später: Benachrichtigung «X folgt dir jetzt».
+- Konto selbst löschen: gebaut am 26. Dez. (Profil, ganz unten; `web/src/lib/account.ts`).
 
 ## Erledigt seit der ersten Übergabe (16. Dez.)
 - PR 2 (Datenbank-Sicherheit) gemergt und live.
@@ -46,3 +47,7 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 - Betreiber: Selim Houza (Privatperson), Wright-Strasse 59, 8152 Opfikon, hallo@placetobezh.ch (Infomaniak). Mindestalter fürs Konto: 16 (Vorschlag).
 - Melde-Seite `/melden` (vorausgefüllte E-Mail an hallo@placetobezh.ch). Link unter jedem Event. PR 22 bringt «Melden» bei Kommentaren und Gäste-Medien sowie den Pflicht-Haken beim Hochladen.
 - Die Texte sind eine Vorlage und keine Rechtsberatung.
+
+## Nach dem Merge von «Webseite über Nacht» (26. Dez.)
+- **Google:** in der Search Console (https://search.google.com/search-console) `www.placetobezh.ch` anmelden und die Sitemap `https://www.placetobezh.ch/sitemap.xml` einreichen (braucht das Google-Konto des Gründers).
+- Die englischen Rechtstexte (`web/src/components/LegalEn.tsx`) sind eine Übersetzung. Verbindlich ist der deutsche Text; Änderungen immer an beiden Orten machen.

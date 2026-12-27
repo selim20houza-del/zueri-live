@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage, { Operator } from "@/components/LegalPage";
+import { PrivacyEn } from "@/components/LegalEn";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Datenschutz – Place to be" };
@@ -9,7 +10,7 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 export default function DatenschutzPage() {
   const mail = <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>;
   return (
-    <LegalPage title="Datenschutzerklärung">
+    <LegalPage title="Datenschutzerklärung" en={{ title: "Privacy policy", body: <PrivacyEn /> }}>
       <p>
         Hier erklären wir, welche Personendaten wir in der Web-App «Place to be» bearbeiten, wozu und wie lange. Wir richten
         uns nach dem Schweizer Datenschutzgesetz (DSG) und, soweit es anwendbar ist, nach der europäischen
@@ -111,8 +112,8 @@ export default function DatenschutzPage() {
       <p>
         Du kannst jederzeit Auskunft über deine Daten verlangen, falsche Daten berichtigen lassen, die Löschung deines
         Kontos und deiner Daten verlangen, eine Kopie deiner Daten erhalten und einer Bearbeitung widersprechen. Eine
-        Einwilligung (z. B. für Push) kannst du jederzeit widerrufen. Schreib dafür an {mail}. Wir antworten innerhalb
-        von 30 Tagen.
+        Einwilligung (z. B. für Push) kannst du jederzeit widerrufen. Dein Konto löschst du im Profil direkt selbst
+        («Konto löschen»). Für alles andere schreib an {mail}. Wir antworten innerhalb von 30 Tagen.
       </p>
       <p>
         Du kannst dich auch bei der Aufsichtsbehörde beschweren: in der Schweiz beim Eidgenössischen Datenschutz- und
@@ -122,7 +123,7 @@ export default function DatenschutzPage() {
 
       <h3>10. Wie lange wir Daten aufbewahren</h3>
       <ul>
-        <li>Konto, Merkliste, Freunde, Kommentare und Bewertungen: bis du dein Konto löschen lässt</li>
+        <li>Konto, Merkliste, Freunde, Kommentare und Bewertungen: bis du dein Konto löschst</li>
         <li>Fotos und Videos: bis du oder wir sie entfernen, abgelehnte werden sofort gelöscht</li>
         <li>Push-Abo: bis du Benachrichtigungen ausschaltest oder der Browser es ungültig macht</li>
         <li>Eingereichte Events mit Kontaktangaben: höchstens 12 Monate nach dem Event</li>

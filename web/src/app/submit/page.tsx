@@ -1,7 +1,10 @@
 import Header from "@/components/Header";
 import { getLang } from "@/lib/lang";
+import { shareMeta } from "@/lib/site";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import SubmitForm from "./SubmitForm";
+
+export const metadata = shareMeta({ title: "Event einreichen · Place to be", description: "Trag dein Event in Zürich gratis ein. Nach kurzer Prüfung erscheint es auf der Karte.", path: "/submit" });
 
 export default async function SubmitPage(props: PageProps<"/submit">) {
   const lang = await getLang();

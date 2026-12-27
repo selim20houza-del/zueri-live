@@ -7,6 +7,7 @@ import { pushTippSet } from "@/lib/push";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { hasSupabase } from "@/lib/supabase/env";
 import { Chev, UserI } from "./Icons";
+import DeleteAccount from "./DeleteAccount";
 import LegalLinks from "./LegalLinks";
 import Onboarding from "./Onboarding";
 import { PastToRate } from "./Feedback";
@@ -179,6 +180,7 @@ export default function ProfileView() {
       )}
 
       {userId && <button className="act pfOut" onClick={logout}>{t.logout}</button>}
+      {userId && !isAdmin && <DeleteAccount />}
       {hasSupabase && !isAdmin && <p className="foot"><Link href="/admin/login">{de ? "Admin-Anmeldung" : "Admin login"}</Link></p>}
 
       <LegalLinks />

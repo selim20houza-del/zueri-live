@@ -7,9 +7,13 @@ import { dateShort, timeOf } from "@/lib/time";
 import { slugify } from "@/lib/slug";
 import type { Category } from "@/lib/types";
 import FlyerField from "@/components/FlyerField";
+import SaveButton from "@/components/SaveButton";
+import { ConfirmButton, LongList, VenueFields } from "./Controls";
 import SetPassword from "./SetPassword";
 import { pendingMedia, reviewMedia } from "@/lib/media";
 import { approveOrganizerAccount, approveSubmission, rejectOrganizerAccount, rejectSubmission, revokeOrganizerAccount, setCrowdActual, setFlyer, setPull, unpublishEvent } from "./actions";
+
+export const metadata = { title: "Admin · Place to be", robots: { index: false } };
 
 // Admin-Bereich: eingereichte Events prüfen und freischalten (nur auf Deutsch).
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ vergeben?: string | string[] }> }) {
@@ -35,7 +39,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const [{ data: subs }, { data: venues }, { data: events }, { data: past }, { data: patterns }] = await Promise.all([
     sb.from("submissions").select("*").eq("status", "pending").order("created_at"),
     sb.from("venues").select("id,name").order("name"),
-    sb.from("events").select("id,title_de,starts_at,category,flyer_url,flyer_source,venue:venues(name)").eq("status", "published").gte("ends_at", now.toISOString()).order("starts_at").limit(100),
+    sb.from("events").select("id,title_de,starts_at,category,flyer_url,flyer_source,venue:venues(name)").eq("status", "published").gte("ends_at", now.toISOString()).order("starts_at").limit(400),
     sb.from("events").select("id,title_de,starts_at,category,crowd,crowd_actual,crowd_note").eq("status", "published").not("id", "like", "sample-%")
       .lt("ends_at", now.toISOString()).gte("ends_at", twoWeeksAgo).order("starts_at", { ascending: false }).limit(60),
     sb.from("crowd_patterns").select("*").in("kind", ["artist", "organizer"]).order("avg_crowd", { ascending: false, nullsFirst: false }).limit(40),
@@ -61,19 +65,28 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {typeof vergeben === "string" && (
           <div className="note err" role="alert">Nicht freigegeben: Das Profil «{vergeben.slice(0, 80)}» gibt es schon. Gehört die Person wirklich dazu, wähle es in der Liste aus. Sonst gib einen anderen Namen ein.</div>
         )}
-        <Link href="/admin/buero" className="act pri" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>Büro: dein KI-Team</Link>
-        <Link href="/admin/marketing" className="act" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>📅 Marketing-Plan</Link>
-        <Link href="/admin/nutzer" className="act" style={{ display: "block", textAlign: "center", marginBottom: 8 }}>👥 Nutzer und E-Mails</Link>
+        <nav className="tiles adTiles" aria-label="Admin-Bereiche">
+          <Link href="/admin/buero" className="tile" style={{ "--c": "var(--zh)" } as React.CSSProperties}><span aria-hidden>🧺</span><b>Büro</b><small>Dein KI-Team</small></Link>
+          <Link href="/admin/marketing" className="tile" style={{ "--c": "var(--party)" } as React.CSSProperties}><span aria-hidden>📅</span><b>Marketing</b><small>Plan und Posts</small></Link>
+          <Link href="/admin/nutzer" className="tile" style={{ "--c": "var(--popup)" } as React.CSSProperties}><span aria-hidden>👥</span><b>Nutzer</b><small>Alle Konten</small></Link>
+        </nav>
+        <nav className="row adJump" aria-label="Auf dieser Seite">
+          <a className="chip" href="#pruefen">Zu prüfen {subs?.length ?? 0}</a>
+          <a className="chip" href="#anfragen">Anfragen {pendingAccounts.length}</a>
+          <a className="chip" href="#live">Live {events?.length ?? 0}</a>
+          <a className="chip" href="#rueckblick">Rückblick</a>
+          <a className="chip" href="#muster">Zugkraft</a>
+        </nav>
         <SetPassword />
         <MediaQueue />
-        <div className="sec">Zu prüfen ({subs?.length ?? 0})</div>
+        <div className="sec" id="pruefen">Zu prüfen ({subs?.length ?? 0})</div>
         {!subs?.length && <p className="meta">Keine offenen Einreichungen.</p>}
         <div style={{ display: "grid", gap: 16 }}>
           {subs?.map((s) => (
             <div key={s.id} id={`sub-${s.id}`} className="card" style={{ "--c": CAT_COLOR[s.category as Category] } as React.CSSProperties}>
               <span className="tag"><i />{t.cat[s.category as Category]}{s.genres?.length ? " · " + s.genres.join(", ") : ""}</span>
               <b style={{ fontSize: 18 }}>{s.title}</b>
-              <div className="meta">{s.date}, {s.start_time}–{s.end_time} · {s.venue_name}, {s.venue_address}</div>
+              <div className="meta">{dateShort(`${s.date}T12:00:00Z`, lang)}, {s.start_time}–{s.end_time} · {s.venue_name}, {s.venue_address}</div>
               <div className="meta">{s.organizer_name}{s.organizer_slug ? " ✓ Veranstalter-Konto" : ""} · {s.contact_name} ({s.contact_email}) · {s.price || "–"}</div>
               {!s.organizer_slug && orgName.has(slugify(s.organizer_name)) && (
                 <div className="note err">«{orgName.get(slugify(s.organizer_name))}» gibt es schon, diese Einreichung kommt aber nicht von dessen Konto. Vor dem Freischalten kurz beim Veranstalter nachfragen.</div>
@@ -82,21 +95,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               {s.lineup && <pre style={{ margin: 0, whiteSpace: "pre-wrap", font: "inherit" }}>{s.lineup}</pre>}
               {s.ticket_url && <a href={s.ticket_url} target="_blank" rel="noopener">{s.ticket_url}</a>}
               <details>
-                <summary style={{ cursor: "pointer", fontWeight: 700, padding: "8px 0" }}>Freischalten…</summary>
+                <summary className="act">Freischalten…</summary>
                 <form action={approveSubmission} className="form">
                   <input type="hidden" name="id" value={s.id} />
-                  <label>Ort
-                    <select name="venue_id" defaultValue="">
-                      <option value="">Neuer Ort (Koordinaten unten)</option>
-                      {venues?.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-                    </select>
-                  </label>
-                  <div className="two">
-                    <label>Breitengrad <small>z. B. 47.3866</small><input name="lat" inputMode="decimal" /></label>
-                    <label>Längengrad <small>z. B. 8.5180</small><input name="lng" inputMode="decimal" /></label>
-                    <label>Quartier<input name="district" placeholder="Kreis 5" /></label>
-                    <label>Haltestelle<input name="stop" placeholder="Hardbrücke" /></label>
-                  </div>
+                  <VenueFields venues={venues ?? []} name={s.venue_name} address={s.venue_address} />
                   <div className="two">
                     <label>Titel Deutsch<input name="title_de" defaultValue={s.title} /></label>
                     <label>Titel Englisch<input name="title_en" /></label>
@@ -119,18 +121,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <label>Publikum ab Alter <small>z. B. 20</small><input name="age_from" inputMode="numeric" /></label>
                     <label>Publikum bis Alter <small>z. B. 28</small><input name="age_to" inputMode="numeric" /></label>
                   </div>
-                  <button className="act pri">Freischalten</button>
+                  <SaveButton className="act pri">Freischalten</SaveButton>
                 </form>
               </details>
               <form action={rejectSubmission}>
                 <input type="hidden" name="id" value={s.id} />
-                <button className="act" style={{ width: "100%" }}>Ablehnen</button>
+                <ConfirmButton className="act full" ask="Wirklich ablehnen?">Ablehnen</ConfirmButton>
               </form>
             </div>
           ))}
         </div>
 
-        <div className="sec">Profil-Anfragen: Clubs und DJs ({pendingAccounts.length})</div>
+        <div className="sec" id="anfragen">Profil-Anfragen: Clubs und DJs ({pendingAccounts.length})</div>
         {!pendingAccounts.length && <p className="meta">Keine offenen Anfragen.</p>}
         <div style={{ display: "grid", gap: 16 }}>
           {pendingAccounts.map((a) => (
@@ -159,11 +161,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   </label>
                 )}
                 <label>Name, falls neu<input name="new_name" defaultValue={a.org_name} /></label>
-                <button className="act pri">Konto freigeben</button>
+                <SaveButton className="act pri">Konto freigeben</SaveButton>
               </form>
               <form action={rejectOrganizerAccount}>
                 <input type="hidden" name="id" value={a.id} />
-                <button className="act" style={{ width: "100%" }}>Ablehnen</button>
+                <ConfirmButton className="act full" ask="Wirklich ablehnen?">Ablehnen</ConfirmButton>
               </form>
             </div>
           ))}
@@ -176,14 +178,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <input type="hidden" name="id" value={a.id} />
                 <span className="tag" style={{ fontSize: 12 }}>{isArtist(a) ? "DJ" : "Club"}</span>
                 <span><b>{isArtist(a) ? (artistName.get(a.artist_slug) ?? a.artist_slug) : (orgName.get(a.organizer_slug) ?? a.organizer_slug)}</b><span className="meta">{a.contact_name} · {a.contact_email}</span></span>
-                <button className="linkbtn">Entziehen</button>
+                <ConfirmButton>Entziehen</ConfirmButton>
               </form>
             ))}
           </>
         )}
 
-        <div className="sec">Live in der App ({events?.length ?? 0})</div>
-        {events?.map((e) => (
+        <div className="sec" id="live">Live in der App ({events?.length ?? 0})</div>
+        <LongList placeholder="Event, Ort oder Datum suchen" first={8} items={(events ?? []).map((e) => ({ key: e.id, text: [e.title_de, (e.venue as unknown as { name: string } | null)?.name, dateShort(e.starts_at, lang), t.cat[e.category as Category]].join(" "), node: (
           <div key={e.id} className="pev" style={{ "--c": CAT_COLOR[e.category as Category] } as React.CSSProperties}>
             <span className="time" style={{ fontSize: 15 }}>{timeOf(e.starts_at)}</span>
             <span>
@@ -192,25 +194,25 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               <span className="meta">{(e.venue as any)?.name}{e.flyer_url ? " · mit Flyer" : ""}</span>
               <details>
-                <summary className="linkbtn" style={{ cursor: "pointer" }}>{e.flyer_url ? "Flyer ändern" : "Flyer hinzufügen"}</summary>
+                <summary className="linkbtn">{e.flyer_url ? "Flyer ändern" : "Flyer hinzufügen"}</summary>
                 <form action={setFlyer} className="form" style={{ marginTop: 6 }}>
                   <input type="hidden" name="id" value={e.id} />
                   <FlyerField label="Flyer" hint="leer = entfernen" defaultValue={e.flyer_url ?? ""} />
                   <label>Quelle <small>Seite, wo der Flyer steht (bei eigenem Bild leer lassen)</small><input name="flyer_source" type="url" defaultValue={e.flyer_source ?? ""} placeholder="https://" /></label>
-                  <button className="act">Speichern</button>
+                  <SaveButton className="act" />
                 </form>
               </details>
             </span>
             <form action={unpublishEvent}>
               <input type="hidden" name="id" value={e.id} />
-              <button className="linkbtn">Offline nehmen</button>
+              <ConfirmButton>Offline nehmen</ConfirmButton>
             </form>
           </div>
-        ))}
+        ) }))} />
 
-        <div className="sec">Rückblick: Wie voll war es wirklich? ({past?.length ?? 0})</div>
+        <div className="sec" id="rueckblick">Rückblick: Wie voll war es wirklich? ({past?.length ?? 0})</div>
         <p className="meta">Daraus lernt die App, welche DJs und Labels einen Abend füllen.</p>
-        {past?.map((e) => (
+        <LongList placeholder="Vergangenes Event suchen" first={5} items={(past ?? []).map((e) => ({ key: e.id, text: [e.title_de, dateShort(e.starts_at, lang)].join(" "), node: (
           <form key={e.id} action={setCrowdActual} className="pev" style={{ "--c": CAT_COLOR[e.category as Category] } as React.CSSProperties}>
             <input type="hidden" name="id" value={e.id} />
             <span className="time" style={{ fontSize: 15 }}>{dateShort(e.starts_at, lang)}</span>
@@ -225,14 +227,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <input name="crowd_note" defaultValue={e.crowd_note ?? ""} placeholder="Quelle, z. B. ausverkauft" aria-label="Quelle" />
               </span>
             </span>
-            <button className="linkbtn">Speichern</button>
+            <SaveButton />
           </form>
-        ))}
+        ) }))} />
 
-        <div className="sec">Andrang-Muster: DJs und Labels</div>
+        <div className="sec" id="muster">Andrang-Muster: DJs und Labels</div>
         <p className="meta">Aus vergangenen Abenden. «Vorschlag» gibt es ab 2 Abenden mit echtem Andrang. Zugkraft 4 = wenn er/sie auflegt, wird es voll.</p>
         {!patterns?.length && <p className="meta">Noch keine vergangenen Events.</p>}
-        {patterns?.map((p) => (
+        <LongList placeholder="DJ oder Label suchen" first={5} items={(patterns ?? []).map((p) => ({ key: p.kind + p.key, text: String(p.name ?? p.key), node: (
           <form key={p.kind + p.key} action={setPull} className="pev">
             <input type="hidden" name="kind" value={p.kind} />
             <input type="hidden" name="key" value={p.key} />
@@ -251,9 +253,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <option value="4">4 · sicher voll</option>
               </select>
             </span>
-            <button className="linkbtn">Speichern</button>
+            <SaveButton />
           </form>
-        ))}
+        ) }))} />
       </div>
     </>
   );

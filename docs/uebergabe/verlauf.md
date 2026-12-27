@@ -46,3 +46,10 @@ Kurze Chronik, damit eine neue Sitzung weiss, was zuletzt passiert ist. Details 
 - Mo 21. Dez. 05:29 Andrang-Rückblick, 05:59 Partys & Konzerte
 - Mi 23. Dez. 05:47 Läufe, Pop-ups & Neueröffnungen (erstmals mit meetz.ch / Ron Orp), 16:37 Tickets & Marketing
 - Do 24. Dez. 05:43 Labels & DJs
+
+## 26. Dez.: Webseite über Nacht
+- Teilen und Google: Vorschaubild für jede Seite (`public/og.jpg`), für Events ohne Flyer automatisch (`/events/<id>/bild`), `sitemap.xml`, `robots.txt`, Event-Angaben nach schema.org (`lib/event-ld.ts`).
+- Fehlerseiten im App-Design (`not-found.tsx`, `error.tsx`, `global-error.tsx`).
+- Event-Seite: Hinweis «Vorbei», «Auch interessant» (`lib/related.ts`). Suche ohne Rücksicht auf Umlaute, Akzente und Bindestriche, mehrere Wörter möglich (`lib/search.ts`); bei null Treffern Angebot, ausserhalb der Filter zu suchen.
+- Admin: Kacheln, Sprungmarken, Suche in langen Listen, Rückfrage vor «Offline nehmen», «Entziehen» und «Ablehnen», Koordinaten-Suche über swisstopo.
+- Konto selbst löschen, Rechtstexte auf Englisch.

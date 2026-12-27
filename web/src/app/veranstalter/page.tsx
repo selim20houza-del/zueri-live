@@ -1,8 +1,10 @@
 import Link from "next/link";
+import SaveButton from "@/components/SaveButton";
 import FlyerField from "@/components/FlyerField";
 import Header from "@/components/Header";
 import { CAT_COLOR, dict } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { shareMeta } from "@/lib/site";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { dateShort, timeOf } from "@/lib/time";
 import { GENRES, type Category } from "@/lib/types";
@@ -10,7 +12,7 @@ import { artistUpdateProfile, organizerSetFlyer, organizerUpdateProfile } from "
 import LoginFirst from "./LoginFirst";
 import RequestForm from "./RequestForm";
 
-export const metadata = { title: "Eigenes Profil · Place to be" };
+export const metadata = shareMeta({ title: "Eigenes Profil · Place to be", description: "Clubs, Labels und DJs aus Zürich pflegen hier ihr eigenes Profil und ihre Events.", path: "/veranstalter" });
 
 const T = {
   de: {
@@ -19,7 +21,7 @@ const T = {
     pending: "Deine Anfrage für «%» ist bei uns. Wir prüfen sie und schalten dein Konto frei, meistens innerhalb von 1 bis 2 Tagen.",
     rejected: "Deine letzte Anfrage konnten wir nicht freigeben. Schreib uns gern eine neue mit einem Nachweis (z. B. Instagram).",
     newEv: "+ Neues Event eintragen", profile: "Öffentliches Profil", edit: "Profil bearbeiten", aboutDe: "Über euch (Deutsch)", aboutEn: "Über euch (Englisch)",
-    web: "Webseite", insta: "Instagram", save: "Speichern", upcoming: "Eure nächsten Events", noEv: "Noch keine Events in der App.",
+    web: "Webseite", insta: "Instagram", save: "Speichern", saving: "Speichert…", savedOk: "✓ Gespeichert", upcoming: "Eure nächsten Events", noEv: "Noch keine Events in der App.",
     flyerAdd: "Flyer hinzufügen", flyerChg: "Flyer ändern", withFlyer: "mit Flyer", subs: "Eingereicht",
     st: { pending: "Wird geprüft", approved: "Freigeschaltet", rejected: "Nicht freigegeben" }, more: "Weiteres Profil beantragen",
     djEdit: "DJ-Profil bearbeiten", bioDe: "Bio (Deutsch)", bioEn: "Bio (Englisch)", genres: "Musikrichtungen", origin: "Herkunft", originPh: "z. B. Zürich", djEvents: "Deine nächsten Auftritte", djNone: "Noch keine Auftritte in der App. Sag deinem Club, dass er dich im Line-up einträgt.",
@@ -30,7 +32,7 @@ const T = {
     pending: "We received your request for “%”. We’ll review it and activate your account, usually within 1 to 2 days.",
     rejected: "We couldn’t approve your last request. Feel free to send a new one with proof (e.g. Instagram).",
     newEv: "+ Add a new event", profile: "Public profile", edit: "Edit profile", aboutDe: "About you (German)", aboutEn: "About you (English)",
-    web: "Website", insta: "Instagram", save: "Save", upcoming: "Your next events", noEv: "No events in the app yet.",
+    web: "Website", insta: "Instagram", save: "Save", saving: "Saving…", savedOk: "✓ Saved", upcoming: "Your next events", noEv: "No events in the app yet.",
     flyerAdd: "Add flyer", flyerChg: "Change flyer", withFlyer: "with flyer", subs: "Submitted",
     st: { pending: "In review", approved: "Published", rejected: "Not approved" }, more: "Request another profile",
     djEdit: "Edit DJ profile", bioDe: "Bio (German)", bioEn: "Bio (English)", genres: "Genres", origin: "From", originPh: "e.g. Zürich", djEvents: "Your next gigs", djNone: "No gigs in the app yet. Ask your club to add you to the line-up.",
@@ -108,7 +110,7 @@ export default async function OrganizerHome() {
               <span className="pfAva" aria-hidden="true">{o.name[0]}</span>
               <div><h3 style={{ margin: 0 }}>{o.name}</h3><Link href={`/organizers/${o.slug}`} className="meta">{t.profile} →</Link></div>
             </div>
-            <Link href={`/submit?org=${encodeURIComponent(o.slug)}`} className="act pri" style={{ display: "block", textAlign: "center" }}>{t.newEv}</Link>
+            <Link href={`/submit?org=${encodeURIComponent(o.slug)}`} className="act pri">{t.newEv}</Link>
 
             {mine.length > 0 && (
               <>
@@ -134,11 +136,11 @@ export default async function OrganizerHome() {
                   <Link href={`/events/${e.id}`}><b>{e.title_de}</b></Link>
                   {e.flyer_url && <span className="meta">{t.withFlyer}</span>}
                   <details>
-                    <summary className="linkbtn" style={{ cursor: "pointer" }}>{e.flyer_url ? t.flyerChg : t.flyerAdd}</summary>
+                    <summary className="linkbtn">{e.flyer_url ? t.flyerChg : t.flyerAdd}</summary>
                     <form action={organizerSetFlyer} className="form" style={{ marginTop: 6 }}>
                       <input type="hidden" name="id" value={e.id} />
                       <FlyerField label="Flyer" defaultValue={e.flyer_url ?? ""} />
-                      <button className="act">{t.save}</button>
+                      <SaveButton className="act" busy={t.saving} done={t.savedOk}>{t.save}</SaveButton>
                     </form>
                   </details>
                 </span>
@@ -147,7 +149,7 @@ export default async function OrganizerHome() {
             ))}
 
             <details style={{ marginTop: 12 }}>
-              <summary className="act" style={{ cursor: "pointer", textAlign: "center", listStyle: "none" }}>{t.edit}</summary>
+              <summary className="act">{t.edit}</summary>
               <form action={organizerUpdateProfile} className="form" style={{ marginTop: 8 }}>
                 <input type="hidden" name="slug" value={o.slug} />
                 <label>{t.aboutDe}<textarea name="about_de" defaultValue={o.about_de ?? ""} maxLength={1000} /></label>
@@ -156,7 +158,7 @@ export default async function OrganizerHome() {
                   <label>{t.web}<input name="website" type="url" defaultValue={o.website ?? ""} placeholder="https://" /></label>
                   <label>{t.insta}<input name="instagram" defaultValue={o.instagram ?? ""} placeholder="clubname" /></label>
                 </div>
-                <button className="act pri">{t.save}</button>
+                <SaveButton className="act pri" busy={t.saving} done={t.savedOk}>{t.save}</SaveButton>
               </form>
             </details>
           </section>
@@ -182,7 +184,7 @@ export default async function OrganizerHome() {
               </Link>
             ))}
             <details style={{ marginTop: 12 }} open={!a.bio_de}>
-              <summary className="act" style={{ cursor: "pointer", textAlign: "center", listStyle: "none" }}>{t.djEdit}</summary>
+              <summary className="act">{t.djEdit}</summary>
               <form action={artistUpdateProfile} className="form" style={{ marginTop: 8 }}>
                 <input type="hidden" name="slug" value={a.slug} />
                 <label>{t.bioDe}<textarea name="bio_de" defaultValue={a.bio_de ?? ""} maxLength={1000} /></label>
@@ -199,7 +201,7 @@ export default async function OrganizerHome() {
                   <label>SoundCloud<input name="soundcloud" type="url" defaultValue={a.soundcloud ?? ""} placeholder="https://soundcloud.com/…" /></label>
                 </div>
                 <label>Spotify<input name="spotify" type="url" defaultValue={a.spotify ?? ""} placeholder="https://open.spotify.com/artist/…" /></label>
-                <button className="act pri">{t.save}</button>
+                <SaveButton className="act pri" busy={t.saving} done={t.savedOk}>{t.save}</SaveButton>
               </form>
             </details>
           </section>
@@ -207,7 +209,7 @@ export default async function OrganizerHome() {
       })}
       {!pending && (
         <details style={{ marginTop: 24 }}>
-          <summary className="linkbtn" style={{ cursor: "pointer" }}>{t.more}</summary>
+          <summary className="linkbtn">{t.more}</summary>
           <RequestForm email={email} />
         </details>
       )}

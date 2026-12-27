@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage, { Operator } from "@/components/LegalPage";
+import { ImpressumEn } from "@/components/LegalEn";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Impressum – Place to be" };
 
 export default function ImpressumPage() {
   return (
-    <LegalPage title="Impressum">
+    <LegalPage title="Impressum" en={{ title: "Legal notice", body: <ImpressumEn /> }}>
       <h3>Betreiber der Web-App «Place to be»</h3>
       <Operator />
       <p>Web-App: <a href={`https://${LEGAL.website}`}>{LEGAL.website}</a></p>

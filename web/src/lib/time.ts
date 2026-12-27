@@ -72,7 +72,7 @@ export function dayLabel(iso: string, lang: Lang): string {
 /** Kurz: "Heute", "Morgen" oder Wochentag ("Fr.") */
 export function dayShort(iso: string, lang: Lang): string {
   const o = dayOffset(iso);
-  if (o < 2) return dayLabel(iso, lang);
+  if (o === 0 || o === 1) return dayLabel(iso, lang);
   return fmt(loc(lang), { weekday: "short" }).format(new Date(iso));
 }
 
@@ -83,7 +83,12 @@ export function dateShort(iso: string, lang: Lang): string {
 export function dateLong(iso: string, lang: Lang): string {
   const o = dayOffset(iso);
   const s = fmt(loc(lang), { weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
-  return o < 2 ? `${dayLabel(iso, lang)}, ${s}` : s;
+  return o === 0 || o === 1 ? `${dayLabel(iso, lang)}, ${s}` : s;
+}
+
+/** Langes Datum ohne «Heute»/«Morgen», für Bilder, die zwischengespeichert werden */
+export function dateNoToday(iso: string): string {
+  return fmt("de-CH", { weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
 }
 
 /** "2026-12-12" + "23:00" in Zürcher Zeit als ISO-String */

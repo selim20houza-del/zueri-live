@@ -3,10 +3,11 @@ import EventRows from "@/components/EventRows";
 import { getEvents, toCard } from "@/lib/data";
 import { dict } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { shareMeta } from "@/lib/site";
 import { hasSupabase } from "@/lib/supabase/env";
 import { weekendTop } from "@/lib/tipp";
 
-export const metadata = { title: "Wochen-Tipp · Place to be" };
+export const metadata = shareMeta({ title: "Wochen-Tipp · Place to be", description: "Die 5 heissesten Partys fürs Wochenende in Zürich.", path: "/wochen-tipp" });
 
 // Die 5 heissesten Partys fürs Wochenende. Hierhin führt die Push-Nachricht vom Donnerstag.
 export default async function TippPage() {

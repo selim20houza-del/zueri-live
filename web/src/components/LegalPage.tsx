@@ -1,36 +1,50 @@
+import Link from "next/link";
 import Header from "@/components/Header";
 import LegalLinks from "@/components/LegalLinks";
 import { getLang } from "@/lib/lang";
 import { LEGAL } from "@/lib/legal";
 
-/** Rahmen für Impressum, Datenschutz und Nutzungsbedingungen */
-export default async function LegalPage({ title, children }: { title: string; children: React.ReactNode }) {
+/** Rahmen für Impressum, Datenschutz und Nutzungsbedingungen. Verbindlich ist der deutsche Text (children), Englisch ist eine Übersetzung. */
+export default async function LegalPage({ title, en, children }: { title: string; en: { title: string; body: React.ReactNode }; children: React.ReactNode }) {
   const lang = await getLang();
   return (
     <>
       <Header />
       <div className="page dbody legal">
-        <h2>{title}</h2>
+        <h2>{lang === "en" ? en.title : title}</h2>
         {lang === "en" && (
-          <p className="note">Our legal texts are only available in German. The German version applies. If you have a question, write to {LEGAL.email}.</p>
+          <p className="note">This is a translation to help you understand. Only the <Link href="#de">German version below</Link> is legally binding.</p>
         )}
-        {children}
-        <p className="legalUpd">Stand: {LEGAL.updated}</p>
+        {lang === "en" ? (
+          <>
+            {en.body}
+            <p className="legalUpd">Last updated: {LEGAL.updatedEn}</p>
+            <details id="de" className="legalDe">
+              <summary className="act">Deutsche Fassung (verbindlich)</summary>
+              <div lang="de">{children}</div>
+            </details>
+          </>
+        ) : (
+          <>
+            {children}
+            <p className="legalUpd">Stand: {LEGAL.updated}</p>
+          </>
+        )}
         <LegalLinks />
       </div>
     </>
   );
 }
 
-export function Operator() {
+export function Operator({ en }: { en?: boolean }) {
   return (
     <p>
       {LEGAL.company && <>{LEGAL.company}<br /></>}
       {LEGAL.operator}<br />
       {LEGAL.street}<br />
       {LEGAL.city}<br />
-      {LEGAL.country}<br />
-      E-Mail: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>
+      {en ? LEGAL.countryEn : LEGAL.country}<br />
+      {en ? "Email" : "E-Mail"}: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>
     </p>
   );
 }

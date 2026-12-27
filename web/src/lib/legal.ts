@@ -12,6 +12,7 @@ export const LEGAL = {
   street: "Wright-Strasse 59",
   city: "8152 Opfikon",
   country: "Schweiz",
+  countryEn: "Switzerland",
   email: "hallo@placetobezh.ch",
   /** Adresse der Web-App */
   website: "www.placetobezh.ch",
@@ -20,7 +21,8 @@ export const LEGAL = {
   /** Mindestalter für ein Konto */
   minAge: 16,
   /** Stand der Texte */
-  updated: "20. Dezember 2026",
+  updated: "26. Dezember 2026",
+  updatedEn: "26 December 2026",
 } as const;
 
 export const hasPlaceholders = Object.values(LEGAL).some((v) => typeof v === "string" && v.startsWith("["));
