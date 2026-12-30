@@ -97,8 +97,6 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
 
   // "Für dich" ist der Start, sobald Interessen gespeichert sind
   const curDay: Day = day ?? (prefs ? "fy" : "all");
-  // Wer schon Interessen gespeichert hat, aber noch kein Alter, wird einmal nach dem Alter gefragt
-  const showOnb = onb || (app.ready && (!prefs || prefs.age === undefined));
 
   const followedIn = (e: EventCard) => {
     const n: string[] = [];
@@ -185,8 +183,10 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
 
   return (
     <div className="app" data-view={view} onClickCapture={remember}>
-      <aside className="side">
+      <div className="side">
         <Header />
+        {/* Auf dem Handy ist der Seitenkopf hier ausgeblendet: Überschrift für Vorlese-Programme */}
+        <h1 className="vh">{t.discover}</h1>
         {fav ? (
           <div className="favHead">
             <h2>{t.fav}</h2>
@@ -204,9 +204,9 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
               </button>
             </div>
             <div className="filters">
-              <div className="row days" role="group">
+              <div className="row days" role="group" aria-label={lang === "de" ? "Tag" : "Day"}>
                 {DAYS.map(([k, n]) => (
-                  <button key={k} aria-pressed={curDay === k} onClick={() => setDay(k)}>{n}</button>
+                  <button key={k} aria-pressed={curDay === k} onClick={() => (k === "fy" && app.ready && !prefs ? setOnb(true) : setDay(k))}>{n}</button>
                 ))}
                 {(liveCount > 0 || curDay === "live") && (
                   <button aria-pressed={curDay === "live"} onClick={() => setDay(curDay === "live" ? null : "live")}>
@@ -214,7 +214,7 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
                   </button>
                 )}
               </div>
-              <div className="row" role="group">
+              <div className="row" role="group" aria-label={lang === "de" ? "Kategorie" : "Category"}>
                 {CATEGORIES.map((c) => (
                   <Fragment key={c}>
                     <button className="chip" style={{ "--c": CAT_COLOR[c] } as React.CSSProperties} aria-pressed={cats.has(c)}
@@ -256,7 +256,7 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
             const head = !ranked && (i === 0 || dayOffset(list[i - 1].startsAt) !== dayOffset(e.startsAt));
             return (
               <Fragment key={e.id}>
-                {head && <h3 className="day">{dl}<small>{dateShort(e.startsAt, lang)}</small></h3>}
+                {head && <h2 className="day">{dl}<small>{dateShort(e.startsAt, lang)}</small></h2>}
                 <EventRow event={e} now={now} rank={ranked ? i + 1 : undefined} showDay={ranked} selected={sel === e.id}
                   followed={followedIn(e)} onHover={wide ? () => setSel(e.id) : undefined} />
               </Fragment>
@@ -264,7 +264,7 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
           })}
           {demo && <div className="sample">{t.sample}</div>}
         </main>
-      </aside>
+      </div>
 
       <section className="mapPane" aria-label={t.map}>
         {mapUsed && <EventMap
@@ -292,7 +292,7 @@ export default function Explorer({ events, demo, initial: fromUrl = {} }: { even
           }}
           onPrefs={() => setOnb(true)} onReset={reset} onClose={() => setSheet(false)} />
       )}
-      {showOnb && <Onboarding onDone={() => { setOnb(false); setDay(null); }} />}
+      {onb && <Onboarding onDone={() => { setOnb(false); setDay(null); }} />}
     </div>
   );
 }

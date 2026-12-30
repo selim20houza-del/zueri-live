@@ -17,12 +17,12 @@ export default async function TippPage() {
   return (
     <>
       <Header />
-      <div className="page dbody">
+      <main className="page dbody">
         <h2>🔥 {t.tipT}</h2>
         <p className="meta" style={{ marginTop: -6 }}>{t.tipS}</p>
         {top.length ? <EventRows events={top.map(toCard)} ranked /> : <p>{t.tipNone}</p>}
         {!hasSupabase && <p className="sample">{t.sample}</p>}
-      </div>
+      </main>
     </>
   );
 }

@@ -5,12 +5,12 @@ export default function Oops({ emoji, title, text, children }: { emoji: string; 
   return (
     <>
       <Header />
-      <div className="page dbody oops">
+      <main className="page dbody oops">
         <span aria-hidden="true">{emoji}</span>
         <h2>{title}</h2>
         <p>{text}</p>
         {children}
-      </div>
+      </main>
     </>
   );
 }

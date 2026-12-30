@@ -22,10 +22,10 @@ export default async function SubmitPage(props: PageProps<"/submit">) {
   return (
     <>
       <Header />
-      <div className="page dbody">
+      <main className="page dbody">
         <h2>{lang === "de" ? "Event einreichen" : "Submit an event"}</h2>
         <SubmitForm account={account} />
-      </div>
+      </main>
     </>
   );
 }

@@ -5,11 +5,11 @@ export default function SocialPage({ title, sub, children }: { title: string; su
   return (
     <>
       <Header />
-      <div className="page dbody so">
+      <main className="page dbody so">
         <h2>{title}</h2>
         {sub && <p className="soSub">{sub}</p>}
         {children}
-      </div>
+      </main>
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { hasSupabase } from "@/lib/supabase/env";
 import { Logo, Menu } from "./Icons";
@@ -11,6 +11,28 @@ export default function Header() {
   const { lang, t, userId, isAdmin, push, setPush } = useApp();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  // Menü schliesst auch mit Esc (Fokus zurück auf den Knopf) und beim Tippen daneben
+  const box = useRef<HTMLElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      btn.current?.focus();
+    };
+    const tap = (e: PointerEvent) => {
+      const n = e.target as Node;
+      if (!box.current?.contains(n) && !btn.current?.contains(n)) setOpen(false);
+    };
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", tap);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("pointerdown", tap);
+    };
+  }, [open]);
 
   const setLang = (l: string) => {
     document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`;
@@ -28,11 +50,11 @@ export default function Header() {
         <span className="logo"><Logo /></span>
         <h1>Place to be<span>{t.tagline}</span></h1>
       </Link>
-      <button className="iconbtn" aria-label={lang === "de" ? "Menü" : "Menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button ref={btn} className="iconbtn" aria-label={lang === "de" ? "Menü" : "Menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
         <Menu />
       </button>
       {open && (
-        <nav className="menu" onClick={() => setOpen(false)}>
+        <nav ref={box} className="menu" aria-label={lang === "de" ? "Menü" : "Menu"} onClick={() => setOpen(false)}>
           {/* Auf breiten Bildschirmen gibt es die Leiste unten nicht */}
           <Link className="wideOnly" href="/entdecken">{t.discover}</Link>
           <Link className="wideOnly" href="/entdecken?tag=fav">{t.fav}</Link>

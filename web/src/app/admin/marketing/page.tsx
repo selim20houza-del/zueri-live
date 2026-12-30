@@ -27,10 +27,10 @@ export default async function MarketingPage() {
     return (
       <>
         <Header />
-        <div className="page dbody">
+        <main className="page dbody">
           <h2>Marketing-Plan</h2>
           <p>Nur für Admins.</p>
-        </div>
+        </main>
       </>
     );
   }
@@ -54,7 +54,7 @@ export default async function MarketingPage() {
   return (
     <>
       <Header />
-      <div className="page dbody mp">
+      <main className="page dbody mp">
         <Link href="/admin" className="linkbtn">← Admin</Link>
         <h2 style={{ marginBottom: 4 }}>Marketing-Plan</h2>
         <p className="meta" style={{ marginTop: 0 }}>Was wann auf Instagram, TikTok und WhatsApp kommt. Gepostet wird nur, was du freigegeben hast. Nur du siehst diese Seite.</p>
@@ -131,7 +131,7 @@ export default async function MarketingPage() {
             ))}
           </details>
         )}
-      </div>
+      </main>
     </>
   );
 }

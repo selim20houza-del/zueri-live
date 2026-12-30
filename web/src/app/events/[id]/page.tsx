@@ -59,7 +59,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
   const route = `https://www.google.com/maps/dir/?api=1&destination=${e.venue.lat},${e.venue.lng}`;
 
   return (
-    <div className="page evPage" style={{ "--c": c } as React.CSSProperties}>
+    <main className="page evPage" style={{ "--c": c } as React.CSSProperties}>
       {hasSupabase && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: eventLd(e, lang) }} />}
       <FlyerHead src={e.flyerUrl} source={e.flyerSource} title={tl(e.title, lang)} cat={e.category} share={<ShareButton event={e} />}>
         <span className="tag"><i />{t.cat[e.category]}{e.genres.length ? " · " + e.genres.join(", ") : ""}</span>
@@ -69,7 +69,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         {!e.cancelled && over && <div className="banner over"><b>{t.over}</b>{t.overS}</div>}
         {!e.cancelled && !over && e.changeNote && <div className="banner chg"><b>{t.changed}</b>{e.changeNote}</div>}
         <LiveBadge event={e} />
-        <h2>{tl(e.title, lang)}</h2>
+        <h1>{tl(e.title, lang)}</h1>
         <div className="facts">
           <div className="fact"><Clock /><div><b>{dateLong(e.startsAt, lang)}</b>{timeOf(e.startsAt)} {t.until} {untilOf(e.startsAt, e.endsAt, lang)}{t.uhr}
             {!e.cancelled && !over && (
@@ -143,6 +143,6 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         </Link>
       </div>
       <EventBar event={e} over={over} />
-    </div>
+    </main>
   );
 }
