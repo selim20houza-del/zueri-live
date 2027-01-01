@@ -49,5 +49,5 @@ Stand: 19. Dez. 2026. Alle Pull Requests (bis 17) sind gemergt, nichts wartet au
 - Die Texte sind eine Vorlage und keine Rechtsberatung.
 
 ## Nach dem Merge von «Webseite über Nacht» (26. Dez.)
-- **Google:** in der Search Console (https://search.google.com/search-console) `www.placetobezh.ch` anmelden und die Sitemap `https://www.placetobezh.ch/sitemap.xml` einreichen (braucht das Google-Konto des Gründers).
+- **Google:** `www.placetobezh.ch` ist in der Search Console mit dem Google-Konto des Gründers eingetragen (1. Jan. 2027). Die Datei `web/public/googlea75a7ad194fec7f6.html` bestätigt die Inhaberschaft und darf nicht gelöscht werden.
 - Die englischen Rechtstexte (`web/src/components/LegalEn.tsx`) sind eine Übersetzung. Verbindlich ist der deutsche Text; Änderungen immer an beiden Orten machen.
